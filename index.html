@@ -23,6 +23,8 @@
     <script src="banda-core.js"></script>
     <!-- 0.17: la biblioteca de teoría («Entender más»). -->
     <script src="teoria-core.js"></script>
+    <!-- 0.19: Oído, el entrenamiento auditivo por grados (window.OidoKharo). -->
+    <script src="oido-core.js"></script>
     <!-- jsPDF, para exportar la hoja de canción en PDF. Copia local, como todo
          lo demás: cargándolo desde un CDN, la app dejaría de funcionar sin
          internet, que es la promesa del proyecto. Si este archivo falta, el
@@ -75,6 +77,8 @@
     <link rel="stylesheet" href="ui-v14.css">
     <!-- 0.17: un solo sistema (Banda con las piezas de Acordes y Escalas) y la teoría. -->
     <link rel="stylesheet" href="ui-v17.css">
+    <!-- 0.19: Oído. -->
+    <link rel="stylesheet" href="ui-v19.css">
     <style>
         /* Lo único que queda aquí es la animación del halo de nota pulsada:
            pertenece a la interacción con el DIAGRAMA, no a la piel de la app,
@@ -1355,7 +1359,9 @@
          * página que cuenta qué serán, con un sticker que lo dice. Los textos
          * siguen la guía de voz de Kharo (voz-kharo).
          * ------------------------------------------------------------------ */
-        const VISTAS_SITIO = ["welcome", "about", "como", "foro", "tienda"];
+        /* 0.19: «oido» va con el sitio y no con la app: es una parte de Kharo
+         * al lado del Taller, no una sección más del raíl. */
+        const VISTAS_SITIO = ["welcome", "about", "como", "foro", "tienda", "oido"];
 
         const SECCIONES_SITIO = [
             {
@@ -1447,6 +1453,28 @@
             return <span class={`kp-sticker ${tono === "b" ? "kp-sticker--b" : ""}`}>{texto}</span>;
         }
 
+        /* 0.19 · OÍDO. El ejercicio entero vive en oido-core.js (script normal,
+         * sin JSX ni React): aquí sólo se le da un nodo y los colores de los
+         * grados, que son los del mástil del músico. Al salir de la vista se
+         * desmonta: para el sonido, apaga el micro y suelta las teclas. */
+        function Oido() {
+            const estilo = useDiagramStyle();
+            const nodoRef = React.useRef(null);
+            const oidoRef = React.useRef(null);
+            React.useEffect(() => {
+                if (!window.OidoKharo || !nodoRef.current) return;
+                oidoRef.current = window.OidoKharo.montar(nodoRef.current, { colores: estilo.intervalColors });
+                return () => { if (oidoRef.current) oidoRef.current.desmontar(); oidoRef.current = null; };
+            }, []);
+            React.useEffect(() => {
+                if (oidoRef.current) oidoRef.current.colores(estilo.intervalColors);
+            }, [estilo.intervalColors]);
+            if (!window.OidoKharo) {
+                return <div class="flex-1 grid place-items-center p-8 k-text-md" style={{ color: 'var(--k-text-muted)' }}>Falta oido-core.js: sin él no hay ejercicio.</div>;
+            }
+            return <div ref={nodoRef} class="ko" />;
+        }
+
         function PaginaEnObra({ id, onIr }) {
             const p = PAGINAS_EN_OBRA[id];
             return (
@@ -1485,6 +1513,7 @@
              * usa); tras una raya, lo que se lee sobre Kharo, más callado. */
             const producto = [
                 { id: "taller", label: "Taller" },
+                { id: "oido", label: "Oído" },
                 { id: "foro", label: "Foro" },
                 { id: "tienda", label: "Tienda" }
             ];
@@ -2011,6 +2040,15 @@
                                     Diagramas de acordes, escalas y arpegios para instrumentos de cuerda,
                                     y las canciones y ejercicios que se montan con ellos. Elige por dónde empezar.
                                 </p>
+                                {/* 0.19: las dos puertas, una al lado de la otra. */}
+                                <div class="kp-entradas">
+                                    <button onClick={() => onIr("taller")} class="k-btn k-btn--primary k-btn--touch">
+                                        Abrir el Taller
+                                    </button>
+                                    <button onClick={() => onIr("oido")} class="k-btn k-btn--touch kp-entradas__oido">
+                                        Entrenar el oído
+                                    </button>
+                                </div>
                             </div>
                             <MastilVivo />
                         </section>
@@ -20987,6 +21025,7 @@
                     {appView === "about" && <SobreElProyecto onIr={irA} />}
                     {appView === "como" && <ComoSeHizo onIr={irA} />}
                     {(appView === "foro" || appView === "tienda") && <PaginaEnObra id={appView} onIr={irA} />}
+                    {appView === "oido" && <Oido />}
 
                     {/* --- APARTADO CANCIÓN ---
                         Ocupa el sitio del lienzo: es otra tarea, no otra vista

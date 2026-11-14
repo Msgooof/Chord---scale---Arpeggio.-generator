@@ -1,0 +1,546 @@
+/* ==========================================================================
+ * 0.19 · OÍDO — entrenamiento auditivo por grados
+ * La lógica vive en oido-core.js; esto es sólo la piel, con las piezas del
+ * sistema: la mesa como hoja (.k-panel), la pedalera de colores planos de la
+ * 0.11 (.k11-pedalera .k6-pedal) y las pantallas de cristal líquido.
+ *
+ * Los colores de los grados llegan en --d1…--d7 (los del mástil del músico)
+ * y su tinta legible en --d1i…--d7i. Cada pieza recibe el suyo en --c / --ci.
+ * ========================================================================== */
+
+.ko {
+    --ko-lcd: #0E1014;
+    --ko-lcd-ink: #EAF0FF;
+    --ko-lcd-dim: #8E97A8;
+    --ko-pixel: 'VT323', var(--k-font-mono);
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+    overflow: hidden;
+    background-color: var(--k-bg);
+    color: var(--k-text);
+}
+/* En oscuro, el grafito neutro de la pedalera (nada de café). */
+:root[data-theme="oscuro"] .ko {
+    --k-bg: #121317;
+    --k-bg-deep: #0C0D10;
+    --k-surface: #1A1B20;
+    --k-surface-raised: #24262C;
+    --k-border: #4B505A;
+    --k-border-strong: #6E7480;
+    --k-divider: rgba(255, 255, 255, .08);
+    --k-text: #EEF0F3;
+    --k-text-muted: #B4B9C2;
+    --k-text-faint: #878D98;
+    --k-scrim: rgba(6, 7, 9, .6);
+}
+.ko [hidden] { display: none !important; }
+.ko svg { width: 14px; height: 14px; flex: none; }
+.ko svg:not([fill]) { fill: currentColor; }
+
+/* --- La mesa ---------------------------------------------------------------- */
+.ko-mesa {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    background-color: var(--k-surface);
+    border: 1px solid var(--k-divider);
+    border-radius: var(--k-radius-xl);
+    box-shadow: var(--k-shadow-panel);
+    overflow: hidden;
+}
+.ko-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ko-tabs { flex: 0 1 auto; min-width: 0; }
+.ko-tabs .k-tab { white-space: nowrap; }
+.ko-cabeza__der { display: flex; gap: 8px; flex: none; }
+.ko-hbtn { gap: 7px; padding: 8px 12px; font-size: var(--k-text-sm); }
+.ko-hbtn svg { width: 18px; height: 18px; }
+.ko-hbtn--on, .ko-hbtn[aria-expanded="true"] { background-color: var(--k-text); color: var(--k-bg); border-color: var(--k-text); }
+.ko-solo-movil { display: none; }
+
+.ko-tono { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-height: 0; }
+.ko-tono__nombre {
+    margin: 0;
+    font-family: var(--k-font-title);
+    font-size: clamp(26px, 3.2vw, 38px);
+    line-height: 1;
+    letter-spacing: .005em;
+}
+.ko-tono__meta { font-size: var(--k-text-sm); color: var(--k-text-muted); font-variant-numeric: tabular-nums; }
+.ko-escuchas { margin-left: auto; }
+.ko-puntos { display: flex; gap: 6px; align-items: center; }
+.ko-puntos i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--k-text); }
+.ko-puntos i.on { background-color: var(--k-text); }
+
+.ko-dictado, .ko-cantar { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+
+/* --- Transporte y visor ----------------------------------------------------- */
+.ko-transporte { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.ko-transporte .k-btn { padding: 10px 14px; font-size: var(--k-text-md); white-space: nowrap; }
+.ko-transporte .ko-btn-grande { padding: 12px 20px; font-size: var(--k-text-lg); }
+.ko-visor {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 14px;
+    border-radius: 8px;
+    background-color: var(--ko-lcd);
+    color: var(--ko-lcd-dim);
+    font-family: var(--ko-pixel);
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+.ko-visor.is-vivo { color: var(--k-marker); text-shadow: 0 0 6px rgba(172, 236, 0, .55); }
+.ko-aviso {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--k-radius-md);
+    border: 1px solid var(--k-danger);
+    color: var(--k-danger);
+    font-size: var(--k-text-sm);
+}
+
+/* --- La partitura ----------------------------------------------------------- */
+.ko-trabajo {
+    position: relative;
+    flex: 1;
+    min-height: 90px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 8px 2px 14px;
+    margin: 0 -2px;
+    overscroll-behavior: contain;
+}
+.ko-partitura { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 12px; }
+.ko-compas { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-left: 8px; border-left: 2px solid var(--k-border); }
+.ko-compas--final { padding-right: 8px; border-right: 4px double var(--k-border); }
+.ko-compas__cabeza { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; }
+.ko-compas__oir {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px 3px 6px;
+    border: 1px solid var(--k-divider);
+    border-radius: 6px;
+    background-color: var(--k-bg-deep);
+    color: var(--k-text-muted);
+    font: 700 11.5px var(--k-font-ui);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.ko-compas__oir:hover { color: var(--k-text); border-color: var(--k-border); }
+.ko-compas__oir svg { width: 9px; height: 9px; }
+.ko-compas__acordes { font-family: var(--k-font-title); font-size: 14px; color: var(--k-text-muted); }
+
+.ko-casillas { display: flex; gap: 5px; }
+.ko-casilla {
+    flex-basis: 0;
+    min-width: 28px;
+    display: flex; flex-direction: column; gap: 5px;
+    padding: 0; border: 0; background: none; color: inherit; font: inherit;
+    cursor: pointer; text-align: center;
+}
+.ko-casilla:disabled { cursor: default; }
+.ko-contorno {
+    position: relative;
+    height: 30px;
+    border-radius: 6px;
+    background: repeating-linear-gradient(to top, transparent 0 7px, var(--k-divider) 7px 8px);
+}
+.ko-contorno i { position: absolute; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background-color: var(--k-text-faint); }
+.ko-casilla.is-vista .ko-contorno i, .ko-casilla.is-dada .ko-contorno i { background-color: var(--c); }
+.ko-celda {
+    position: relative;
+    height: 54px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    border: 1.5px dashed var(--k-border);
+    background-color: var(--k-bg);
+    transition: transform .12s, box-shadow .12s, background-color .15s;
+}
+.ko-celda__lab { font-family: var(--k-font-title); font-size: 26px; line-height: 1; }
+.ko-casilla.is-llena .ko-celda,
+.ko-casilla.is-dada .ko-celda,
+.ko-casilla.is-vista .ko-celda {
+    background-color: var(--c);
+    border: 0;
+    color: var(--ci);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, .3);
+}
+/* Las notas que te damos llevan una trama: se ven distintas de las tuyas. */
+.ko-casilla.is-dada .ko-celda { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255, 255, 255, .26) 6px 11px); }
+.ko-casilla.is-elegida .ko-celda { outline: 2.5px solid var(--k-text); outline-offset: 2px; }
+.ko-casilla.is-bien .ko-celda { box-shadow: 0 0 0 3px var(--k-surface), 0 0 0 6px var(--k-marker); }
+.ko-casilla.is-mal .ko-celda {
+    overflow: visible;
+    background-color: rgba(229, 72, 77, .10);
+    border: 2.5px solid var(--k-danger);
+    color: var(--k-text);
+    box-shadow: none;
+}
+.ko-casilla.is-mal .ko-celda__lab { position: relative; opacity: .8; transform: translateY(-6px); }
+.ko-casilla.is-mal .ko-celda__lab:not(:empty)::after {
+    content: ""; position: absolute; left: -6px; right: -6px; top: 50%;
+    height: 3px; border-radius: 2px; background-color: var(--k-danger); transform: rotate(-24deg);
+}
+.ko-casilla.is-suena .ko-celda { transform: translateY(-4px); box-shadow: 0 6px 0 -1px var(--k-marker); }
+.ko-casilla__meta { font-size: 10.5px; line-height: 1.2; min-height: 13px; color: var(--k-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ko-casilla.is-mal .ko-casilla__meta { margin-top: 10px; color: var(--k-danger); }
+.ko-partitura--acordes .ko-celda__lab { font-size: 21px; }
+
+/* El sticker «era 5»: el de la portada, con el color del grado correcto. */
+.ko-sticker {
+    position: absolute; left: 50%; bottom: -12px;
+    transform: translateX(-50%) rotate(-6deg);
+    display: inline-flex; align-items: baseline; gap: 3px;
+    padding: 3px 8px 4px;
+    border-radius: 6px;
+    background-color: var(--c);
+    color: var(--ci);
+    font-family: var(--k-font-title);
+    font-size: 17px; line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 0 0 2px var(--k-surface);
+    z-index: 2;
+}
+.ko-sticker small { font-family: var(--k-font-ui); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.ko-sticker--suelto { position: static; transform: rotate(-4deg); font-size: 18px; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+
+/* --- El resultado ----------------------------------------------------------- */
+.ko-resultado { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--k-radius-lg); background-color: var(--k-bg); border: 1px solid var(--k-divider); }
+.ko-resultado__cabeza { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ko-resultado__nota { font-family: var(--k-font-title); font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ko-resultado__pct { color: var(--k-text-muted); font-weight: 700; }
+.ko-resultado__remate { margin-left: auto; padding: 2px 8px; font-weight: 700; }
+.ko-errores { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ko-errores li {
+    display: grid; grid-template-columns: 40px auto 1fr auto; gap: 10px; align-items: center;
+    padding: 6px 10px; border-radius: var(--k-radius-md);
+    background-color: var(--k-surface); border: 1px solid var(--k-divider);
+}
+.ko-errores__donde { font-size: 12.5px; color: var(--k-text-muted); font-variant-numeric: tabular-nums; }
+.ko-errores__par { display: inline-flex; align-items: center; gap: 6px; }
+.ko-errores__flecha { color: var(--k-text-muted); font-weight: 700; }
+.ko-errores__nombre { font-size: 12.5px; color: var(--k-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ko-errores__oir { padding: 8px 10px; }
+.ko-ficha {
+    display: inline-grid; place-items: center;
+    min-width: 30px; height: 30px; padding: 0 6px;
+    border-radius: 7px;
+    background-color: var(--c); color: var(--ci);
+    font-family: var(--k-font-title); font-size: 16px;
+}
+.ko-ficha--mal { background: transparent; color: var(--k-danger); border: 2px solid var(--k-danger); text-decoration: line-through; }
+.ko-ficha--vacia { background: transparent; color: var(--k-text-muted); border: 2px dashed var(--k-border); }
+
+/* --- El contexto (ii–V–I y escala), encima de la partitura mientras suena --- */
+.ko-contexto {
+    position: absolute; inset: 0; z-index: 4;
+    overflow: auto;
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 14px;
+    border-radius: var(--k-radius-lg);
+    background-color: var(--k-surface);
+    border: 1px solid var(--k-border);
+}
+.ko-contexto__acordes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ko-contexto__escala { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 440px; }
+.ko-cv-acorde {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    min-width: 88px; padding: 10px 12px;
+    border-radius: 12px;
+    background-color: var(--k-bg);
+    box-shadow: inset 0 4px 0 var(--c);
+    opacity: .6;
+    transition: transform .12s, background-color .12s, opacity .2s;
+}
+.ko-cv-acorde b { font-family: var(--k-font-title); font-size: 30px; line-height: 1; font-weight: 400; }
+.ko-cv-acorde small { font-size: 11.5px; font-weight: 700; color: var(--k-text-muted); }
+.ko-cv-acorde i { font-style: normal; font-size: 12px; color: var(--k-text-muted); }
+.ko-cv-acorde.is-paso { opacity: .85; }
+.ko-cv-acorde.is-on { opacity: 1; background-color: var(--c); color: var(--ci); transform: scale(1.06); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+.ko-cv-acorde.is-on small, .ko-cv-acorde.is-on i { color: var(--ci); }
+.ko-cv-flecha { color: var(--k-text-muted); font-weight: 700; font-size: 18px; }
+.ko-cv-nota {
+    aspect-ratio: 1; max-height: 42px; min-width: 0;
+    display: grid; place-items: center;
+    border-radius: 9px;
+    background-color: var(--k-bg);
+    box-shadow: inset 0 -3px 0 var(--c);
+    font-family: var(--k-font-title); font-size: 17px;
+    opacity: .5;
+    transition: transform .1s, opacity .15s, background-color .1s;
+}
+.ko-cv-nota.is-on { opacity: 1; background-color: var(--c); color: var(--ci); transform: translateY(-5px) scale(1.12); }
+
+/* --- El teclado de grados --------------------------------------------------- */
+.ko-teclado { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.ko-grado {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 12px 4px 9px;
+    border: 0;
+    border-radius: 12px;
+    background-color: var(--c);
+    color: var(--ci);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, .4);
+    cursor: pointer;
+    font: inherit;
+    transition: transform .08s, box-shadow .08s, filter .12s;
+}
+.ko-grado:hover:not(:disabled) { filter: brightness(1.06); }
+.ko-grado:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 rgba(0, 0, 0, .4); }
+.ko-grado:disabled { opacity: .35; cursor: not-allowed; }
+.ko-grado b { font-family: var(--k-font-title); font-size: 28px; font-weight: 400; line-height: 1; }
+.ko-grado small { font-size: 10.5px; font-weight: 700; opacity: .8; line-height: 1.1; text-align: center; }
+.ko-grado kbd { position: absolute; top: 5px; right: 7px; font: 700 10px var(--k-font-ui); opacity: .65; }
+.ko-teclado--acordes .ko-grado b { font-size: 22px; }
+.ko-grado:focus-visible, .ko-casilla:focus-visible, .ko-tecla:focus-visible { outline: 2.5px solid var(--k-accent); outline-offset: 2px; }
+
+.ko-acciones { display: flex; align-items: center; gap: 8px; }
+.ko-acciones .k-btn { padding: 10px 14px; font-size: var(--k-text-md); }
+.ko-acciones__der { display: flex; gap: 8px; margin-left: auto; }
+.ko-pendiente { font-size: var(--k-text-sm); color: var(--k-text-muted); }
+
+/* --- Cantar ----------------------------------------------------------------- */
+.ko-cantar__main { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; }
+.ko-cantar__meta {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 16px; border-radius: var(--k-radius-xl);
+    background-color: var(--k-bg); border: 1px solid var(--k-divider);
+}
+.ko-cantar__chip {
+    width: 108px; height: 108px;
+    display: grid; place-items: center;
+    border-radius: 24px;
+    background-color: var(--c); color: var(--ci);
+    font-family: var(--k-font-title); font-size: 56px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, .35);
+}
+.ko-cantar__chip.is-bien { animation: ko-bien .7s ease-out; }
+@keyframes ko-bien { 30% { transform: scale(1.14); box-shadow: 0 0 0 8px var(--k-marker); } }
+.ko-cantar__nombre { font-size: var(--k-text-sm); color: var(--k-text-muted); text-align: center; }
+.ko-cantar__medidor {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 16px; border-radius: var(--k-radius-xl);
+    background-color: var(--ko-lcd); color: var(--ko-lcd-ink);
+}
+.ko-cantar__tira { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ko-cantar__tira span {
+    height: 46px; display: grid; place-items: center;
+    border-radius: 9px;
+    background-color: #1B1E25;
+    box-shadow: inset 0 -3px 0 var(--c);
+    color: var(--ko-lcd-dim);
+    font-family: var(--k-font-title); font-size: 18px;
+    transition: transform .08s, background-color .08s, color .08s;
+}
+.ko-cantar__tira span.is-meta { outline: 2px dashed var(--ko-lcd-ink); outline-offset: 2px; color: var(--ko-lcd-ink); }
+.ko-cantar__tira span.is-ahora { background-color: var(--c); color: var(--ci); transform: translateY(-4px); }
+.ko-cantar__cents {
+    position: relative;
+    display: flex; justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    font-family: var(--ko-pixel); font-size: 16px; color: var(--ko-lcd-dim);
+}
+.ko-cantar__cents::before { content: ""; position: absolute; left: 50%; top: 0; width: 2px; height: 12px; background-color: var(--k-marker); }
+.ko-aguja { position: absolute; top: 0; left: 50%; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background-color: var(--ko-lcd-ink); opacity: 0; transition: left .08s; }
+.ko-aguja.is-on { opacity: 1; }
+.ko-cantar__lectura { margin: 0; min-height: 24px; font-family: var(--ko-pixel); font-size: 22px; line-height: 1.1; }
+.ko-sosten { height: 8px; border-radius: 99px; background-color: #1B1E25; overflow: hidden; }
+.ko-sosten i { display: block; height: 100%; width: 0; background-color: var(--k-marker); transition: width .06s; }
+.ko-autoeval { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: var(--k-radius-md); border: 1px solid var(--k-text); font-weight: 700; }
+.ko-nota { margin: 0; font-size: var(--k-text-sm); color: var(--k-text-muted); }
+.ko-cantar__cuenta { display: flex; gap: 20px; flex-wrap: wrap; font-size: var(--k-text-sm); color: var(--k-text-muted); }
+.ko-cantar__cuenta b { margin-left: 4px; font-family: var(--k-font-title); font-size: 22px; font-weight: 400; color: var(--k-text); font-variant-numeric: tabular-nums; }
+
+/* --- La pedalera ------------------------------------------------------------ */
+.ko-pedalera {
+    min-width: 0; min-height: 0;
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 2px 4px 16px 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.ko-pedalera__cabeza { display: none; }
+.ko-pedales { display: flex; flex-direction: column; gap: 14px; }
+.ko-pedal { gap: 12px; padding: 12px 12px 14px; }
+.ko-pedal__panel { display: flex; flex-direction: column; gap: 12px; }
+.ko-campo { display: flex; flex-direction: column; gap: 5px; }
+.ko-rotulo-izq { text-align: left; }
+
+/* El conmutador de pantalla: cristal oscuro, la opción elegida encendida. */
+.ko-seg { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background-color: var(--ko-lcd); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.ko-seg button {
+    flex: 1 1 0; min-width: 0;
+    height: 32px; padding: 0 6px;
+    border: 0; border-radius: 7px;
+    background: transparent;
+    color: var(--ko-lcd-dim);
+    font: 700 12.5px var(--k-font-ui);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer;
+}
+.ko-seg button:hover { color: var(--ko-lcd-ink); }
+.ko-seg button[aria-checked="true"] { background-color: var(--ko-lcd-ink); color: var(--ko-lcd); }
+.ko-seg--ancho button { height: 38px; font-size: 14px; }
+.ko-seg button:focus-visible, .ko-select:focus-visible { outline: 2px solid var(--k-marker); outline-offset: 1px; }
+.ko-lcd { background-color: var(--ko-lcd); color: var(--ko-lcd-ink); border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.ko-select { height: 38px; padding: 0 10px; border: 0; font: 700 14px var(--k-font-ui); color-scheme: dark; }
+
+/* La palanca: un interruptor de tinta sobre el color del pedal. */
+.ko-palanca { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-size: 13px; font-weight: 700; }
+.ko-palanca input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ko-palanca i { position: relative; flex: none; width: 42px; height: 24px; border-radius: 99px; background-color: rgba(16, 17, 20, .28); transition: background-color .15s; }
+.ko-palanca i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background-color: var(--k11-claro); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s; }
+.ko-palanca input:checked + i { background-color: var(--k11-tinta); }
+.ko-palanca input:checked + i::after { transform: translateX(18px); }
+.ko-palanca input:focus-visible + i { outline: 2px solid var(--k11-tinta); outline-offset: 2px; }
+
+/* Tu oído: la pantalla de números y el EQ de grados. */
+.ko-borrar { border: 0; background: none; padding: 0; color: rgba(16, 17, 20, .7); font: 700 11.5px var(--k-font-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ko-borrar.is-armado { color: #C4213E; }
+.ko-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 6px; }
+.ko-kpis div { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.ko-kpis small { font: 700 9.5px var(--k-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ko-lcd-dim); }
+.ko-kpis b { font-family: var(--ko-pixel); font-size: 34px; font-weight: 400; line-height: 1; text-shadow: 0 0 6px rgba(150, 180, 255, .45); font-variant-numeric: tabular-nums; }
+.ko-eq { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 10px 8px 8px; border-radius: 9px; background-color: var(--ko-lcd); }
+.ko-eq__banda { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.ko-eq__valor { font-family: var(--ko-pixel); font-size: 16px; line-height: 1; color: var(--ko-lcd-ink); }
+.ko-eq__riel { position: relative; width: 12px; height: 84px; border-radius: 6px; background-color: #1B1E25; overflow: hidden; }
+.ko-eq__riel i { position: absolute; left: 0; right: 0; bottom: 0; background-color: var(--c); border-radius: 6px; transition: height .3s; }
+.ko-eq__chip { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background-color: var(--c); color: var(--ci); font-family: var(--k-font-title); font-size: 13px; }
+.ko-confusiones { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.ko-confusiones li { display: flex; justify-content: space-between; gap: 8px; }
+.ko-confusiones li span:last-child { color: rgba(16, 17, 20, .65); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* --- El pianito ------------------------------------------------------------- */
+.ko-pianito {
+    position: absolute; right: 16px; bottom: 16px; z-index: 30;
+    width: min(540px, calc(100% - 32px));
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 14px;
+    box-shadow: var(--k-shadow-float);
+}
+.ko-pianito__cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ko-pianito__cabeza b { display: block; font-family: var(--k-font-title); font-size: 18px; font-weight: 400; }
+.ko-pianito__cabeza span { font-size: var(--k-text-sm); color: var(--k-text-muted); }
+.ko-pianito__teclas { display: flex; flex-direction: column; gap: 6px; }
+.ko-pianito__fila { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; transition: opacity .12s; }
+.ko-pianito__fila-rotulo { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; }
+.ko-pianito__fila-rotulo span { color: var(--k-text-muted); font-size: 11.5px; }
+.ko-pianito__fila-rotulo:not(:first-child) { margin-top: 4px; }
+.ko-pianito__teclas.shift .lo { opacity: .4; }
+.ko-pianito__teclas.shift .ko-pianito__fila-rotulo.hi b::after { content: " · Shift"; color: var(--k-highlight); }
+.ko-tecla {
+    position: relative;
+    height: 92px;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px;
+    padding: 0 0 9px;
+    border: 0;
+    border-radius: 6px 6px 12px 12px;
+    background-color: var(--k-bg);
+    box-shadow: inset 0 -6px 0 var(--c), inset 0 0 0 1px var(--k-divider);
+    color: var(--k-text);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+}
+.ko-tecla b { font-family: var(--k-font-title); font-size: 24px; font-weight: 400; line-height: 1; }
+.ko-tecla__nota { font-size: 11px; color: var(--k-text-muted); }
+.ko-tecla kbd { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 1px 5px; border: 1px solid var(--k-divider); border-radius: 4px; background-color: var(--k-surface); font: 700 10px var(--k-font-ui); color: var(--k-text-muted); }
+@media (hover: none) { .ko-tecla kbd { display: none; } }
+.ko-tecla:active, .ko-tecla.ko-golpe { animation: ko-golpe .28s ease-out; }
+@keyframes ko-golpe { 0% { transform: translateY(3px); background-color: var(--c); color: var(--ci); } 100% { transform: none; } }
+
+.ko-velo { position: absolute; inset: 0; z-index: 40; background-color: var(--k-scrim); }
+
+/* --- Alturas cortas: se esconde lo que sobra antes que el teclado --------- */
+@media (max-height: 820px) {
+    .ko-grado small { display: none; }
+    .ko-celda { height: 46px; }
+    .ko-contorno { height: 22px; }
+}
+
+/* --- Tableta y teléfono: la pedalera pasa a hoja lateral ------------------ */
+@media (max-width: 1023px) {
+    .ko { grid-template-columns: minmax(0, 1fr); }
+    .ko-solo-movil { display: inline-flex; }
+    .ko-pedalera {
+        position: absolute; top: 0; right: 0; bottom: 0; z-index: 41;
+        width: min(380px, 92%);
+        padding: 14px;
+        background-color: var(--k-bg);
+        box-shadow: -12px 0 40px rgba(0, 0, 0, .3);
+        transform: translateX(105%);
+        visibility: hidden;
+        transition: transform .2s ease, visibility .2s;
+    }
+    .ko-pedalera.is-abierta { transform: none; visibility: visible; }
+    .ko-pedalera__cabeza { display: flex; justify-content: space-between; align-items: center; font-family: var(--k-font-title); font-size: 20px; }
+}
+@media (max-width: 640px) {
+    .ko { padding: 8px; gap: 8px; }
+    .ko-mesa { padding: 10px; gap: 8px; border-radius: var(--k-radius-lg); }
+    .ko-cabeza { flex-wrap: wrap; }
+    .ko-tabs { flex: 1 1 100%; order: 2; }
+    .ko-tabs .k-tab { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 12.5px; }
+    .ko-cabeza__der { order: 1; margin-left: auto; }
+    .ko-hbtn span { display: none; }
+    .ko-hbtn { padding: 9px; }
+    .ko-tono__nombre { font-size: 24px; }
+    .ko-transporte { gap: 6px; }
+    .ko-transporte .k-btn { padding: 9px 10px; font-size: 13px; }
+    .ko-transporte .ko-btn-grande { flex: 1; padding: 11px 12px; font-size: 14px; }
+    .ko-visor { display: none; }
+    .ko-partitura { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+    .ko-compas { padding-left: 5px; }
+    .ko-casillas { gap: 3px; }
+    .ko-casilla { min-width: 0; }
+    .ko-celda { height: 40px; border-radius: 8px; }
+    .ko-celda__lab { font-size: 19px; }
+    .ko-contorno { height: 16px; }
+    .ko-sticker { font-size: 13px; padding: 2px 5px 3px; bottom: -9px; }
+    .ko-sticker small { display: none; }
+    .ko-teclado { gap: 5px; }
+    .ko-grado { padding: 12px 2px 10px; }
+    .ko-grado b { font-size: 22px; }
+    .ko-grado small, .ko-grado kbd { display: none; }
+    .ko-acciones .k-btn { padding: 10px 11px; font-size: 13px; }
+    .ko-pendiente { display: none !important; }
+    .ko-errores li { grid-template-columns: 32px auto 1fr auto; }
+    .ko-cantar__main { grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
+    .ko-cantar__chip { width: 72px; height: 72px; font-size: 36px; border-radius: 18px; }
+    .ko-cantar__tira span { height: 36px; font-size: 14px; }
+    .ko-pianito { left: 8px; right: 8px; bottom: 8px; width: auto; }
+    .ko-tecla { height: 80px; }
+    .ko-tecla b { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ko *, .ko *::before, .ko *::after { transition: none !important; animation: none !important; }
+    .ko-casilla.is-suena .ko-celda { transform: none; }
+}
+
+/* --- La portada: Taller y Oído, uno al lado del otro ----------------------- */
+.kp-entradas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.kp-entradas .k-btn { padding: 14px 20px; font-size: var(--k-text-lg); }
+.kp-entradas__oido { background-color: var(--k-marker); color: var(--k-marker-ink); }
+.kp-entradas__oido:hover:not(:disabled) { background-color: var(--k-marker-soft); }

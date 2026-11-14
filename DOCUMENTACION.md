@@ -3920,6 +3920,187 @@ tritono y resolución de la dominante —
 - Las tres usan `DiagramaKharo` y las piezas de la pedalera: lo que se desvía es el color, no los
   componentes.
 
+## 0.18: Drops en mapa y la biblioteca de ejercicios (2026-11-10, propuesta)
+
+`v18.html` (copia de Prime 0.17) + `ui-v18.css` + `ejercicios-core.js` (`window.EjerciciosKharo`).
+**No está en Prime**: al aprobarla, copiar `v18.html` sobre `index.html` y subir los dos archivos nuevos.
+
+Viene de cuatro rondas de prototipos en `_trabajo/wireframes/` (`wireframes-drops-comparar.html`,
+`-comparar-2.html`, `wireframes-drops-banda.html`, `wireframes-drops-panorama.html`). Lo que pedía Carlos
+al final: «un panorama de los drops sin saturar», y ejercicios con la banda en una biblioteca.
+
+**1 · Drops: la vista «Mapa» (ahora la de por defecto).** Regla: el panorama enseña TODO en calma; el
+mástil enseña SOLO lo elegido.
+- El mástil (`DiagramaKharo` horizontal) dibuja una sola forma; al pasar el ratón por otra, la enseña
+  tenue (opacidad 0,35) encima.
+- Debajo, el mapa: una franja por juego de cuerdas de cada drop (cerrado, 2, 3, 2 y 4); cada forma es una
+  pastilla en los trastes que ocupa, del color de su inversión (`COLORES_DROP`), repartidas en carriles
+  para que nunca se monten. Clic = elegir y oír; también con teclado (Tab + Intro).
+- **Mismo eje que el mástil**: se usa la geometría de `DiagramaKharo` (`computeDiagramGeometry` con el
+  mismo `numFrets` y `dotRadius`) y la fórmula del horizontal: x = y del dibujo vertical − `H_CORTE`;
+  el `viewBox` del mapa mide `geo.height − H_CORTE`, igual que el del mástil. Mástil y mapa van en la
+  misma columna, así que la pastilla cae justo bajo sus trastes con cualquier afinación y largo.
+- El grupo del drop elegido en el pedal Drop va a opacidad plena; los demás, al 62 %. Elegir una pastilla
+  de otro grupo cambia el pedal. El filtro de inversión atenúa las que no pasan.
+- **Pedal Progresión** (naranja): «Un acorde» o una progresión de la banda (ii–V–I, ii–V–i menor,
+  I–vi–ii–V, blues de jazz, bossa, balada). Con progresión, la perilla pasa a ser el «Tono», la pantalla
+  del Acorde recorre sus acordes y salen pestañas con los acordes encima del mástil. Al cambiar de acorde,
+  un **punto lima** marca la forma a la que se llega moviendo menos las voces desde la elegida en el
+  anterior, y queda elegida sola (`selMapa`, por acorde, no se guarda). El subtítulo dice cuántos
+  semitonos se movieron.
+- «Juntos» y «Por juego» siguen como estaban. El pedal Vista es ancho.
+- `kharo.drops.v1` gana `prog`; `vista` acepta `"mapa"`.
+
+**1 bis · Drops: el modo «Varios»** (pedido de Carlos el mismo día, tras ver el Mapa). El pedal Vista
+tiene ahora cuatro modos: **Juntos · Varios · Juegos · Mapa**, y la vista por defecto vuelve a ser
+Juntos. «Varios» apila mástiles como el de Juntos, cada uno con su acorde, su drop y sus filtros:
+- La pedalera es la misma y **edita el mástil activo** (borde claro y «La pedalera edita este»). Tocar
+  otro mástil lo vuelve activo. En el componente, `c` es la configuración común con la del activo
+  encima, y `setC` manda los campos de `CAMPOS_VARIOS` (raíz, calidad, drop, inversión, juego) a ese
+  mástil; las etiquetas y «Hasta el traste» son comunes.
+- El **+** abajo en el centro añade otro (copia del activo, una cuarta más arriba), hasta 6; la ✕ de cada
+  tarjeta lo quita. Color = inversión, como en el Mapa.
+- El pedal Progresión no sale en Varios (cada mástil es un acorde suelto). Sin tira de fichas.
+- Se guarda en `kharo.drops.v1` como `lista` y `activo`.
+
+**2 · Ejercicios: la biblioteca.** La sección Ejercicios abre ahora con dos pestañas: **Biblioteca**
+(nueva) y **Mis fichas** (el editor de fichas de siempre, intacto). La pestaña se guarda en
+`kharo.ejercicios.pestana`.
+- `ejercicios-core.js` es puro (como `banda-core.js`): el catálogo y los cálculos. Un ejercicio es
+  DATOS (formato documentado al principio del archivo): `banda` (progresión de la biblioteca o propia,
+  estilo, tempo, formación, tonos `fijo | cuartas | semitono | azar`) y `vista` (qué dibuja el mástil).
+  El creador de ejercicios, cuando exista, solo tiene que escribir ese objeto.
+- **Siete tipos de vista**: `voicing` (drop 2, drop 3, drop 2 y 4, cerrado o tríada en un juego de
+  cuerdas, encadenadas con conducción de voces mínima —programación dinámica sobre todo el plan— o en
+  la misma inversión), `arpegio`, `guias` (3ª y 7ª), `objetivo` (una nota: raíz, 3ª o 7ª), `escala`
+  (fija o «una por acorde»; las del acorde resaltadas), `ritmo` (el rasgueo casilla a casilla) y `oido`
+  (el acorde se esconde hasta su último pulso).
+- **El plan**: los acordes de todas las tonalidades seguidas, en el formato de `BandaCore.resolver`, y
+  `BandaCore.arreglar` los arregla de una vez. Así «las doce por cuartas» no se para entre tonos.
+- **La banda** es un `MotorBanda` propio (`window.__kharoEjercicio`), no el de la sección Banda: no
+  toca su configuración. Al darle ▶ a un ejercicio, la Banda se calla.
+- **El reproductor**: atril de la pasada (cada acorde mide lo que dura, avance en lima), el mástil (o
+  el rasgueo, o el acorde escondido), «Cómo se hace» y «Por qué» al lado, y el transporte: ▶ (espacio),
+  visor, tempo ±4, **Subir el tempo** (sube `tempoMeta.paso` cada vez que se completa la progresión, hasta
+  `tempoMeta.hasta`), tono (o «desde» en los de las doce, u «Otros tonos» en los de azar), **Ayuda
+  siempre / Se apaga** (cada dos vueltas: todo → sin grados → solo el bajo → nada; «Ver» la trae) y
+  Grados / Notas. El acorde que viene se ve tenue en las vistas de formas y de notas guía.
+- **Progreso**: al parar después de al menos una vuelta entera se guardan las veces y el mejor tempo
+  (`kharo.ejercicios.v1`); la tarjeta lo enseña.
+
+**El catálogo (39 ejercicios, 7 familias).**
+- *Drops (9)*: ii–V–I en drop 2 agudas · ii–V–I en las doce · drop 3 con el bajo en la sexta · una
+  inversión por todo el mástil · ii–V–i menor · drop 2 de memoria · turnaround en las doce · blues de
+  jazz · drop 2 y 4 en bossa.
+- *Tríadas (5)*: pop en tres cuerdas · cuerdas del medio en las doce · una tríada, tres sitios ·
+  cadencia andaluza · pop en menor.
+- *Arpegios (4)*: en el blues · ii–V–I en una zona · tríadas arpegiadas en la balada · turnaround en
+  las doce.
+- *Notas guía (4)*: apunta a la tercera · terceras y séptimas del ii–V–I · la séptima de cada acorde ·
+  encuentra la raíz.
+- *Escalas (6)*: pentatónica menor sobre el blues · escala de blues en el blues menor · dórico en funk ·
+  mixolidio en rock · una escala por acorde · la escala mayor en las doce.
+- *Ritmo (6)*: rasgueo pop · shuffle · skank de reggae · Charleston · bossa · semicorcheas de funk.
+- *Oído (5)*: ¿I, IV o V? · ¿qué grado suena? · progresión en menor · el turnaround · ¿cuándo cambia el
+  blues?
+
+**Ideas para la siguiente tanda** (caben en el mismo formato o piden una vista nueva):
+- Vistas nuevas: **CAGED** (las cinco formas de un acorde abierto por el mástil), **digitación de
+  escala por posiciones** (3 notas por cuerda), **pregunta y respuesta** (la banda deja 2 compases de
+  hueco cada 2), **«canta la nota»** (oído con el micrófono de Escucha).
+- Técnica con la banda: púa alterna en semicorcheas con subida de tempo, legato (ligados) sobre un
+  vamp, sweep de tríadas sobre el ii–V–I, double stops (sextas y terceras) en el soul.
+- Oído: distinguir maj7 / 7 / m7 en un acorde suelto; reconocer el ♭VII y el iv prestados.
+- Rutinas (encadenar ejercicios, la idea I de la tercera ronda) cuando haya creador.
+
+**Comprobado:** en node, los 39 ejercicios arman su plan y su arreglo, y el mástil tiene algo que
+enseñar en cada acorde con guitarra de 6 (0 fallos; script en el scratchpad de esa sesión). En el
+navegador: sin errores (solo el aviso de Babel de siempre); el mapa pinta 37 formas de Cmaj7 alineadas
+con los trastes; la progresión marca la más cercana; Juntos y Por juego siguen; Mis fichas abre el
+editor; el motor programa los eventos (2.ª vuelta, 0 tarde); ritmo, escala y oído se dibujan; sin
+desplazamiento horizontal a 375 px.
+**Sin comprobar:** cómo suena con guitarra real y cascos; con el panel del navegador oculto el visor y el
+atril se quedan quietos (usan `requestAnimationFrame`, como Banda), aunque la banda suena.
+
+**Desvíos del sistema:** `ui-v18.css` usa el lima (`#ACEC00`) y la tinta (`#101114`) sueltos, y cada familia
+trae su color plano en el catálogo (datos, como `COLORES_DROP`). Los ejercicios con `voicing` o zona
+están pensados para guitarra de 6; en un bajo de 4 los de drops dicen que faltan cuerdas.
+
+### 0.18 · El taller de ejercicios (skill `kharo-ejercicios`, 2026-11-10)
+
+Para pedir ejercicios en cualquier chat («créame un ejercicio para…», «un lote para el objetivo…») hay
+una skill de proyecto en `.claude/skills/kharo-ejercicios/`:
+- `SKILL.md`: modo A (uno) y modo B (lote: escalera N1→N3, validar, crítico en un agente, corregir,
+  insertar, probar en la versión de trabajo, documentar).
+- `references/`: `formato.md` (lo que la app sabe dibujar y tocar, y las vistas pendientes),
+  `objetivos.md` (10 metas partidas en competencias y arquetipos), `pedagogia.md` (9 principios con
+  fuentes), `rubrica.md` (20 puntos; entra con 15 y sin 0 en los tres básicos), `metas.json`.
+- `scripts/validar.js`: carga los dos núcleos como el navegador y prueba cada ejercicio con guitarra de 6
+  en todos sus tonos (ids, banda, que el mástil enseñe algo en CADA acorde, textos, gemelos).
+  `node .claude/skills/kharo-ejercicios/scripts/validar.js [lote.json] [--resumen]`.
+- Lotes de trabajo en `_trabajo/ejercicios/`.
+
+**Formato:** dos campos nuevos. `logro` («Lo tienes cuando…», el criterio para darlo por hecho; la v18 lo
+enseña bajo «Por qué») y `metas` (a qué objetivos sirve). Los 47 ejercicios los tienen: los 39 de antes
+se completaron después (lista en `_trabajo/ejercicios/2026-11-10-logros-antiguos.json`), y el validador
+comprueba que el tempo que pide cada logro esté entre el de partida y el tope de «Subir el tempo».
+El `objetivo` va en infinitivo, como el resto del catálogo. `objetivo` acepta ya `grado: 5`
+(`EjerciciosKharo.nombreGrado`). Reparto por metas: control melódico 19, vocabulario de estilo 13,
+acompañamiento 12, mapa del mástil 12, conducción de voces 9, las doce 7, oído 7, ritmo 6, sin mirar 2,
+técnica 1.
+
+**Primer lote: control melódico (8, todos con `logro` y `metas`).** La 3ª en la progresión del pop (N1) ·
+canta la tercera, luego tócala, sobre I–IV–iii–vi propio (N1) · línea de notas guía en la bossa (N2) ·
+un motivo por el turnaround (N2) · arpegios sin parar en el Rhythm changes (N3) · la tercera de memoria
+en el blues de jazz, ayuda que se apaga (N3) · notas guía del ii–V menor en las doce (N3) · pregunta y
+respuesta en el blues, ayuda que se apaga (N3). Catálogo: 47.
+El validador cazó dos errores musicales antes de entrar (el i m6 no tiene 7ª; la balada lleva un V7sus4
+sin 3ª) y el crítico cinco más (el ♯iv°7 del blues de jazz, la 7ª del V que baja un tono en menor…) y
+dos gemelos del catálogo, que se quitaron o rehicieron.
+
+**Comprobado:** 47 ejercicios, 0 errores en el validador; en el navegador la tarjeta nueva sale en Notas
+guía, el mástil enseña la 3ª de Cmaj7–Fmaj7–Em7–Am7 y «Lo tienes cuando» aparece. **Sin comprobar:**
+cómo suena cada uno con la guitarra.
+
+## 0.19: Oído, entrenamiento auditivo por grados (2026-11-14, en Prime)
+
+Pedido de Carlos: llevar a Kharo el prototipo «Oído por grados» (artifact de claude.ai) con la piel
+de Kharo, como una parte del sitio **al lado del Taller**, y subirlo directo a Prime. Se aplicó sobre
+la Prime 0.17 (la 0.18 sigue aparte, sin aprobar: al aprobarla hay que llevarle estos cambios).
+
+**Dónde está.** `NavSitio` lleva «Taller · Oído · Foro · Tienda»; la portada, dos botones bajo el
+texto del héroe: «Abrir el Taller» y «Entrenar el oído» (lima, `.kp-entradas`). `"oido"` está en
+`VISTAS_SITIO`, así que la cabecera enseña la navegación del sitio y no el raíl del Taller.
+
+**Cómo está hecho.** `oido-core.js` (script normal, `window.OidoKharo.montar(nodo, { colores })`)
+lleva toda la lógica del prototipo: generador de melodías con forma (motivo, secuencia, inversión,
+semicadencia) y contorno, progresiones por plantillas + Markov, «Mis errores» (series de 10 con los
+grados más flojos), dictado de Acordes, Cantar con micrófono (autocorrelación, sostener 700 ms) o
+autoevaluación, pianito de dos octavas (1–8 y Shift + 1–8), estadísticas por grado y confusiones. El
+componente `<Oido>` (bloque core) sólo le da un nodo y lo desmonta al salir (para el sonido, apaga el
+micro, quita las teclas y suspende su AudioContext). Estilos en `ui-v19.css`, todo bajo `.ko-*`.
+
+**La piel.** La mesa es una hoja; los ajustes, una pedalera de colores planos (`k11-pedalera`
++ `k6-pedal`): Nivel amarillo, Tono azul, Frase morado, Sonido naranja, Ayuda cian y «Tu oído»
+claro con pantalla de números en VT323 y un **EQ de grados** (una banda por grado). Los conmutadores
+son de cristal oscuro, el visor de estado es una pantalla, los errores llevan el sticker de la
+portada («ERA 5») y el lima es sólo acento (lo que suena, el acierto, el botón de entrada).
+**Los colores de los grados son los del músico** (`style.intervalColors`): el 5 del Oído es el azul
+del 5 en el mástil; la tinta de cada uno se elige por contraste (`OidoKharo.tintaPara`). En oscuro,
+grafito neutro, como la pedalera de Canción.
+
+**Sonido.** Sin CDN: piano (`vendor/sonidos/piano`), guitarra de nailon y bajo eléctrico, los mismos
+juegos del Taller. Sin http no se pueden leer y suena el sintetizador del prototipo. Se quitó la
+flauta (no hay muestras locales).
+
+**Guardado.** `kharo.oido.cfg`, `.stats`, `.stats-ch`, `.cantar`, `.tipo`. No se cruzan con las
+claves del prototipo (`opg-*`): el historial del artifact no se importa.
+
+**Atajos** (sólo con la vista abierta y sin diálogo encima): 1–7 grado, espacio escuchar/parar,
+Intro comprobar/nueva, ←/→ moverse, Retroceso borrar; con el pianito abierto, 1–8 y Shift + 1–8.
+
+Pendiente: probar Cantar con micrófono real en Chrome/Edge (en el panel no hay micro).
+
 ## 23. Deuda técnica de fondo
 
 - `App()` sigue siendo un componente enorme: todo el estado y todo el JSX del estudio juntos. Va
