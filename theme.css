@@ -114,7 +114,9 @@
     --k-space-6: 32px;
 
     /* --- Tipografía -------------------------------------------------------- */
-    --k-font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    /* 0.21 · Josefin Sans en los textos (antes Segoe UI): la letra del
+     * sistema para texto y rótulos. Pedido de Carlos, 2026-11-25. */
+    --k-font-ui: 'Josefin Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --k-font-title: 'Fjalla One', sans-serif;
     --k-font-mono: ui-monospace, 'Courier New', monospace;
     /* Los textos AUXILIARES de la portada (rótulos, pies, números de pista,

@@ -590,6 +590,39 @@ paleta de Tailwind (slate, indigo…) con `!important`, porque el JSX todavía l
 sitios. Está aislado y marcado *en retirada*: cada componente que pasa a `.k-*` deja su regla
 sin uso y se borra. El objetivo es que el bloque quede vacío.
 
+### Los tokens del sistema (desde 2026-11-17)
+
+Las decisiones de diseño de todo el proyecto (app, portada y libro) están tokenizadas en
+la skill `kharo-sistema`. La fuente única es `.claude/skills/kharo-sistema/tokens/kharo.tokens.json`,
+en formato DTCG. De ese JSON salen dos archivos con `scripts/construir.js`:
+
+- `kharo.css`, para pantalla: portada y libro;
+- `kharo-print.css`, para impreso: escala en pt, caja A5, sangrado y diagramas a tamaño fijo.
+
+No se editan a mano. Las reglas, con su porqué y su fecha, están en `references/decisiones.md`.
+Las contradicciones conocidas entre archivos están en `references/inventario.md`, entre ellas
+las dos paletas de sección, las seis tintas oscuras y el coral repetido en las pistas 3 y 11.
+`scripts/auditar.js` informa de hex sueltos, degradados, bordes de color y lima usado como letra.
+
+Hay **tres pieles que no se mezclan**:
+
+- **Caja de discos**, para la portada y el libro: `--papel`, `--tinta`, `--plano-*`, `--pista-NN`.
+- **App**: `--k-*` de este `theme.css` y `--k11-*` en los pedales.
+- **La obra**: los colores de grado del diagrama.
+
+La app todavía no consume `kharo.css`. Unificarla es una propuesta pendiente y no se hace de paso.
+
+### Impreso
+
+Los libros se maquetan con la skill `kharo-libro`, siguiendo estas reglas:
+
+- **Página:** A5 a 13/18 pt, con 3 mm de sangrado.
+- **Papel:** blanco, y los diagramas con fondo blanco. El texto va en Josefin Light y las anotaciones en ExtraLight.
+- **PDF de imprenta:** lleva marcas de corte, de registro y barra de color.
+- **Diagramas:** a tamaño físico fijo (acorde 45 mm, escala 55 mm). El conceptual va girado en
+  página propia cuando no cabe.
+- **Pistas:** cada módulo abre como pista del disco, en página impar y a sangre, con su color.
+
 ## 13. Diseño responsive (móvil)
 
 El punto de quiebre es `md` de Tailwind (768px). El problema de fondo era de **presupuesto de
@@ -4100,6 +4133,74 @@ claves del prototipo (`opg-*`): el historial del artifact no se importa.
 Intro comprobar/nueva, ←/→ moverse, Retroceso borrar; con el pianito abierto, 1–8 y Shift + 1–8.
 
 Pendiente: probar Cantar con micrófono real en Chrome/Edge (en el panel no hay micro).
+
+## 0.20: Ejercicios, pulidos (2026-11-16; en Prime desde el 2026-11-25)
+
+Pedido de Carlos: validar la sección de Ejercicios y pulirla en una versión nueva.
+
+**Archivos.** `v20.html` = la v18 unida con Prime 0.19 (lleva Oído), más `ui-v20.css`. `ejercicios-core.js` es compartido con la v18 (copia del de la 0.18 en `_trabajo/versiones-antiguas/ejercicios-core-0.18.js`). Prime no se tocó. Al aprobar: copiar `v20.html` sobre `index.html` y subir `ejercicios-core.js`, `ui-v18.css` y `ui-v20.css`.
+
+**La biblioteca**
+- Se ordena **por objetivo** (por defecto) o por familia; se recuerda en `kharo.ejercicios.orden`. Por objetivo, cada sección es una meta con su barra de escalones; al elegir una meta, la ruta sale numerada y partida en Básico / Medio / Avanzado.
+- Arriba, «Empieza por aquí» (cuatro básicos, uno de cada cosa) o, si ya hay progreso, «Sigue por aquí»: lo último sin lograr, el siguiente escalón y uno a medias.
+- Buscar (título, objetivo, familia, estilo, progresión) y «Solo pendientes».
+- Cada tarjeta dice su estado: nueva, tocada (veces y mejor tempo) o lograda (lima).
+
+**El reproductor**
+- «Lo tienes cuando» es un bloque del color de la familia con el botón «Lo tengo». Logrado, pasa a lima y ofrece «El siguiente escalón» y «Quitar la marca».
+- ‹ n de N › recorre la ruta de la meta por la que se entró.
+- Con la ayuda que se apaga se ven los cuatro escalones (Todo · Sin grados · Solo el bajo · Nada) y cuánto falta.
+- ↑/↓ cambian el tempo de 4 en 4.
+- En oscuro, grafito neutro como Canción (sin café).
+- Progreso en `kharo.ejercicios.v1`: `{ veces, mejor, ultima, logrado }`, compatible con el de la 0.18.
+
+**Núcleo.** `EjerciciosKharo.METAS`, `ruta(meta, soloPrincipal)`, `siguiente(ej, logrado, meta)`, `INICIO`, `metaPrincipal`.
+
+**El catálogo (validado: 52 · 0 errores · 0 avisos)**
+- Todos los `objetivo` en infinitivo.
+- Fuera las afirmaciones sin respaldo: João Gilberto, big band, «el más usado», «la mitad del jazz», «media biblioteca».
+- Escalas: sin «arriba y abajo» como paso; logros que se comprueban (en si sobre el Sol7 en dórico; sol♯/fa♯ en mixolidio; tres preguntas y tres respuestas, no seis).
+- Ritmo: el reggae explica que la mano va en negras (el patrón pinta «arriba» en el pulso); la bossa aclara que el pulgar no está pintado y baja a 80; el funk escucha la caja en sus huecos.
+- Oído: `porTono: 2` en los de tonos al azar, para que el V resuelva en su I y la segunda vuelta sirva para tocar. Los logros piden tocar o cantar raíces, que no se aciertan recordando el orden. «¿Qué grado suena?» pasa a «¿Dónde está el menor?». «¿Cuándo cambia el blues?» queda en La fijo.
+- Drops: drops-menor ya no promete la ♭9 (la forma no la dibuja). guias-raices va a trastes 4–8 para tener más de una raíz por acorde.
+- Cinco nuevos que cierran huecos:
+  - `esc-mayor-zona` (N1): la escala mayor en Do antes de las doce.
+  - `ritmo-cuatro` (N1): cuatro por compás.
+  - `ritmo-apagado` (N2): el puente entre el rasgueo pop y el funk.
+  - `oido-andaluza` (N2): menor con V mayor.
+  - `triadas-memoria` (N3): primer N3 de Tríadas, con la ayuda que se apaga.
+
+**Pendiente**
+- La vista de escala rotula el ♯4 como «b5» (tabla `GRADOS`).
+- En Oído el orden de los acordes es fijo; barajarlos sería una ampliación.
+- Ritmo y Oído siguen sin N3.
+- No se revisó el modo claro de la sección con detalle.
+- Falta la prueba con guitarra.
+
+## 0.21: el drone con rodillo y Josefin en los textos (2026-11-25, en Prime)
+
+**Prime y GitHub (2026-11-25).** Carlos pidió subir la 0.21 junto con la 0.20 (Ejercicios). `v20.html` se unió a la Prime 0.21 a tres bandas, con la 0.19 como base. Solo hubo un conflicto, en los enlaces de las hojas de estilo, y se cargan `ui-v20.css` y luego `ui-v21.css`. `v20.html` pasó a `_trabajo/versiones-antiguas/`. Se subieron `index.html`, `theme.css`, `ui-v18.css`, `ui-v20.css`, `ui-v21.css`, `ejercicios-core.js` y esta documentación.
+
+Pedido de Carlos: llevar a Prime la opción 2 («El rodillo») de `_trabajo/wireframes/wireframes-drone-pantalla.html` y la letra de los textos del wireframe. Se aplicó sobre la Prime 0.19; la 0.18 y la 0.20 siguen aparte y, al aprobarlas, hay que llevarles estos cambios. No se subió a GitHub.
+
+**La letra.** `--k-font-ui` (`theme.css`) pasa de Segoe UI a **Josefin Sans** (`vendor/fonts/JosefinSans-400-700.woff2`, precargada en el `<head>`). Es la letra que el sistema ya pedía para texto y rótulos. La obra no cambia: el diagrama tiene su propia letra (`fontFamily` del estilo), y tampoco cambian la ilustración de la guitarra ni la hoja de canción.
+
+**El drone.** `<Drone>` (bloque `app-source-drone`) usa el armazón de Oído (`.k14 .k14--pedalera`). Todo cabe en la pantalla sin scroll.
+- `<AnilloDrone>`: las doce notas fijas en un reloj cromático. Tocas una casilla y pasa a ser la raíz. Las notas del acorde llevan el color de su grado (`DEFAULT_INTERVAL_COLORS`) y se deslizan por el círculo cuando cambia el acorde. Los arcos cuentan los semitonos. La pegatina del centro suena o para, en lima mientras suena.
+- `<RodilloDrone>`: la raíz enorme y debajo el rodillo de naturalezas (`ORDEN_RODILLO`: nota, 5.ª, sus2, sus4, mayor, menor, 7, m7, maj7, m7♭5, dim, aum), con rueda, arrastre, ↑↓ o toque. Un acorde que no está en la lista (del Taller o de la pedalera) muestra su cifrado dentro del marco lima.
+- Debajo del anillo, una línea dice qué cambió: «3 → ♭3 (1 abajo)» o «La forma se desliza de Re a Mi».
+- La pedalera tiene tres pedales. **Raíz** (rojo) es la perilla de las doce notas (`PerillaTonica`). **Acorde** (claro) tiene una perilla por nota: Quinta (SIN/5/♭5/♯5), Color (SIN/2/♭3/3/4) y Séptima (SIN/♭7/7). Cada valor va en una ficha del color de su grado, el mismo del anillo. **Sonido** (azul) tiene Registro, Brillo, Espacio y Volumen. La explicación de cada perilla sale como globo si dejas el ratón encima un segundo o la enfocas con el teclado (`AyudaAlPasar`, sobre `k9-rotulo-al-pasar`). Ya no están la hoja «Ajustes» ni el menú «+». En el teléfono, de pie o acostado, la pedalera es una hoja que sube.
+- **Avanzado** es el pisador del pedal Acorde y se guarda en `config.avanzado`. Al pisarlo salen tres perillas más: Novena (9/♭9/♯9), Oncena (11/♯11) y Trecena (13/♭13). El rodillo suma 6, m6, add9, m add9, 9, m9, maj9, 7♭9, 7♯9, m11, maj7♯11, 13 y °7 (`ORDEN_RODILLO_AVANZADO`, tipos con `avanzado: true`). En modo normal, el rodillo termina con «¿Más acordes? Pisa Avanzado en la pedalera». Las extensiones se guardan como intervalos de 13 a 21 (`normalizarIntervaloDrone`) y suenan a su distancia real de la raíz. En el anillo toman el sitio de su nota. El nombre sigue la costumbre: con séptima, la extensión natural más alta le da el nombre (A7 + 9 = A9) y las alteradas van entre paréntesis («A13(♭9,♯11)»); sin séptima, add9. Al quitar Avanzado se quitan las extensiones.
+- `TIPOS_DRONE` suma `dim` y `aum`. `sufijoDrone()` nombra lo que sale de la pedalera («7sus4», «m(maj7)», «sus4(sin 5)»). El motor y lo guardado en `kharo.drone.v1` no cambian.
+- Teclado: Espacio suena o para, ← → mueven la raíz y ↑ ↓ mueven el rodillo (antes también movían la raíz).
+- Estilos en `ui-v21.css`. Las clases `k13-*` del drone viejo siguen en `ui-v13.css`, pero ya no se usan.
+
+**Tercera vuelta (mismo día).**
+- El botón de la cabecera que oculta la pedalera es ahora solo el icono, sin la palabra «Pedalera», y está también en Drops, Banda, Escucha y Drone. En esas cuatro secciones usa su propio estado, `pedaleraSeccion` (`kharo.v21.pedalera`, encendido por defecto). Cuando está apagado, `.k2-cuerpo-app__vista` lleva `k21-sin-pedalera` y, a partir de 768 px, la mesa ocupa todo el ancho. En el teléfono, cada sección sigue abriendo su hoja.
+- Todas las mesas usan el mismo marco: la hoja (`--k-surface`), un borde de 1 px (`--k-divider`) y 16 px de radio. El estudio deja el papel milimetrado (`.kp-milimetrado` sin `background-image`).
+- En el drone ya no están el botón Taller ni el nombre junto al título. La casilla de la raíz va en lima con tinta encima, sin el rectángulo del foco. En la perilla Raíz, la nota elegida ya no sale en un cuadrado negro.
+
+**Contradicciones que quedan:** los pedales de la app tienen sombra (`0 3px 0`) y la regla dice «sin sombras». El rojo de Raíz y el azul de Quinta ya los usan Tempo y Tonalidad.
 
 ## 23. Deuda técnica de fondo
 
