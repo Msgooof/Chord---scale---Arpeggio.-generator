@@ -44,10 +44,10 @@ acompañar siempre a `index.html`.
 | `theory-core.js` | Teoría musical: instrumentos, afinaciones, escalas, acordes, recorridos, tríadas y grados diatónicos |
 | `render-core.js` | Geometría del diagrama |
 | `song-core.js` | Modelo de canción y de ejercicio, letra por columnas, tiempos, ritmos y paginación |
-| `_trabajo/` | Versiones antiguas, wireframes y pruebas. Temporal: no se sube a GitHub (ver `_trabajo/LEEME.md`) |
-| `DOCUMENTACION.md` | Documentación técnica: cómo arranca, mapa del código, decisiones y deuda |
+| `trabajo/` | Versiones antiguas, wireframes y pruebas. Temporal: no se sube a GitHub (ver `trabajo/LEEME.md`) |
+| `docs/` | Documentación técnica: `referencia.md` (cómo arranca, mapa del código, decisiones y deuda) y `bitacora/` (historial por versión) |
 
-Antes de tocar nada, lee **[DOCUMENTACION.md](DOCUMENTACION.md)** — sobre todo:
+Antes de tocar nada, lee **[docs/referencia.md](docs/referencia.md)** — sobre todo:
 
 - **§3**, porque el JSX se compila a mano con Babel desde tres bloques de texto plano. Si la app
   sale en blanco, el motivo está ahí.

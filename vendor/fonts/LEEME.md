@@ -20,3 +20,10 @@ usarlas, incluirlas en un proyecto y redistribuirlas. Se descargaron de Google F
 Los nombres con dos números (`400-800`) son fuentes variables: un solo archivo con todo el rango
 de pesos. Se declaran en `ui-v09.css`; la lista del selector «Letra» (Ampli) está en
 `FONTS_LIST`, en `index.html`.
+
+## Josefin Sans, pesos fijos para impreso (2026-11-17)
+
+`JosefinSans-200.ttf` (ExtraLight), `-300` (Light), `-400`, `-600` y `-700.ttf`: instancias estáticas
+de Google Fonts (fonts.gstatic.com, v34), licencia SIL Open Font License 1.1. Las usa la maquetación
+impresa (libro A5): con TTF fijos la letra se incrusta como TrueType y no como Type3 en el PDF.
+La woff2 variable (400-700) sigue siendo la de la app y la portada.
