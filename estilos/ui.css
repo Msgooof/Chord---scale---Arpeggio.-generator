@@ -1517,7 +1517,6 @@ button.k-fill-raised:has(> .k-switch-knob) {
     .kp-version { min-height: 30px; }
 }
 
-
 /* ==========================================================================
  * KHARO STUDIO — VERSIÓN 0.2 · EL TALLER REORGANIZADO
  * ==========================================================================
@@ -1783,11 +1782,11 @@ button.k-fill-raised:has(> .k-switch-knob) {
 .k2-seg--envolver { flex-wrap: wrap; }
 
 /* Lo que sólo existe en un tamaño. */
-.k2-solo-movil { display: block; }
+
 .k2-solo-escritorio { display: none; }
 .k2-no-movil { display: none !important; }
 @media (min-width: 768px) {
-    .k2-solo-movil { display: none; }
+    
     .k2-solo-escritorio { display: inline; }
     .k2-no-movil { display: inline-grid !important; }
 }
@@ -1810,49 +1809,7 @@ div.k2-solo-escritorio { display: none; }
 /* --- La barra de acción ------------------------------------------------------
  * Tres zonas fijas: qué hay · escuchar · hacer. En el teléfono los textos de
  * los botones se esconden y queda el icono con su nombre accesible. */
-.k2-barra-accion {
-    display: flex;
-    align-items: center;
-    gap: var(--k-space-3);
-    padding: var(--k-space-2) var(--k-space-3);
-    border-bottom: 1px solid var(--k-divider);
-    background-color: var(--k-surface);
-    flex: none;
-}
-@media (min-width: 768px) {
-    .k2-barra-accion { padding: var(--k-space-2) var(--k-space-5); gap: var(--k-space-4); }
-}
-.k2-que-hay {
-    min-width: 0;
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
-}
-.k2-que-hay__rotulo {
-    font-size: var(--k-text-xs);
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--k-text-faint);
-}
-.k2-que-hay__valor {
-    font-family: var(--k-font-title);
-    font-size: 22px;
-    font-weight: 400;
-    color: var(--k-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.k2-barra-accion__grupo {
-    display: flex;
-    align-items: center;
-    gap: var(--k-space-2);
-    flex: none;
-}
-.k2-barra-accion__fin { margin-left: auto; gap: var(--k-space-1); }
-@media (min-width: 768px) { .k2-barra-accion__fin { gap: var(--k-space-2); } }
+
 .k2-boton-texto {
     gap: var(--k-space-2);
     padding: 0 var(--k-space-3);
@@ -1862,31 +1819,6 @@ div.k2-solo-escritorio { display: none; }
 @media (min-width: 768px) { .k2-boton-texto { min-height: 36px; padding: 0 var(--k-space-4); } }
 
 /* El tempo: etiqueta, deslizador y valor en una fila. */
-.k2-tempo {
-    display: flex;
-    align-items: center;
-    gap: var(--k-space-2);
-}
-.k2-tempo__rotulo {
-    font-size: var(--k-text-xs);
-    font-weight: 700;
-    color: var(--k-text-muted);
-}
-.k2-tempo__valor {
-    font-size: var(--k-text-sm);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--k-text);
-    min-width: 58px;
-}
-.k2-tempo__extra {
-    font-size: var(--k-text-xs);
-    font-variant-numeric: tabular-nums;
-    color: var(--k-text-faint);
-}
-.k2-rango { accent-color: var(--k-accent); width: 110px; height: var(--k-touch); cursor: pointer; }
-@media (min-width: 768px) { .k2-rango { height: 24px; } }
-.k2-campo .k2-rango { width: 100%; }
 
 /* --- El cuerpo: lienzo + inspector ------------------------------------------- */
 .k2-estudio__cuerpo {
@@ -2008,34 +1940,6 @@ div.k2-solo-escritorio { display: none; }
 }
 
 /* --- El dock del teléfono --------------------------------------------------------------- */
-.k2-dock { display: none; }
-@media (max-width: 767px) {
-    .k2-dock {
-        display: flex;
-        flex: none;
-        gap: 2px;
-        padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
-        background-color: var(--k-surface);
-        border-top: 1px solid var(--k-divider);
-        z-index: 42;
-    }
-}
-.k2-dock__boton {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 52px;
-    border-radius: var(--k-radius-md);
-    font-size: var(--k-text-xs);
-    font-weight: 700;
-    color: var(--k-text-muted);
-    cursor: pointer;
-}
-.k2-dock__boton--activo { color: var(--k-text); background-color: var(--k-accent-soft); }
 
 /* --- Piezas del contenido del inspector -------------------------------------------------- */
 .k2-intro {
@@ -2046,83 +1950,17 @@ div.k2-solo-escritorio { display: none; }
 }
 .k2-bloque { margin-top: var(--k-space-4); }
 .k2-bloque:first-child { margin-top: var(--k-space-2); }
-.k2-ayuda--aviso { color: var(--k-highlight); font-weight: 600; }
+
 .k2-dos-columnas {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--k-space-3);
 }
 .k2-dos-columnas > .k2-campo + .k2-campo { margin-top: 0; }
-.k2-rejilla-botones {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-}
-.k2-rejilla-botones--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.k2-boton-rejilla {
-    min-height: var(--k-touch);
-    padding: 0 var(--k-space-1);
-    border-radius: var(--k-radius-sm);
-    border: 1px solid var(--k-divider);
-    background-color: var(--k-surface-raised);
-    color: var(--k-text);
-    font-size: var(--k-text-sm);
-    font-weight: 700;
-    cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-@media (min-width: 768px) { .k2-boton-rejilla { min-height: 36px; } }
-.k2-boton-rejilla:hover { border-color: var(--k-border); }
-.k2-boton-rejilla--on {
-    background-color: var(--k-accent-soft);
-    border-color: var(--k-accent);
-}
 
 /* Listas con una acción principal y su papelera al lado. */
-.k2-lista { display: grid; gap: 4px; }
-.k2-lista__fila { display: flex; align-items: center; gap: var(--k-space-1); }
-.k2-lista__principal {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--k-space-2);
-    min-height: var(--k-touch);
-    padding: 0 var(--k-space-3);
-    border-radius: var(--k-radius-sm);
-    border: 1px solid var(--k-divider);
-    background-color: var(--k-surface-raised);
-    text-align: left;
-    cursor: pointer;
-}
-@media (min-width: 768px) { .k2-lista__principal { min-height: 38px; } }
-.k2-lista__principal:hover { border-color: var(--k-border); }
-.k2-lista__nombre { font-weight: 700; color: var(--k-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k2-lista__detalle { font-size: var(--k-text-xs); color: var(--k-text-faint); white-space: nowrap; }
-.k2-icono-borrar { min-width: var(--k-touch); min-height: var(--k-touch); }
-@media (min-width: 768px) { .k2-icono-borrar { min-width: 38px; min-height: 38px; } }
-
-.k2-fila-estado {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--k-space-2);
-    margin-top: var(--k-space-3);
-    font-size: var(--k-text-xs);
-    color: var(--k-text-faint);
-}
 
 /* Las cuerdas de la afinación, en una rejilla que se adapta a 4 u 8. */
-.k2-cuerdas {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-    gap: var(--k-space-2);
-}
-.k2-cuerdas .k2-etiqueta { text-align: center; margin-bottom: 4px; }
-.k2-cuerda-input { text-align: center; font-weight: 700; padding: 0 !important; }
 
 /* Un color: la muestra y su código. */
 .k2-color {
@@ -2149,8 +1987,6 @@ div.k2-solo-escritorio { display: none; }
     font-size: var(--k-text-xs);
     color: var(--k-text-muted);
 }
-.k2-guardar-estilo { display: grid; gap: var(--k-space-2); }
-.k2-pie-inspector { padding-top: var(--k-space-4); }
 
 /* --- Exportar --------------------------------------------------------------------------- */
 .k2-formatos {
@@ -2216,9 +2052,9 @@ div.k2-solo-escritorio { display: none; }
  * El nombre de lo que hay ya es el título del propio diagrama: en la barra se
  * cortaba a «Nin…» y robaba sitio a los botones. */
 @media (max-width: 767px) {
-    .k2-que-hay { display: none; }
-    .k2-barra-accion { justify-content: space-between; }
-    .k2-barra-accion__fin { margin-left: 0; }
+    
+    
+    
     /* La hoja: el asa y la × en la misma franja, sin una fila vacía. */
     .k2-inspector__cabeza { position: absolute; top: 2px; right: 6px; padding: 0; z-index: 1; }
     .k2-inspector .k-sheet-handle { margin-top: 10px; margin-bottom: 6px; }
@@ -2343,27 +2179,6 @@ div.k2-solo-escritorio { display: none; }
 .k2-fila-botones { display: flex; flex-wrap: wrap; gap: var(--k-space-2); align-items: center; }
 
 /* Las secciones: pestañas que envuelven, y el «⋯» de la activa al lado. */
-.k2-secciones { display: flex; align-items: flex-start; gap: var(--k-space-2); margin-bottom: var(--k-space-3); }
-.k2-secciones__lista { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
-.k2-seccion-tab {
-    min-height: var(--k-touch);
-    padding: 0 var(--k-space-3);
-    border-radius: var(--k-radius-md);
-    border: 1px solid var(--k-divider);
-    background-color: var(--k-bg-deep);
-    font-size: var(--k-text-sm);
-    font-weight: 700;
-    color: var(--k-text-muted);
-    cursor: pointer;
-}
-@media (min-width: 768px) { .k2-seccion-tab { min-height: 36px; } }
-.k2-seccion-tab:hover { color: var(--k-text); }
-.k2-seccion-tab--activa {
-    background-color: var(--k-surface-raised);
-    color: var(--k-text);
-    box-shadow: var(--k-shadow-panel), inset 0 -2px 0 var(--k-accent);
-}
-.k2-seccion-tab--nueva { border-style: dashed; background-color: transparent; }
 
 /* La tarjeta de una sección, dentro de «La estructura». */
 .k2-seccion-card { padding-top: var(--k-space-2); }
@@ -2385,8 +2200,7 @@ div.k2-solo-escritorio { display: none; }
 .k2-mini-mas { padding: 0 6px; flex: none; }
 
 /* La hoja en vivo. */
-.k2-hoja-controles__cabeza { display: flex; align-items: center; flex-wrap: wrap; gap: var(--k-space-2); }
-.k2-hoja-controles__cabeza .k2-paso { margin-bottom: 0; margin-right: auto; }
+
 .k2-hoja-papel { min-width: 0; }
 
 /* El editor de rasgueo, dentro de su diálogo. */

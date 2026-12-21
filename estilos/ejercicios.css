@@ -1,0 +1,260 @@
+/* ==========================================================================
+ * ejercicios.css · lo propio de Ejercicios (0.24, cuarta pantalla mudada).
+ *
+ * Wireframe aprobado el 2026-11-29 (sistema/canvas/wireframes.html, láminas
+ * «Ejercicios · biblioteca» y «Ejercicios · uno abierto»).
+ *   Biblioteca: «Empieza por aquí» en bloques planos del color de su familia;
+ *   una lista de franjas de color (sin aro, sin sombra, sin gris); filtros en
+ *   texto con su muestra, el elegido en el amarillo de Ejercicios.
+ *   Uno abierto: el acorde de ahora en cifra gigante con la pegatina; el atril
+ *   en una línea (el que suena, lima: el único de la vista); los ajustes, en
+ *   pedales (logro, banda, ayuda). Desaparece la barra de transporte.
+ * Solo tokens: --k-*, --ks-*, --plano-*, --seccion-*. Ningún hex. El color de
+ * cada familia llega como --c desde el JSX.
+ * ========================================================================== */
+
+.ej { --sec: var(--seccion-ejercicios); }
+
+/* --- La biblioteca --------------------------------------------------------------- */
+.ej-bib {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px 24px 40px;
+}
+.ej-bib__cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.ej-bib__cabeza .ks-titulo { margin: 0; font-size: 34px; }
+.ej-bib__sub { flex: 1 1 240px; margin: 0; font: 400 15px/1.35 var(--k-font-ui); color: var(--k-text-muted); }
+.ej-bib__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ej-bib__acciones .ks-seg { width: 220px; }
+.ej-busca { position: relative; display: flex; align-items: center; width: 260px; color: var(--k-text-muted); }
+.ej-busca > svg { position: absolute; left: 0; pointer-events: none; }
+.ej-busca .ks-campo { padding-left: 26px; }
+
+/* «Empieza por aquí»: el color fuerte de la pantalla. */
+.ej-empieza { display: grid; gap: 10px; }
+.ej-empieza__fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px; background: var(--k-bg); }
+.ej-bloque {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-height: 168px;
+    padding: 16px 18px 18px;
+    border: 0;
+    border-radius: 0;
+    background: var(--c);
+    color: var(--ks-tinta);
+    text-align: left;
+    cursor: pointer;
+    transition: transform var(--ks-rapido);
+}
+.ej-bloque small { font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; }
+.ej-bloque b { font: 400 30px/1 var(--k-font-title); text-transform: uppercase; }
+.ej-bloque span { align-self: end; font: 400 14px/1.3 var(--k-font-ui); }
+.ej-bloque:hover { transform: translateY(-2px); }
+.ej-bloque:focus-visible { outline: 3px solid var(--k-text); outline-offset: 2px; }
+
+/* Los filtros: palabras con su muestra; el elegido, del amarillo de Ejercicios. */
+.ej-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.ej-filtros > .ks-seg { flex: 0 1 auto; }
+.ej-filtros > .ks-seg .ks-opcion { flex: 0 0 auto; padding: 0 14px; overflow: visible; }
+.ej-filtros--grupos { gap: 4px; margin-top: -12px; }
+.ej-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 2px 10px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--k-text-muted);
+    font: 600 14px/1 var(--k-font-ui);
+    cursor: pointer;
+    transition: background-color var(--ks-rapido), color var(--ks-rapido);
+}
+.ej-filtro small { font-weight: 400; color: inherit; opacity: .7; }
+.ej-filtro:hover { color: var(--k-text); }
+.ej-filtro[aria-pressed="true"] { background: var(--sec); color: var(--ks-tinta); }
+
+/* Los grupos y la lista. */
+.ej-bib__cuerpo { display: grid; gap: 36px; }
+.ej-grupo { display: grid; gap: 12px; }
+.ej-grupo__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; padding-bottom: 10px; border-bottom: 2px solid var(--k-text); }
+.ej-grupo__titulo .ks-muestra { width: 16px; height: 16px; }
+.ej-grupo__nombre { font: 400 24px/1 var(--k-font-title); text-transform: uppercase; color: var(--k-text); }
+.ej-grupo__sub { flex: 1 1 200px; font: 400 14px/1.3 var(--k-font-ui); color: var(--k-text-muted); }
+.ej-escalera .ks-escalera__paso { width: 12px; }
+.ej-paso--logrado { background: var(--k-text); }
+.ej-paso--tocado { background: var(--k-text-faint); }
+.ej-cuenta { font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; color: var(--k-text-muted); white-space: nowrap; }
+.ej-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2px 28px; }
+.ej-lista__nivel { grid-column: 1 / -1; padding-top: 10px; }
+.ej-ruta { justify-self: start; }
+
+.ej-fila {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 14px;
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 2px solid var(--ks-filete);
+    border-radius: 0;
+    background: transparent;
+    color: var(--k-text);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--ks-rapido);
+}
+.ej-fila > i { background: var(--c); transition: transform var(--ks-rapido); transform-origin: left; }
+.ej-fila:hover > i { transform: scaleX(2); }
+.ej-fila:focus-visible { outline: 3px solid var(--k-text); outline-offset: 2px; }
+.ej-fila__texto { display: grid; gap: 5px; min-width: 0; }
+.ej-fila__texto b { font: 400 22px/1.05 var(--k-font-title); text-transform: uppercase; }
+.ej-fila__paso { display: inline-block; min-width: 26px; margin-right: 8px; color: var(--k-text-faint); }
+.ej-fila__obj { font: 400 15px/1.35 var(--k-font-ui); color: var(--k-text); }
+.ej-fila__texto small { font: 400 13px/1.3 var(--k-font-ui); color: var(--k-text-muted); }
+.ej-fila__estado { align-self: center; font: 600 13px/1 var(--k-font-ui); color: var(--k-text-muted); white-space: nowrap; }
+.ej-fila--logrado .ej-fila__texto { opacity: .55; }
+.ej-fila--logrado .ej-fila__estado { color: var(--k-text); }
+
+.ej-vacio { margin: 12px 0 0; font: 400 15px/1.4 var(--k-font-ui); color: var(--k-text-muted); }
+.ej-crear { display: grid; gap: 6px; max-width: 640px; padding-top: 14px; border-top: 2px solid var(--ks-filete); color: var(--k-text-muted); }
+.ej-crear b { font: 400 22px/1 var(--k-font-title); text-transform: uppercase; color: var(--k-text-faint); }
+.ej-crear span { font: 400 14px/1.4 var(--k-font-ui); }
+
+/* --- Uno abierto ----------------------------------------------------------------- */
+.ej-mesa { justify-content: flex-start; align-items: stretch; gap: 0; padding: 12px 24px 16px; overflow-y: auto; }
+.ej-mesa__cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.ej-mesa__cabeza .ks-titulo { margin: 0; }
+.ej-volver { padding-left: 0; }
+.ej-familia { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 var(--k-font-ui); color: var(--k-text-muted); }
+.ej-abrir { margin-left: auto; }
+.ej-objetivo { margin: 6px 0 0; max-width: 760px; font: 400 15px/1.4 var(--k-font-ui); color: var(--k-text-muted); }
+
+.ej-rep { flex: 1 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding-top: 20px; }
+
+/* Lo que suena, en grande. */
+.ej-ahora { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.ej-ahora__acorde { max-width: 100%; overflow-wrap: anywhere; }
+.ej-ahora__acorde--oculto { color: var(--k-text-faint); }
+.ej-ahora__grado { font: 400 28px/1 var(--k-font-title); color: var(--k-text); }
+.ej-ahora__sigue { display: flex; align-items: baseline; gap: 10px; padding-top: 10px; border-top: 2px solid var(--ks-filete); font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--k-text-muted); }
+.ej-ahora__sigue b { font: 400 40px/1 var(--k-font-title); letter-spacing: 0; color: var(--k-text); }
+.ej-pegatina { margin-top: 8px; }
+
+.ej-centro { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+/* El atril: una línea por pasada, cada acorde mide lo que dura. */
+.ej-atril { display: grid; gap: 2px; }
+.ej-atril__linea { display: flex; gap: 2px; }
+.ej-atril__acorde {
+    position: relative;
+    flex: var(--pulsos) 1 0;
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    padding: 10px 10px 8px;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 2px solid var(--ks-filete);
+    background: transparent;
+    color: var(--k-text);
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+}
+.ej-atril__acorde:disabled { cursor: default; }
+.ej-atril__nombre { font: 400 24px/1 var(--k-font-title); white-space: nowrap; }
+.ej-atril__acorde small { font: 600 12px/1 var(--k-font-ui); letter-spacing: .1em; color: var(--k-text-muted); }
+.ej-atril__avance { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--ks-tinta); transform: scaleX(var(--avance)); transform-origin: left; }
+.ej-atril__acorde--elegido { border-bottom-color: var(--sec); background: color-mix(in srgb, var(--sec) 24%, transparent); }
+.ej-atril__acorde--suena { background: var(--k-marker); color: var(--ks-tinta); border-bottom-color: var(--k-marker); }
+.ej-atril__acorde--suena small { color: var(--ks-tinta); }
+
+.ej-vista { display: grid; gap: 10px; justify-items: center; margin: 0; }
+.ej-mastil { width: 100%; }
+.ej-mastil svg { display: block; width: 100%; height: auto; max-height: 46vh; }
+.ej-pista { margin: 0; font: 400 14px/1.4 var(--k-font-ui); color: var(--k-text-muted); text-align: center; }
+.ej-rasgueo { --n: 8; grid-template-columns: repeat(var(--n), minmax(28px, 56px)); justify-content: center; }
+.ej-rasgueo .ks-golpe { width: auto; height: 64px; font-size: 32px; border-bottom: 2px solid var(--ks-filete); }
+.ej-rasgueo .ej-golpe--ahora { background: var(--k-text); color: var(--k-surface); }
+
+.ej-escalones { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font: 600 13px/1 var(--k-font-ui); color: var(--k-text-faint); }
+.ej-escalones--hecho { color: var(--k-text-muted); text-decoration: line-through; }
+.ej-escalones--ahora { color: var(--k-text); box-shadow: inset 0 -3px 0 var(--sec); padding-bottom: 4px; }
+.ej-escalones__nota { flex-basis: 100%; text-align: center; font-weight: 400; color: var(--k-text-muted); }
+
+.ej-pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin: 0; padding: 14px 0 0; border-top: 2px solid var(--k-text); list-style: none; }
+.ej-pasos li { display: grid; grid-template-columns: auto 1fr; gap: 10px; font: 400 15px/1.4 var(--k-font-ui); }
+.ej-pasos b { font: 400 28px/1 var(--k-font-title); color: var(--k-text-faint); }
+.ej-porque { display: grid; gap: 6px; max-width: 760px; margin: 0; font: 400 15px/1.4 var(--k-font-ui); color: var(--k-text-muted); }
+
+/* La pedalera del ejercicio. */
+.ej-pedalera { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; }
+@media (min-width: 768px) { .ej-pedalera { width: 380px; } }
+/* En Ejercicios no hay botón de pedalera en la cabecera: se ve siempre. */
+@media (min-width: 768px) {
+    .k21-sin-pedalera .ej.k14--pedalera { grid-template-columns: minmax(0, 1fr) auto; }
+    .k21-sin-pedalera .ej.k14--pedalera > .ej-pedalera { display: flex; }
+}
+.ej-pedalera__cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 4px 0; }
+.ej-pedalera__cabeza > div { display: grid; gap: 6px; }
+.ej-pedalera__cabeza .ks-titulo { margin: 0; }
+.ej-pedales { display: grid; gap: 2px; background: var(--k-bg); }
+.ej-pedales .ks-pedal { width: auto; }
+.ej-logro { margin: 0; padding: 4px 12px 14px; font: 400 15px/1.4 var(--k-font-ui); color: var(--ks-tinta); }
+.ej-siguiente { white-space: normal; text-align: left; height: auto; padding: 8px 0; color: var(--ks-tinta); }
+.ej-pedales .ks-interruptor-fila { margin: 0 12px; color: var(--ks-tinta); }
+.ej-datos { margin: 0; padding: 10px 12px 14px; font: 400 13px/1.4 var(--k-font-ui); color: var(--ks-tinta); }
+.ej-camino { display: flex; justify-content: space-between; gap: 8px; }
+
+/* --- Pantallas medianas y el teléfono ------------------------------------------------ */
+@media (max-width: 1100px) {
+    .ej-rep { grid-template-columns: minmax(0, 1fr); }
+    .ej-ahora { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .ej-ahora > .ks-rot { flex-basis: 100%; }
+    .ej-ahora__sigue { padding-top: 0; border-top: 0; }
+    .ej-pegatina { margin: 0 0 0 auto; }
+}
+@media (max-width: 767px) {
+    .ej-bib { padding: 14px 12px 32px; gap: 18px; }
+    .ej-bib__cabeza .ks-titulo { font-size: 28px; }
+    .ej-busca { width: 100%; }
+    .ej-bib__acciones { width: 100%; }
+    .ej-bib__acciones .ks-seg { width: 100%; }
+    .ej-bloque { min-height: 120px; }
+    .ej-bloque b { font-size: 24px; }
+    .ej-lista { grid-template-columns: minmax(0, 1fr); }
+    .ej-pedalera { padding: 12px; background: var(--k-bg); }
+    .ej-mesa { padding: 10px 12px 12px; }
+    .ej-mesa__cabeza .ks-titulo { font-size: 22px; }
+    .ej-ahora .ks-titulo--cifra { font-size: 72px; }
+    .ej-pegatina { width: 84px; height: 84px; }
+}
+/* El teléfono acostado: la pedalera como hoja que sube. */
+@media (max-height: 520px) and (orientation: landscape) {
+    .ej.k14--pedalera { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+    .ej .k14-solo-movil { display: grid !important; }
+    .ej .ej-pedalera {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
+        width: auto; max-height: 92vh;
+        padding: 12px;
+        background: var(--k-bg);
+        transform: translateY(105%);
+        transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+    }
+    .ej .ej-pedalera.k14-pedalera--abierta { transform: none; }
+    .ej .k14-velo { position: fixed; inset: 0; z-index: 110; background: var(--k-scrim); }
+    .ej-ahora .ks-titulo--cifra { font-size: 64px; }
+    .ej-bloque { min-height: 0; gap: 6px; padding: 12px 14px 14px; }
+    .ej-bloque b { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ej-bloque, .ej-fila > i { transition: none; transform: none; }
+}

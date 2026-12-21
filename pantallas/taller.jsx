@@ -5956,14 +5956,15 @@
                     {/* --- APARTADO EJERCICIOS --- */}
                     {appView === "exercise" && (
                         <div class="k18-ej k20">
+                        {ejPestana === "biblioteca" ? (
+                            <BibliotecaEjercicios bases={Array.from({ length: numStrings }, (_, s) => stringBaseMIDI(s))} afinacion={tuning.slice(0, numStrings)}
+                                                  instrumento={instrument} banda={banda} onAviso={showToast} onFichas={() => setEjPestana("fichas")} />
+                        ) : (
+                        <React.Fragment>
                         <div class="k-tabs k18-ej__pestanas" role="tablist" aria-label="Ejercicios">
                             <button type="button" role="tab" aria-selected={ejPestana === "biblioteca"} class={`k-tab${ejPestana === "biblioteca" ? " k-tab--active" : ""}`} onClick={() => setEjPestana("biblioteca")}>Biblioteca</button>
                             <button type="button" role="tab" aria-selected={ejPestana === "fichas"} class={`k-tab${ejPestana === "fichas" ? " k-tab--active" : ""}`} onClick={() => setEjPestana("fichas")}>Mis fichas</button>
                         </div>
-                        {ejPestana === "biblioteca" ? (
-                            <BibliotecaEjercicios bases={Array.from({ length: numStrings }, (_, s) => stringBaseMIDI(s))} afinacion={tuning.slice(0, numStrings)}
-                                                  instrumento={instrument} banda={banda} onAviso={showToast} />
-                        ) : (
                         <ExerciseEditor
                             key={exercise.id}
                             exercise={exercise}
@@ -5985,6 +5986,7 @@
                             onAviso={showToast}
                             onBiblioteca={() => selectMode("biblioteca")}
                         />
+                        </React.Fragment>
                         )}
                         </div>
                     )}

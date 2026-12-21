@@ -149,21 +149,34 @@
             };
         }
 
-        /* El rasgueo: una casilla por corchea (o semicorchea); la que suena, en lima. */
+        /* 0.24 · El color de cada familia y de cada objetivo, en planos del
+         * sistema (wireframe aprobado el 2026-11-29). Llega como variable (--c). */
+        const PLANO_FAMILIA = { drops: "hierba", triadas: "azul", arpegios: "morado", guias: "amarillo", escalas: "cian", ritmo: "coral", oido: "verde" };
+        const PLANO_META = {
+            "control-melodico": "morado", "acompanamiento": "azul", "conduccion-voces": "lavanda", "mapa-mastil": "cian",
+            "doce-tonos": "rojo", "oido-armonico": "verde", "ritmo-groove": "coral", "vocabulario-estilo": "rosa",
+            "memoria": "celeste", "tecnica": "naranja"
+        };
+        const planoFamilia = (id) => PLANO_FAMILIA[id] || "claro";
+        const colorPlano = (p) => ({ "--c": `var(--plano-${p})` });
+
+        /* El rasgueo: una casilla por corchea (o semicorchea), con su cuenta
+         * encima. La que suena se llena de tinta (el lima es del atril). */
         const CUENTA_8 = ["1", "y", "2", "y", "3", "y", "4", "y"];
         const CUENTA_16 = ["1", "e", "y", "a", "2", "e", "y", "a", "3", "e", "y", "a", "4", "e", "y", "a"];
-        const FLECHA = { D: "↓", U: "↑", x: "×", ".": "" };
+        const FLECHA = { D: "↓", U: "↑", x: "", ".": "" };
         function VistaRitmo({ patron, sub, pulso }) {
             const casillas = patron.split("");
             const cuenta = sub === 4 ? CUENTA_16 : CUENTA_8;
             const ahora = pulso === null ? -1 : Math.floor((((pulso % 4) + 4) % 4) * sub + 1e-6);
             return (
-                <div class={`k18-ritmo k18-ritmo--${sub === 4 ? "16" : "8"}`} role="img" aria-label={`Rasgueo: ${casillas.map(x => ({ D: "abajo", U: "arriba", x: "apagado", ".": "nada" })[x]).join(", ")}`}>
+                <div class="ks-rasgueo ej-rasgueo" style={{ "--n": casillas.length }} role="img"
+                     aria-label={`Rasgueo: ${casillas.map(x => ({ D: "abajo", U: "arriba", x: "apagado", ".": "nada" })[x]).join(", ")}`}>
                     {casillas.map((x, k) => (
-                        <div key={k} class={`k18-ritmo__casilla${k === ahora ? " k18-ritmo__casilla--on" : ""}${k % sub === 0 ? " k18-ritmo__casilla--pulso" : ""}${x === "." ? " k18-ritmo__casilla--nada" : ""}`}>
-                            <span class="k18-ritmo__flecha">{FLECHA[x] || ""}</span>
-                            <span class="k18-ritmo__cuenta">{cuenta[k]}</span>
-                        </div>
+                        <span key={"c" + k} class={`ks-rasgueo__pulso${k % sub === 0 ? " ks-rasgueo__pulso--tiempo" : ""}`}>{cuenta[k % cuenta.length]}</span>
+                    ))}
+                    {casillas.map((x, k) => (
+                        <span key={k} class={`ks-golpe${x === "x" ? " ks-golpe--silencio" : x === "." ? " ks-golpe--nada" : ""}${k === ahora ? " ej-golpe--ahora" : ""}`}>{FLECHA[x] || ""}</span>
                     ))}
                 </div>
             );
@@ -178,6 +191,7 @@
             const [foco, setFoco] = useState(0);          // el acorde que se ve con la banda parada
             const [ver, setVer] = useState(false);         // «Ver»: la ayuda entera un momento
             const [etiquetas, setEtiquetas] = useState("grado");
+            const [hoja, setHoja] = useState(false);       // la pedalera como hoja (teléfono)
             const fam = familiaEj(ej.familia);
             const v = ej.vista;
             const { plan, vistas, pos } = r;
@@ -186,6 +200,7 @@
             const desdeGrupo = i - info.k;                  // el primer acorde de esta pasada
             const grupo = plan.acordes.slice(desdeGrupo, desdeGrupo + plan.n);
             const acorde = plan.acordes[i];
+            const despues = plan.acordes[(i + 1) % plan.acordes.length];
             const enAcorde = pos && pos.acorde === i ? pos.pulso - acorde.desde : null;
             const revelado = v.tipo !== "oido" || (enAcorde !== null && enAcorde >= acorde.pulsos - 1);
             const nivel = ver ? 0 : r.nivel;
@@ -218,207 +233,221 @@
                 : v.tipo === "objetivo" ? `${EJ.nombreGrado(v.grado)} de cada acorde · tenue, la del que viene`
                 : v.tipo === "arpegio" ? `Las notas de ${acorde.simbolo} entre los trastes ${v.zona[0]} y ${v.zona[1]}`
                 : "";
+            const conAyuda = !["ritmo", "oido"].includes(v.tipo);
+            const vuelta = Math.max(1, Math.round(plan.pulsos * 60 / r.tempo));
+            const formacion = (BC.FORMACIONES.find(f => f.id === ej.banda.formacion) || BC.FORMACIONES[0]).nombre.toLowerCase();
+            const tono = tonosFijos
+                ? { etiqueta: "Tono", texto: `en ${NOTAS_EJ[r.tono]}`, menos: () => r.setTono(t => (t + 11) % 12), mas: () => r.setTono(t => (t + 1) % 12) }
+                : ej.banda.tonos === "azar" ? null
+                : { etiqueta: "Tono de partida (de cuarta en cuarta)", texto: `desde ${NOTAS_EJ[r.tono]}`, menos: () => r.setTono(t => (t + 7) % 12), mas: () => r.setTono(t => (t + 5) % 12) };
 
             return (
-                <div class="k18-rep" style={{ "--k18-f": fam.color }}>
-                    <header class="k18-rep__cab">
-                        <button type="button" class="k-btn k-btn--ghost k18-volver" onClick={() => { r.parar(); onVolver(); }}>
-                            <Icono nombre="atras" tam={16} /> Ejercicios
-                        </button>
-                        <div class="k18-rep__titulos">
-                            <p class="k18-eti"><i />{fam.nombre} · {NIVELES_EJ[ej.nivel]}</p>
-                            <h2 class="k18-rep__titulo">{ej.titulo}</h2>
-                            <p class="k18-rep__objetivo">{ej.objetivo}</p>
+                <div class="k14 k14--pedalera ej ej--uno" style={colorPlano(planoFamilia(ej.familia))}>
+                    <section class="k14-mesa ej-mesa" aria-label="El ejercicio">
+                        <div class="ej-mesa__cabeza">
+                            <KsBoton variante="fantasma" className="ej-volver" onClick={() => { r.parar(); onVolver(); }}>
+                                <Icono nombre="atras" tam={16} /> ejercicios
+                            </KsBoton>
+                            <h2 class="ks-titulo">{ej.titulo}</h2>
+                            <span class="ej-familia"><i class="ks-muestra" />{fam.nombre} · {NIVELES_EJ[ej.nivel].toLowerCase()}</span>
+                            <KsIconoBoton etiqueta="Abrir la pedalera" className="k14-solo-movil ej-abrir" onClick={() => setHoja(true)}>
+                                <Icono nombre="panel" tam={18} />
+                            </KsIconoBoton>
+                        </div>
+                        <p class="ej-objetivo">{ej.objetivo}</p>
+
+                        <div class="ej-rep">
+                            {/* Lo que suena, en grande: el acorde, su grado y el que viene. */}
+                            <div class="ej-ahora">
+                                <span class="ks-rot">{r.sonando ? "suena" : "empieza por"}</span>
+                                <span class={`ks-titulo ks-titulo--cifra ks-cifrado ej-ahora__acorde${revelado ? "" : " ej-ahora__acorde--oculto"}`}>{revelado ? acorde.simbolo : "?"}</span>
+                                <span class="ej-ahora__grado">{revelado ? acorde.grado : r.sonando ? "¿qué grado es?" : "dale ▶ y escucha"}</span>
+                                {v.tipo !== "oido" && despues && (
+                                    <span class="ej-ahora__sigue"><b class="ks-cifrado">{despues.simbolo}</b> después</span>
+                                )}
+                                <button type="button" class="ks-pegatina ej-pegatina" onClick={r.alternar} aria-label={r.sonando ? "Parar (espacio)" : "Tocar con la banda (espacio)"}>
+                                    <b>{r.sonando ? "■" : "▶"}</b><span>{r.sonando ? "parar" : "tocar"}</span>
+                                </button>
+                            </div>
+
+                            <div class="ej-centro">
+                                {/* El atril de esta pasada: cada acorde mide lo que dura. El que suena, lima. */}
+                                <div class="ej-atril">
+                                    {lineas.map((linea, li) => (
+                                        <div key={li} class="ej-atril__linea">
+                                            {linea.map(k => {
+                                                const a = grupo[k], idx = desdeGrupo + k, on = idx === i;
+                                                const visto = v.tipo !== "oido" || (r.sonando && (idx < i || (on && revelado)));
+                                                const avance = on && enAcorde !== null ? Math.max(0, Math.min(1, (enAcorde + 0.25) / a.pulsos)) : 0;
+                                                return (
+                                                    <button key={k} type="button" class={`ej-atril__acorde${on ? (r.sonando ? " ej-atril__acorde--suena" : " ej-atril__acorde--elegido") : ""}`}
+                                                            style={{ "--pulsos": a.pulsos, "--avance": avance }}
+                                                            onClick={() => { if (!r.sonando) { setFoco(idx); } }} disabled={r.sonando}
+                                                            aria-label={visto ? `${a.simbolo}, ${a.grado}` : "Acorde escondido"}>
+                                                        <span class="ks-cifrado ej-atril__nombre">{visto ? a.simbolo : "?"}</span>
+                                                        <small>{visto ? a.grado : "·"}</small>
+                                                        <span class="ej-atril__avance" aria-hidden="true" />
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {v.tipo === "ritmo" ? (
+                                    <div class="ej-vista">
+                                        <VistaRitmo patron={v.patron} sub={v.sub} pulso={pos && pos.pulso >= 0 ? pos.pulso : null} />
+                                        <p class="ej-pista">↓ abajo · ↑ arriba · × apagado · vacío: la mano pasa sin tocar</p>
+                                    </div>
+                                ) : v.tipo === "oido" ? (
+                                    <p class="ej-vista ej-pista">El nombre aparece en el último pulso de cada acorde.</p>
+                                ) : falta ? (
+                                    <p class="ej-vista ej-pista">Este ejercicio necesita más cuerdas que las de tu instrumento.</p>
+                                ) : (
+                                    <div class="ej-vista">
+                                        <div class="ej-mastil">
+                                            <DiagramaKharo escena={escenaEjercicio({ ej, vista: vistas[i], siguiente: vistas[(i + 1) % vistas.length], nivel, numStrings, afinacion, hasta, etiquetas })} />
+                                        </div>
+                                        <p class="ej-pista">{nivel === 3 ? "De memoria: el mástil ya no enseña nada." : nivel === 2 ? "Solo el bajo." : pista}</p>
+                                        {r.ayuda === "apaga" && (
+                                            <ol class="ej-escalones" aria-label="La ayuda del mástil se apaga cada dos vueltas">
+                                                {ESCALONES_AYUDA.map((n, k) => <li key={k} class={k === r.nivel ? "ej-escalones--ahora" : k < r.nivel ? "ej-escalones--hecho" : ""} aria-current={k === r.nivel ? "step" : null}>{n.toLowerCase()}</li>)}
+                                                <li class="ej-escalones__nota">{r.nivel < 3 ? `Cada dos vueltas, un escalón menos. ${r.sonando ? `Faltan ${2 - (Math.floor(r.vueltasProg) % 2)} para el siguiente.` : ""}` : "Ya vas sin ayuda. «Ver» la enseña un momento."}</li>
+                                            </ol>
+                                        )}
+                                    </div>
+                                )}
+
+                                <ol class="ej-pasos" aria-label="Cómo se hace">
+                                    {ej.pasos.map((p, k) => <li key={k}><b>{k + 1}</b><span>{p}</span></li>)}
+                                </ol>
+                                <p class="ej-porque"><span class="ks-rot">por qué</span>{ej.porque}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* La pedalera: el logro, la banda y la ayuda. */}
+                    <aside class={`k14-pedalera ej-pedalera${hoja ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera del ejercicio">
+                        <div class="ej-pedalera__cabeza">
+                            <div>
+                                <h2 class="ks-titulo">Pedalera</h2>
+                                <span class="ks-rot">{camino && camino.total > 1 ? `${camino.meta.nombre} · ${camino.pos} de ${camino.total}` : fam.nombre}</span>
+                            </div>
+                            <KsIconoBoton etiqueta="Cerrar la pedalera" className="k14-solo-movil" onClick={() => setHoja(false)}><Icono nombre="cerrar" tam={18} /></KsIconoBoton>
+                        </div>
+                        <div class="ej-pedales">
+                            {ej.logro && (
+                                <KsPedal nombre={logrado ? "Lo tienes" : "Lo tienes cuando"} color={planoFamilia(ej.familia)}
+                                         pisador={<KsPisador etiqueta={logrado ? "quitar la marca" : "lo tengo"} encendido={logrado} onPisar={onLogro} />}>
+                                    <p class="ej-logro">{ej.logro}</p>
+                                    {logrado && camino && camino.proximo && (
+                                        <div class="ks-fila-pedal">
+                                            <KsBoton variante="fantasma" className="ej-siguiente" onClick={() => onIr(camino.proximo.id)}>el siguiente escalón: {camino.proximo.titulo} →</KsBoton>
+                                        </div>
+                                    )}
+                                </KsPedal>
+                            )}
+
+                            <KsPedal nombre="Banda" sub={`${BC.estilo(ej.banda.estilo).nombre.toLowerCase()} · ${formacion}`} color="fucsia">
+                                <div class="ks-fila-pedal">
+                                    <KsPantalla etiqueta="Visor de la banda" valor={visor} />
+                                </div>
+                                <div class="ks-fila-pedal">
+                                    {tono ? (
+                                        <KsPantalla etiqueta={tono.etiqueta} valor={tono.texto}
+                                                    onAnterior={r.sonando ? undefined : tono.menos} onSiguiente={r.sonando ? undefined : tono.mas} />
+                                    ) : (
+                                        <KsBoton disabled={r.sonando} onClick={r.nuevaTanda}>otros tonos</KsBoton>
+                                    )}
+                                </div>
+                                <KsFilaMandos>
+                                    <KsPerilla etiqueta="tempo" valor={r.tempo} min={40} max={260} paso={4} formato={(t) => `${t} bpm`} onCambio={(t) => r.setTempo(t)} />
+                                </KsFilaMandos>
+                                {ej.tempoMeta && (
+                                    <KsInterruptor etiqueta={`subir el tempo hasta ${ej.tempoMeta.hasta}`} valor={r.subir} onCambio={r.setSubir} />
+                                )}
+                                <p class="ej-datos">
+                                    {tonosFijos ? `en ${NOTAS_EJ[r.tono]}` : EJ.NOMBRE_TONOS[ej.banda.tonos].toLowerCase()} · una vuelta, {vuelta} s
+                                    {progreso ? ` · hecho ${progreso.veces} ${progreso.veces === 1 ? "vez" : "veces"}, mejor ${progreso.mejor} bpm` : ""}
+                                </p>
+                            </KsPedal>
+
+                            {conAyuda && (
+                                <KsPedal nombre="Ayuda" sub="lo que enseña el mástil" color="claro"
+                                         pisador={r.ayuda === "apaga" ? <KsPisador etiqueta="ver" encendido={ver} onPisar={() => setVer(x => !x)} ayuda={`Ahora: ${ESCALONES_AYUDA[r.nivel].toLowerCase()}`} /> : null}>
+                                    <div class="ks-fila-pedal">
+                                        <KsSegmentado etiqueta="Ayuda del mástil" valor={r.ayuda} onCambio={r.setAyuda}
+                                                      opciones={[{ id: "siempre", label: "siempre" }, { id: "apaga", label: "se apaga", ayuda: "Cada dos vueltas, el mástil enseña menos: sin grados, solo el bajo, nada" }]} />
+                                    </div>
+                                    <div class="ks-fila-pedal">
+                                        <KsSegmentado etiqueta="Qué se escribe en cada nota" valor={etiquetas} onCambio={setEtiquetas}
+                                                      opciones={[{ id: "grado", label: "grados" }, { id: "nota", label: "notas" }]} />
+                                    </div>
+                                </KsPedal>
+                            )}
                         </div>
                         {camino && camino.total > 1 && (
-                            <nav class="k20-camino" aria-label={`Ruta: ${camino.meta.nombre}`}>
-                                <button type="button" class="k-btn k-btn--ghost k-btn--icon" disabled={!camino.anterior} onClick={() => onIr(camino.anterior.id)}
-                                        aria-label={camino.anterior ? `Anterior: ${camino.anterior.titulo}` : "No hay anterior"} title={camino.anterior ? camino.anterior.titulo : ""}><Icono nombre="atras" tam={14} /></button>
-                                <span class="k20-camino__donde"><span><b>{camino.pos}</b> de {camino.total}</span><small>{camino.meta.nombre}</small></span>
-                                <button type="button" class="k-btn k-btn--ghost k-btn--icon" disabled={!camino.siguiente} onClick={() => onIr(camino.siguiente.id)}
-                                        aria-label={camino.siguiente ? `Siguiente: ${camino.siguiente.titulo}` : "No hay siguiente"} title={camino.siguiente ? camino.siguiente.titulo : ""}><Icono nombre="adelante" tam={14} /></button>
+                            <nav class="ej-camino" aria-label={`Ruta: ${camino.meta.nombre}`}>
+                                <KsBoton variante="fantasma" disabled={!camino.anterior} onClick={() => onIr(camino.anterior.id)} title={camino.anterior ? camino.anterior.titulo : ""}>← anterior</KsBoton>
+                                <KsBoton variante="fantasma" disabled={!camino.siguiente} onClick={() => onIr(camino.siguiente.id)} title={camino.siguiente ? camino.siguiente.titulo : ""}>siguiente →</KsBoton>
                             </nav>
                         )}
-                    </header>
-
-                    <div class="k18-rep__cuerpo">
-                        <section class="k18-rep__mesa" aria-label="El ejercicio">
-                            {/* El atril de esta pasada: cada acorde mide lo que dura. */}
-                            <div class="k18-atril">
-                                {lineas.map((linea, li) => (
-                                    <div key={li} class="k18-atril__linea">
-                                        {linea.map(k => {
-                                            const a = grupo[k], idx = desdeGrupo + k, on = idx === i;
-                                            const visto = v.tipo !== "oido" || (r.sonando && (idx < i || (on && revelado)));
-                                            const avance = on && enAcorde !== null ? Math.max(0, Math.min(1, (enAcorde + 0.25) / a.pulsos)) : 0;
-                                            return (
-                                                <button key={k} type="button" class={`k18-atril__acorde${on ? " k18-atril__acorde--on" : ""}`} style={{ flexGrow: a.pulsos }}
-                                                        onClick={() => { if (!r.sonando) { setFoco(idx); } }} disabled={r.sonando}
-                                                        aria-label={visto ? `${a.simbolo}, ${a.grado}` : "Acorde escondido"}>
-                                                    <span class="k18-atril__nombre">{visto ? a.simbolo : "?"}</span>
-                                                    <span class="k18-atril__grado">{visto ? a.grado : "·"}</span>
-                                                    <span class="k18-atril__avance" style={{ transform: `scaleX(${avance})` }} />
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                ))}
-                            </div>
-
-                            {v.tipo === "ritmo" ? (
-                                <div class="k18-centro">
-                                    <p class="k18-grande">{acorde.simbolo}</p>
-                                    <VistaRitmo patron={v.patron} sub={v.sub} pulso={pos && pos.pulso >= 0 ? pos.pulso : null} />
-                                    <p class="k18-pista">↓ abajo · ↑ arriba · × apagado · vacío: la mano pasa sin tocar</p>
-                                </div>
-                            ) : v.tipo === "oido" ? (
-                                <div class="k18-centro">
-                                    <p class={`k18-grande${revelado ? "" : " k18-grande--oculto"}`}>{revelado ? acorde.simbolo : "?"}</p>
-                                    <p class="k18-oido-grado">{revelado ? acorde.grado : r.sonando ? "¿Qué grado es?" : "Dale ▶ y escucha"}</p>
-                                    <p class="k18-pista">El nombre aparece en el último pulso de cada acorde.</p>
-                                </div>
-                            ) : falta ? (
-                                <p class="k18-centro k18-pista">Este ejercicio necesita más cuerdas que las de tu instrumento.</p>
-                            ) : (
-                                <React.Fragment>
-                                    <div class="k18-rep__neck">
-                                        <DiagramaKharo escena={escenaEjercicio({ ej, vista: vistas[i], siguiente: vistas[(i + 1) % vistas.length], nivel, numStrings, afinacion, hasta, etiquetas })} />
-                                    </div>
-                                    <p class="k18-pista">{nivel === 3 ? "De memoria: el mástil ya no enseña nada." : nivel === 2 ? "Solo el bajo." : pista}</p>
-                                    {r.ayuda === "apaga" && (
-                                        <ol class="k20-escalones" aria-label="La ayuda del mástil se apaga cada dos vueltas">
-                                            {ESCALONES_AYUDA.map((n, k) => <li key={k} class={k === r.nivel ? "on" : k < r.nivel ? "hecho" : ""} aria-current={k === r.nivel ? "step" : null}>{n}</li>)}
-                                            <li class="k20-escalones__nota">{r.nivel < 3 ? `Cada dos vueltas, un escalón menos. ${r.sonando ? `Faltan ${2 - (Math.floor(r.vueltasProg) % 2)} para el siguiente.` : ""}` : "Ya vas sin ayuda. «Ver» la enseña un momento."}</li>
-                                        </ol>
-                                    )}
-                                </React.Fragment>
-                            )}
-                        </section>
-
-                        <aside class="k18-rep__lado" aria-label="Cómo se hace">
-                            {ej.logro && (
-                                <div class={`k20-logro${logrado ? " k20-logro--hecho" : ""}`}>
-                                    <h3 class="k20-logro__titulo">{logrado ? "✓ Lo tienes" : "Lo tienes cuando"}</h3>
-                                    <p class="k20-logro__texto">{ej.logro}</p>
-                                    <div class="k20-logro__pie">
-                                        {!logrado && <button type="button" class="k20-logro__boton" onClick={onLogro}>Lo tengo</button>}
-                                        {logrado && camino && camino.proximo && (
-                                            <button type="button" class="k20-logro__boton k20-logro__boton--sig" onClick={() => onIr(camino.proximo.id)}>
-                                                <small>El siguiente escalón</small>{camino.proximo.titulo} →
-                                            </button>
-                                        )}
-                                        {logrado && <button type="button" class="k20-logro__boton k20-logro__boton--quitar" onClick={onLogro}>Quitar la marca</button>}
-                                    </div>
-                                </div>
-                            )}
-                            <h3 class="k18-lado__titulo">Cómo se hace</h3>
-                            <ol class="k18-pasos">{ej.pasos.map((p, k) => <li key={k}>{p}</li>)}</ol>
-                            <h3 class="k18-lado__titulo">Por qué</h3>
-                            <p class="k18-porque">{ej.porque}</p>
-                            <dl class="k18-datos">
-                                <dt>Banda</dt><dd>{BC.estilo(ej.banda.estilo).nombre} · {(BC.FORMACIONES.find(f => f.id === ej.banda.formacion) || BC.FORMACIONES[0]).nombre.toLowerCase()}</dd>
-                                <dt>Tonos</dt><dd>{tonosFijos ? `En ${NOTAS_EJ[r.tono]}` : EJ.NOMBRE_TONOS[ej.banda.tonos]}</dd>
-                                <dt>Una vuelta</dt><dd>{Math.max(1, Math.round(plan.pulsos * 60 / r.tempo))} s</dd>
-                                {progreso && <React.Fragment><dt>Hecho</dt><dd>{progreso.veces} {progreso.veces === 1 ? "vez" : "veces"} · mejor {progreso.mejor} BPM</dd></React.Fragment>}
-                            </dl>
-                        </aside>
-                    </div>
-
-                    <footer class="k18-rep__pie">
-                        <button type="button" class={`k18-play${r.sonando ? " k18-play--on" : ""}`} onClick={r.alternar} aria-label={r.sonando ? "Parar (espacio)" : "Tocar con la banda (espacio)"}>
-                            <Icono nombre={r.sonando ? "parar" : "reproducir"} tam={20} />
-                        </button>
-                        <span class="k18-visor" aria-live="polite">{visor}</span>
-                        <div class="k18-tempo" role="group" aria-label="Tempo">
-                            <button type="button" class="k-btn k-btn--ghost k-btn--icon" onClick={() => r.setTempo(t => Math.max(40, t - 4))} aria-label="Más lento"><Icono nombre="menos" tam={14} /></button>
-                            <span><b>{r.tempo}</b> BPM</span>
-                            <button type="button" class="k-btn k-btn--ghost k-btn--icon" onClick={() => r.setTempo(t => Math.min(260, t + 4))} aria-label="Más rápido"><Icono nombre="sumar" tam={14} /></button>
-                        </div>
-                        {ej.tempoMeta && (
-                            <label class="k18-interruptor" title={`Sube ${ej.tempoMeta.paso} BPM cada vez que termina la progresión, hasta ${ej.tempoMeta.hasta}`}>
-                                <input type="checkbox" checked={r.subir} onChange={(e) => r.setSubir(e.target.checked)} />
-                                <span>Subir el tempo <small>hasta {ej.tempoMeta.hasta}</small></span>
-                            </label>
-                        )}
-                        {tonosFijos ? (
-                            <div class="k18-tono" role="group" aria-label="Tono">
-                                <button type="button" class="k-btn k-btn--ghost k-btn--icon" disabled={r.sonando} onClick={() => r.setTono(t => (t + 11) % 12)} aria-label="Bajar el tono"><Icono nombre="atras" tam={14} /></button>
-                                <span>en <b>{NOTAS_EJ[r.tono]}</b></span>
-                                <button type="button" class="k-btn k-btn--ghost k-btn--icon" disabled={r.sonando} onClick={() => r.setTono(t => (t + 1) % 12)} aria-label="Subir el tono"><Icono nombre="adelante" tam={14} /></button>
-                            </div>
-                        ) : ej.banda.tonos === "azar" ? (
-                            <button type="button" class="k-btn k-btn--ghost" disabled={r.sonando} onClick={r.nuevaTanda}>Otros tonos</button>
-                        ) : (
-                            <div class="k18-tono" role="group" aria-label="Tono de partida">
-                                <button type="button" class="k-btn k-btn--ghost k-btn--icon" disabled={r.sonando} onClick={() => r.setTono(t => (t + 7) % 12)} aria-label="Empezar una cuarta abajo"><Icono nombre="atras" tam={14} /></button>
-                                <span>desde <b>{NOTAS_EJ[r.tono]}</b></span>
-                                <button type="button" class="k-btn k-btn--ghost k-btn--icon" disabled={r.sonando} onClick={() => r.setTono(t => (t + 5) % 12)} aria-label="Empezar una cuarta arriba"><Icono nombre="adelante" tam={14} /></button>
-                            </div>
-                        )}
-                        <span class="k18-hueco" />
-                        {!["ritmo", "oido"].includes(v.tipo) && (
-                            <React.Fragment>
-                                <div class="k-tabs k18-ayuda" role="group" aria-label="Ayuda del mástil">
-                                    <button type="button" class={`k-tab${r.ayuda === "siempre" ? " k-tab--active" : ""}`} aria-pressed={r.ayuda === "siempre"} onClick={() => r.setAyuda("siempre")}>Ayuda siempre</button>
-                                    <button type="button" class={`k-tab${r.ayuda === "apaga" ? " k-tab--active" : ""}`} aria-pressed={r.ayuda === "apaga"} onClick={() => r.setAyuda("apaga")}
-                                            title="Cada dos vueltas, el mástil enseña menos: sin grados, solo el bajo, nada">Se apaga</button>
-                                </div>
-                                {r.ayuda === "apaga" && (
-                                    <button type="button" class="k-btn k-btn--ghost" aria-pressed={ver} onClick={() => setVer(x => !x)}
-                                            title={`Ahora: ${ESCALONES_AYUDA[r.nivel].toLowerCase()}`}>{ver ? "Ocultar" : "Ver"}</button>
-                                )}
-                                <div class="k-tabs k18-ayuda" role="group" aria-label="Qué se escribe en cada nota">
-                                    <button type="button" class={`k-tab${etiquetas === "grado" ? " k-tab--active" : ""}`} aria-pressed={etiquetas === "grado"} onClick={() => setEtiquetas("grado")}>Grados</button>
-                                    <button type="button" class={`k-tab${etiquetas === "nota" ? " k-tab--active" : ""}`} aria-pressed={etiquetas === "nota"} onClick={() => setEtiquetas("nota")}>Notas</button>
-                                </div>
-                            </React.Fragment>
-                        )}
-                    </footer>
+                    </aside>
+                    {hoja && <div class="k14-velo k14-solo-movil" onClick={() => setHoja(false)} aria-hidden="true" />}
                 </div>
             );
         }
 
-        /* --- 0.20 · La biblioteca, pulida -----------------------------------------
+        /* --- 0.20 · La biblioteca, pulida (0.24: con el sistema) ---------------------
          * Cada ejercicio tiene un estado: nuevo, tocado (se le ha dado ▶ al menos
          * una vuelta) o logrado (se marcó «Lo tengo» en el reproductor). El
          * progreso sigue en `kharo.ejercicios.v1`: { veces, mejor, ultima, logrado }.
          * La biblioteca se ordena por objetivo (las rutas de EJ.ruta) o por familia. */
         const estadoEj = (p) => (p && p.logrado ? "logrado" : p && p.veces ? "tocado" : "nuevo");
         const ORDEN_CLAVE = "kharo.ejercicios.orden";
+        const tonosEj = (ej) => !ej.banda.tonos || ej.banda.tonos === "fijo" ? `en ${NOTAS_EJ[ej.banda.tono || 0]}` : EJ.NOMBRE_TONOS[ej.banda.tonos].toLowerCase();
 
-        function TarjetaEjercicio({ ej, progreso, onAbrir, paso, corta }) {
+        // Un ejercicio en la lista: una franja de su color, el título, una frase y los datos.
+        function FilaEjercicio({ ej, progreso, onAbrir, paso }) {
             const fam = familiaEj(ej.familia);
-            const est = BC.estilo(ej.banda.estilo);
-            const tonos = !ej.banda.tonos || ej.banda.tonos === "fijo" ? `en ${NOTAS_EJ[ej.banda.tono || 0]}` : EJ.NOMBRE_TONOS[ej.banda.tonos].toLowerCase();
             const estado = estadoEj(progreso);
             return (
-                <button type="button" class={`k18-tarjeta k20-tarjeta--${estado}`} style={{ "--k18-f": fam.color }} onClick={() => onAbrir(ej.id)}>
-                    <span class="k18-tarjeta__cab">
-                        <span>{paso ? <b class="k20-paso" aria-label={`Paso ${paso}`}>{paso}</b> : null}{fam.nombre}</span>
-                        <span class="k18-nivel" aria-label={`Nivel ${NIVELES_EJ[ej.nivel].toLowerCase()}`}>{[1, 2, 3].map(n => <i key={n} class={n <= ej.nivel ? "on" : ""} />)}</span>
+                <button type="button" class={`ej-fila ej-fila--${estado}`} style={colorPlano(planoFamilia(ej.familia))} onClick={() => onAbrir(ej.id)}>
+                    <i aria-hidden="true" />
+                    <span class="ej-fila__texto">
+                        <b>{paso ? <span class="ej-fila__paso" aria-label={`Paso ${paso}`}>{paso}</span> : null}{ej.titulo}</b>
+                        <span class="ej-fila__obj">{ej.objetivo}</span>
+                        <small>{fam.nombre} · {NIVELES_EJ[ej.nivel].toLowerCase()} · {BC.estilo(ej.banda.estilo).nombre} · {ej.banda.tempo} bpm · {tonosEj(ej)}</small>
                     </span>
-                    <span class="k18-tarjeta__titulo">{ej.titulo}</span>
-                    {!corta && <span class="k18-tarjeta__obj">{ej.objetivo}</span>}
-                    <span class="k18-tarjeta__meta">{est.nombre} · {ej.banda.tempo} BPM · {tonos}</span>
-                    {!corta && <span class="k18-tarjeta__meta">{EJ.resumenVista(ej)}</span>}
-                    {estado === "logrado" && <span class="k20-estado k20-estado--logrado">✓ Lo tienes{progreso.mejor ? ` · ${progreso.mejor} BPM` : ""}</span>}
-                    {estado === "tocado" && <span class="k20-estado">{progreso.veces} {progreso.veces === 1 ? "vez" : "veces"} · mejor {progreso.mejor} BPM</span>}
+                    {estado === "logrado" && <span class="ej-fila__estado">✓ lo tienes{progreso.mejor ? ` · ${progreso.mejor}` : ""}</span>}
+                    {estado === "tocado" && <span class="ej-fila__estado">{progreso.veces} {progreso.veces === 1 ? "vez" : "veces"} · {progreso.mejor}</span>}
                 </button>
             );
         }
 
-        // Un segmento por ejercicio: lima = logrado, gris = tocado.
-        function Escalera({ lista, progreso }) {
-            const logrados = lista.filter(x => estadoEj(progreso[x.id]) === "logrado").length;
+        // «Empieza por aquí»: un bloque plano del color de su familia, con el título grande en tinta.
+        function BloqueEjercicio({ ej, nota, onAbrir }) {
             return (
-                <React.Fragment>
-                    <span class="k20-escalera" aria-hidden="true">{lista.map(x => <i key={x.id} class={estadoEj(progreso[x.id])} />)}</span>
-                    <span class="k20-cuenta">{logrados} de {lista.length}</span>
-                </React.Fragment>
+                <button type="button" class="ej-bloque" style={colorPlano(planoFamilia(ej.familia))} onClick={() => onAbrir(ej.id)}>
+                    <small>{nota}</small>
+                    <b>{ej.titulo}</b>
+                    <span>{BC.estilo(ej.banda.estilo).nombre} · {ej.banda.tempo} · {tonosEj(ej)}</span>
+                </button>
             );
         }
 
-        function BibliotecaEjercicios({ bases, afinacion, instrumento, banda, onAviso }) {
+        // La escalera: un paso por ejercicio; tinta = logrado, gris = tocado.
+        function Escalera({ lista, progreso }) {
+            const logrados = lista.filter(x => estadoEj(progreso[x.id]) === "logrado").length;
+            return (
+                <span class="ks-escalera ej-escalera">
+                    <span class="ks-escalera__pasos" aria-hidden="true">{lista.map(x => <i key={x.id} class={`ks-escalera__paso ej-paso--${estadoEj(progreso[x.id])}`} />)}</span>
+                    <span class="ej-cuenta">{logrados} de {lista.length}</span>
+                </span>
+            );
+        }
+
+        function BibliotecaEjercicios({ bases, afinacion, instrumento, banda, onAviso, onFichas }) {
             const [abierto, setAbierto] = useState(null);          // { id, meta }
             const [orden, setOrdenCrudo] = useState(() => { try { return localStorage.getItem(ORDEN_CLAVE) === "familia" ? "familia" : "objetivo"; } catch (e) { return "objetivo"; } });
             const [grupo, setGrupo] = useState("todas");
@@ -459,21 +488,21 @@
             const texto = (x) => `${x.titulo} ${x.objetivo} ${familiaEj(x.familia).nombre} ${BC.estilo(x.banda.estilo).nombre} ${EJ.progresionDe(x).nombre}`.toLowerCase();
             const pasa = (x) => (!nivel || x.nivel === nivel) && (!pendientes || !logrado(x.id)) && (!aguja || texto(x).includes(aguja));
 
-            // Los grupos que se pintan: { id, nombre, sub, color, todos (para la cuenta), lista (lo que pasa el filtro), numerada }
+            // Los grupos que se pintan: { id, nombre, sub, plano, todos (para la cuenta), lista (lo que pasa el filtro), numerada }
             let grupos;
             if (orden === "familia") {
                 grupos = EJ.FAMILIAS.filter(f => grupo === "todas" || grupo === f.id).map(f => {
                     const todos = EJ.BIBLIOTECA.filter(x => x.familia === f.id);
-                    return { id: f.id, nombre: f.nombre, sub: f.sub, color: f.color, todos, lista: todos.filter(pasa) };
+                    return { id: f.id, nombre: f.nombre, sub: f.sub, plano: planoFamilia(f.id), todos, lista: todos.filter(pasa) };
                 });
             } else if (grupo === "todas") {
                 grupos = EJ.METAS.map(m => {
                     const todos = EJ.ruta(m.id, true), completa = EJ.ruta(m.id);
-                    return { id: m.id, nombre: m.nombre, sub: m.sub, todos: completa, lista: todos.filter(pasa), completa: completa.length > todos.length ? completa.length : 0, meta: m.id };
+                    return { id: m.id, nombre: m.nombre, sub: m.sub, plano: PLANO_META[m.id], todos: completa, lista: todos.filter(pasa), completa: completa.length > todos.length ? completa.length : 0, meta: m.id };
                 });
             } else {
                 const m = meta(grupo), todos = EJ.ruta(m.id);
-                grupos = [{ id: m.id, nombre: m.nombre, sub: m.sub, todos, lista: todos.filter(pasa), numerada: true, meta: m.id }];
+                grupos = [{ id: m.id, nombre: m.nombre, sub: m.sub, plano: PLANO_META[m.id], todos, lista: todos.filter(pasa), numerada: true, meta: m.id }];
             }
             const filtrando = !!(aguja || nivel || pendientes);
             const visibles = grupos.filter(g => g.lista.length || (g.completa && !filtrando));
@@ -481,94 +510,85 @@
             // «Sigue por aquí»: lo último sin lograr, su siguiente escalón y otro a medias.
             const tocados = EJ.BIBLIOTECA.filter(x => progreso[x.id] && progreso[x.id].ultima).sort((a, b) => progreso[b.id].ultima - progreso[a.id].ultima);
             let sugeridos = [];
-            if (!tocados.length) sugeridos = EJ.INICIO.map(id => ({ ej: EJ.BIBLIOTECA.find(x => x.id === id), nota: meta(EJ.metaPrincipal(EJ.BIBLIOTECA.find(x => x.id === id))).nombre })).filter(s => s.ej);
+            if (!tocados.length) sugeridos = EJ.INICIO.map(id => EJ.BIBLIOTECA.find(x => x.id === id)).filter(Boolean).map(e => ({ ej: e, nota: familiaEj(e.familia).nombre }));
             else {
                 const ultimo = tocados[0], mas = (e, nota) => { if (e && !sugeridos.some(s => s.ej.id === e.id)) sugeridos.push({ ej: e, nota }); };
                 if (!logrado(ultimo.id)) mas(ultimo, "Lo último que tocaste");
                 mas(EJ.siguiente(ultimo, logrado), logrado(ultimo.id) ? "El siguiente escalón" : "Después");
                 mas(tocados.find(x => !logrado(x.id) && x.id !== ultimo.id), "A medias");
-                EJ.INICIO.forEach(id => { if (sugeridos.length < 3 && !progreso[id]) mas(EJ.BIBLIOTECA.find(x => x.id === id), "Para variar"); });
-                sugeridos = sugeridos.slice(0, 3);
+                EJ.INICIO.forEach(id => { if (sugeridos.length < 4 && !progreso[id]) mas(EJ.BIBLIOTECA.find(x => x.id === id), "Para variar"); });
+                sugeridos = sugeridos.slice(0, 4);
             }
             const nLogrados = EJ.BIBLIOTECA.filter(x => logrado(x.id)).length;
             const nTocados = EJ.BIBLIOTECA.filter(x => estadoEj(progreso[x.id]) === "tocado").length;
+            const filtros = orden === "familia"
+                ? EJ.FAMILIAS.map(f => ({ id: f.id, nombre: f.nombre, plano: planoFamilia(f.id), n: EJ.BIBLIOTECA.filter(x => x.familia === f.id).length }))
+                : EJ.METAS.map(m => ({ id: m.id, nombre: m.nombre, plano: PLANO_META[m.id], n: EJ.ruta(m.id).length, ayuda: m.sub }));
 
             return (
-                <div class="k18-bib">
-                    <header class="k18-bib__cab">
-                        <div>
-                            <h2 class="k18-bib__titulo">Ejercicios con banda</h2>
-                            <p class="k18-bib__sub">Elige uno, dale ▶ y toca encima. {EJ.BIBLIOTECA.length} ejercicios{nLogrados ? ` · ${nLogrados} logrados` : ""}{nTocados ? ` · ${nTocados} a medias` : ""}.</p>
-                        </div>
-                        <div class="k-tabs" role="group" aria-label="Ordenar la biblioteca">
-                            <button type="button" class={`k-tab${orden === "objetivo" ? " k-tab--active" : ""}`} aria-pressed={orden === "objetivo"} onClick={() => setOrden("objetivo")}>Por objetivo</button>
-                            <button type="button" class={`k-tab${orden === "familia" ? " k-tab--active" : ""}`} aria-pressed={orden === "familia"} onClick={() => setOrden("familia")}>Por familia</button>
+                <div class="ej ej-bib">
+                    <header class="ej-bib__cabeza">
+                        <h2 class="ks-titulo">Ejercicios</h2>
+                        <p class="ej-bib__sub">{EJ.BIBLIOTECA.length} ejercicios con banda{nLogrados ? ` · ${nLogrados} logrados` : ""}{nTocados ? ` · ${nTocados} a medias` : ""}. Elige uno, dale ▶ y toca encima.</p>
+                        <div class="ej-bib__acciones">
+                            <label class="ej-busca">
+                                <Icono nombre="buscar" tam={16} />
+                                <input class="ks-campo" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Busca: blues, drop 2, bossa…" aria-label="Buscar ejercicios" />
+                            </label>
+                            {onFichas && (
+                                <KsSegmentado etiqueta="Ejercicios" valor="biblioteca" onCambio={(id) => { if (id === "fichas") onFichas(); }}
+                                              opciones={[{ id: "biblioteca", label: "biblioteca" }, { id: "fichas", label: "mis fichas" }]} />
+                            )}
                         </div>
                     </header>
 
                     {!filtrando && grupo === "todas" && sugeridos.length > 0 && (
-                        <section class="k20-sigue" aria-label={tocados.length ? "Sigue por aquí" : "Empieza por aquí"}>
-                            <h3 class="k20-sigue__titulo">{tocados.length ? "Sigue por aquí" : "Empieza por aquí"} <span>{tocados.length ? "Lo que dejaste a medias y lo que toca después." : "Cuatro que salen a la primera, uno de cada cosa."}</span></h3>
-                            <div class="k20-sigue__fila">
-                                {sugeridos.map(s => (
-                                    <div key={s.ej.id} class="k20-sigue__hueco">
-                                        <span class="k20-sigue__nota">{s.nota}</span>
-                                        <TarjetaEjercicio ej={s.ej} progreso={progreso[s.ej.id]} onAbrir={abrir()} corta />
-                                    </div>
-                                ))}
+                        <section class="ej-empieza" aria-label={tocados.length ? "Sigue por aquí" : "Empieza por aquí"}>
+                            <span class="ks-rot">{tocados.length ? "sigue por aquí" : "empieza por aquí"}</span>
+                            <div class="ej-empieza__fila">
+                                {sugeridos.map(s => <BloqueEjercicio key={s.ej.id} ej={s.ej} nota={s.nota} onAbrir={abrir()} />)}
                             </div>
                         </section>
                     )}
 
-                    <div class="k20-barra">
-                        <label class="k20-busca">
-                            <Icono nombre="buscar" tam={16} />
-                            <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar: blues, drop 2, bossa…" aria-label="Buscar ejercicios" />
-                        </label>
-                        <label class="k20-pendientes">
-                            <input type="checkbox" checked={pendientes} onChange={(e) => setPendientes(e.target.checked)} />
-                            <span>Solo pendientes</span>
-                        </label>
-                        <span class="k20-barra__hueco" />
-                        <div class="k-tabs k18-niveles" role="group" aria-label="Nivel">
-                            {[0, 1, 2, 3].map(n => (
-                                <button key={n} type="button" class={`k-tab${nivel === n ? " k-tab--active" : ""}`} aria-pressed={nivel === n} onClick={() => setNivel(n)}>{n ? NIVELES_EJ[n] : "Todos"}</button>
-                            ))}
-                        </div>
+                    <div class="ej-filtros">
+                        <KsSegmentado etiqueta="Ordenar la biblioteca" valor={orden} onCambio={setOrden}
+                                      opciones={[{ id: "objetivo", label: "por objetivo" }, { id: "familia", label: "por familia" }]} />
+                        <KsSegmentado etiqueta="Nivel" valor={nivel} onCambio={setNivel}
+                                      opciones={[0, 1, 2, 3].map(n => ({ id: n, label: n ? NIVELES_EJ[n].toLowerCase() : "todos" }))} />
+                        <button type="button" class="ej-filtro" aria-pressed={pendientes} onClick={() => setPendientes(!pendientes)}>solo pendientes</button>
                     </div>
-                    <nav class="k18-familias" aria-label={orden === "familia" ? "Familias" : "Objetivos"}>
-                        <button type="button" class={`k18-familia${grupo === "todas" ? " k18-familia--on" : ""}`} aria-pressed={grupo === "todas"} onClick={() => setGrupo("todas")}>{orden === "familia" ? "Todas" : "Todos"}</button>
-                        {orden === "familia" ? EJ.FAMILIAS.map(f => (
-                            <button key={f.id} type="button" class={`k18-familia${grupo === f.id ? " k18-familia--on" : ""}`} aria-pressed={grupo === f.id} style={{ "--k18-f": f.color }} onClick={() => setGrupo(f.id)}>
-                                <i />{f.nombre}<small>{EJ.BIBLIOTECA.filter(x => x.familia === f.id).length}</small>
-                            </button>
-                        )) : EJ.METAS.map(m => (
-                            <button key={m.id} type="button" class={`k18-familia k20-meta-chip${grupo === m.id ? " k18-familia--on" : ""}`} aria-pressed={grupo === m.id} title={m.sub} onClick={() => setGrupo(m.id)}>
-                                {m.nombre}<small>{EJ.ruta(m.id).length}</small>
+                    <nav class="ej-filtros ej-filtros--grupos" aria-label={orden === "familia" ? "Familias" : "Objetivos"}>
+                        <button type="button" class="ej-filtro" aria-pressed={grupo === "todas"} onClick={() => setGrupo("todas")}>{orden === "familia" ? "todas" : "todos"}</button>
+                        {filtros.map(f => (
+                            <button key={f.id} type="button" class="ej-filtro" aria-pressed={grupo === f.id} title={f.ayuda} onClick={() => setGrupo(f.id)}>
+                                <i class="ks-muestra" style={colorPlano(f.plano)} />{f.nombre.toLowerCase()}<small>{f.n}</small>
                             </button>
                         ))}
                     </nav>
 
-                    <div class="k18-bib__cuerpo">
+                    <div class="ej-bib__cuerpo">
                         {visibles.map(g => (
-                            <section key={g.id} class="k18-grupo" aria-label={g.nombre}>
-                                <div class="k20-grupo__cab">
-                                    <h3 class="k18-grupo__titulo" style={g.color ? { "--k18-f": g.color } : null}>{g.color ? <i /> : null}{g.nombre} <span>{g.sub}</span></h3>
+                            <section key={g.id} class="ej-grupo" aria-label={g.nombre}>
+                                <h3 class="ej-grupo__titulo">
+                                    {g.plano && <i class="ks-muestra" style={colorPlano(g.plano)} />}
+                                    <span class="ej-grupo__nombre">{g.nombre}</span>
+                                    <span class="ej-grupo__sub">{g.sub}</span>
                                     <Escalera lista={g.todos} progreso={progreso} />
-                                    {g.completa ? <button type="button" class="k-btn k-btn--ghost k20-ruta-completa" onClick={() => setGrupo(g.id)}>Ver la ruta entera · {g.completa}</button> : null}
-                                </div>
-                                <div class="k18-rejilla">
+                                </h3>
+                                <div class="ej-lista">
                                     {g.lista.map((x, k) => (
                                         <React.Fragment key={x.id}>
-                                            {g.numerada && (k === 0 || g.lista[k - 1].nivel !== x.nivel) && <p class="k20-nivel-rotulo">{NIVELES_EJ[x.nivel]}</p>}
-                                            <TarjetaEjercicio ej={x} progreso={progreso[x.id]} onAbrir={abrir(g.meta)} paso={g.numerada ? g.todos.indexOf(x) + 1 : 0} />
+                                            {g.numerada && (k === 0 || g.lista[k - 1].nivel !== x.nivel) && <span class="ks-rot ej-lista__nivel">{NIVELES_EJ[x.nivel].toLowerCase()}</span>}
+                                            <FilaEjercicio ej={x} progreso={progreso[x.id]} onAbrir={abrir(g.meta)} paso={g.numerada ? g.todos.indexOf(x) + 1 : 0} />
                                         </React.Fragment>
                                     ))}
                                 </div>
+                                {g.completa ? <KsBoton variante="fantasma" className="ej-ruta" onClick={() => setGrupo(g.id)}>ver la ruta entera · {g.completa}</KsBoton> : null}
                             </section>
                         ))}
-                        {!visibles.length && <p class="k18-pista" style={{ marginTop: 40 }}>{aguja ? `Nada con «${busca.trim()}». Prueba con un estilo, una progresión o una familia.` : pendientes ? "No queda nada pendiente con ese filtro." : "No hay ejercicios de ese nivel aquí."}</p>}
-                        <div class="k18-crear" aria-disabled="true">
+                        {!visibles.length && <p class="ej-vacio">{aguja ? `Nada con «${busca.trim()}». Prueba con un estilo, una progresión o una familia.` : pendientes ? "No queda nada pendiente con ese filtro." : "No hay ejercicios de ese nivel aquí."}</p>}
+                        <div class="ej-crear" aria-disabled="true">
                             <b>Crea los tuyos</b>
                             <span>Muy pronto: con la misma receta que estos (una progresión, sus tonos y lo que enseña el mástil). Mientras tanto, tus fichas de técnica siguen en «Mis fichas».</span>
                         </div>

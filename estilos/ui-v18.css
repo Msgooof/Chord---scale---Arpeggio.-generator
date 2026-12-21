@@ -63,154 +63,22 @@
 .k18-ej > :last-child { flex: 1 1 auto; min-height: 0; }
 
 /* La biblioteca */
-.k18-bib { overflow-y: auto; padding: 22px clamp(16px, 4vw, 48px) 48px; }
-.k18-bib__cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1240px; margin: 0 auto; }
-.k18-bib__titulo { margin: 0; font: 400 clamp(30px, 4vw, 44px)/1 var(--k-font-title); color: var(--k-text); }
-.k18-bib__sub { margin: 6px 0 0; color: var(--k-text-muted); font-size: 14px; }
-.k18-familias { display: flex; flex-wrap: wrap; gap: 6px; max-width: 1240px; margin: 18px auto 0; }
-.k18-familia {
-    display: inline-flex; align-items: center; gap: 7px;
-    border: 0; cursor: pointer; padding: 7px 12px; border-radius: var(--k-radius-pill);
-    background: var(--k-surface-raised); color: var(--k-text-muted); font: 600 13px var(--k-font-ui);
-}
-.k18-familia i { width: 9px; height: 9px; border-radius: 3px; background: var(--k18-f, var(--k-text-muted)); }
-.k18-familia small { font-size: 11px; color: var(--k-text-faint); }
-.k18-familia:hover { color: var(--k-text); }
-.k18-familia--on { background: var(--k18-f, var(--k-text)); color: #101114; }
-.k18-familia--on i { background: #101114; }
-.k18-familia--on small { color: #101114; opacity: .7; }
-.k18-bib__cuerpo { max-width: 1240px; margin: 0 auto; }
-.k18-grupo { margin-top: 30px; }
-.k18-grupo__titulo { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font: 400 22px/1 var(--k-font-title); color: var(--k-text); }
-.k18-grupo__titulo i { width: 12px; height: 12px; border-radius: 3px; background: var(--k18-f); align-self: center; }
-.k18-grupo__titulo span { font: 400 13px var(--k-font-ui); color: var(--k-text-faint); }
-.k18-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-
-.k18-tarjeta {
-    display: flex; flex-direction: column; gap: 6px; text-align: left;
-    border: 0; cursor: pointer; padding: 0 0 14px; overflow: hidden;
-    border-radius: var(--k-radius-lg); background: var(--k-surface-raised); color: var(--k-text);
-    transition: transform .12s, box-shadow .12s;
-}
-.k18-tarjeta:hover { transform: translateY(-2px); box-shadow: var(--k-shadow-float); }
-.k18-tarjeta:focus-visible { outline: 2px solid var(--k18-f); outline-offset: 2px; }
-.k18-tarjeta__cab {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 14px; margin-bottom: 4px;
-    background: var(--k18-f); color: #101114;
-    font: 700 11px var(--k-font-ui); letter-spacing: .08em; text-transform: uppercase;
-}
-.k18-nivel { display: inline-flex; gap: 3px; }
-.k18-nivel i { width: 7px; height: 7px; border-radius: 50%; background: rgba(16, 17, 20, .25); }
-.k18-nivel i.on { background: #101114; }
-.k18-tarjeta__titulo { padding: 0 14px; font: 400 19px/1.15 var(--k-font-title); letter-spacing: .01em; }
-.k18-tarjeta__obj { padding: 0 14px; font-size: 13px; line-height: 1.4; color: var(--k-text-muted); }
-.k18-tarjeta__meta { padding: 0 14px; font-size: 12px; color: var(--k-text-faint); }
-
-.k18-crear {
-    margin-top: 34px; padding: 18px 20px; border-radius: var(--k-radius-lg);
-    border: 1.5px dashed var(--k-border); color: var(--k-text-muted); display: flex; flex-direction: column; gap: 4px; max-width: 640px;
-}
-.k18-crear b { font: 400 19px var(--k-font-title); color: var(--k-text); }
-.k18-crear span { font-size: 13px; line-height: 1.5; }
 
 /* El reproductor */
-.k18-rep { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; height: 100%; }
-.k18-rep__cab { display: flex; align-items: flex-start; gap: 18px; padding: 16px clamp(16px, 3vw, 36px) 6px; }
-.k18-volver { flex: none; margin-top: 4px; }
-.k18-rep__titulos { min-width: 0; }
-.k18-eti { display: flex; align-items: center; gap: 7px; margin: 0; font: 700 11px var(--k-font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--k-text-muted); }
-.k18-eti i { width: 10px; height: 10px; border-radius: 3px; background: var(--k18-f); }
-.k18-rep__titulo { margin: 4px 0 0; font: 400 clamp(24px, 3.2vw, 36px)/1.05 var(--k-font-title); color: var(--k-text); }
-.k18-rep__objetivo { margin: 4px 0 0; color: var(--k-text-muted); font-size: 14px; }
-.k18-rep__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; min-height: 0; padding: 8px clamp(16px, 3vw, 36px) 12px; }
-.k18-rep__mesa { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; overflow-y: auto; }
-.k18-rep__neck { width: 100%; max-width: 1060px; margin: 0 auto; }
-.k18-rep__neck svg { display: block; width: 100% !important; height: auto !important; max-height: 46vh; transition: none !important; }
-.k18-rep__lado { overflow-y: auto; padding: 14px 16px; border-radius: var(--k-radius-lg); background: var(--k-surface-raised); }
-.k18-lado__titulo { margin: 0 0 8px; font: 700 11px var(--k-font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--k-text-faint); }
-.k18-lado__titulo + * { margin-bottom: 18px; }
-.k18-pasos { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--k-text); }
-.k18-pasos li::marker { color: var(--k18-f); font-weight: 700; }
-.k18-porque { margin: 0; font-size: 14px; line-height: 1.5; color: var(--k-text-muted); }
-.k18-datos { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 13px; border-top: 1px solid var(--k-divider); padding-top: 14px; }
-.k18-datos dt { color: var(--k-text-faint); }
-.k18-datos dd { margin: 0; color: var(--k-text); }
 
 /* El atril: cada acorde mide lo que dura; el que suena, con su avance en lima. */
-.k18-atril { display: flex; flex-direction: column; gap: 4px; }
-.k18-atril__linea { display: flex; gap: 4px; }
-.k18-atril__acorde {
-    position: relative; flex-basis: 0; min-width: 0; overflow: hidden;
-    display: flex; align-items: baseline; gap: 8px; padding: 10px 12px 12px;
-    border: 0; border-radius: var(--k-radius-md); background: var(--k-surface-raised); color: var(--k-text-muted);
-    text-align: left; cursor: pointer;
-}
-.k18-atril__acorde:disabled { cursor: default; }
-.k18-atril__nombre { font: 400 22px/1 var(--k-font-title); color: inherit; white-space: nowrap; }
-.k18-atril__grado { font: 600 11px var(--k-font-ui); color: var(--k-text-faint); }
-.k18-atril__acorde--on { background: var(--k-text); color: var(--k-bg); }
-.k18-atril__acorde--on .k18-atril__grado { color: var(--k-bg); opacity: .7; }
-.k18-atril__avance { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ACEC00; transform-origin: left; transform: scaleX(0); }
-
-.k18-centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; min-height: 240px; }
-.k18-grande { margin: 0; font: 400 clamp(64px, 11vh, 120px)/1 var(--k-font-title); color: var(--k-text); }
-.k18-grande--oculto { color: var(--k-text-faint); }
-.k18-oido-grado { margin: 0; font: 400 24px var(--k-font-title); color: var(--k18-f); }
-.k18-pista { margin: 0; text-align: center; font-size: 13px; color: var(--k-text-faint); }
 
 /* El rasgueo */
-.k18-ritmo { display: grid; gap: 4px; width: min(100%, 760px); }
-.k18-ritmo--8 { grid-template-columns: repeat(8, 1fr); }
-.k18-ritmo--16 { grid-template-columns: repeat(16, 1fr); }
-.k18-ritmo__casilla {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    padding: 14px 0 8px; border-radius: var(--k-radius-md); background: var(--k-surface-raised);
-}
-.k18-ritmo__casilla--pulso { box-shadow: inset 0 3px 0 var(--k18-f); }
-.k18-ritmo__casilla--nada { background: transparent; box-shadow: inset 0 0 0 1px var(--k-divider); }
-.k18-ritmo__flecha { font: 700 34px/1 var(--k-font-ui); color: var(--k-text); min-height: 34px; }
-.k18-ritmo--16 .k18-ritmo__flecha { font-size: 22px; min-height: 22px; }
-.k18-ritmo__cuenta { font: 600 12px var(--k-font-ui); color: var(--k-text-faint); }
-.k18-ritmo__casilla--on { background: #ACEC00; }
-.k18-ritmo__casilla--on .k18-ritmo__flecha, .k18-ritmo__casilla--on .k18-ritmo__cuenta { color: #101114; }
 
 /* El transporte */
-.k18-rep__pie {
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    padding: 10px clamp(16px, 3vw, 36px); border-top: 1px solid var(--k-divider);
-}
-.k18-play {
-    width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; flex: none;
-    display: grid; place-items: center; background: var(--k-text); color: var(--k-bg);
-    box-shadow: 0 3px 0 rgba(0, 0, 0, .35);
-}
-.k18-play--on { background: #ACEC00; color: #101114; }
-.k18-visor {
-    font: 400 22px/1 'VT323', var(--k-font-mono); letter-spacing: .06em; color: #ACEC00;
-    background: #0B0E08; border-radius: 8px; padding: 8px 12px; min-width: 120px; text-align: center;
-    text-shadow: 0 0 6px rgba(172, 236, 0, .5);
-}
-.k18-tempo, .k18-tono { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--k-text-muted); }
-.k18-tempo b, .k18-tono b { font: 400 20px var(--k-font-title); color: var(--k-text); margin-right: 2px; }
-.k18-interruptor { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--k-text-muted); cursor: pointer; }
-.k18-interruptor small { color: var(--k-text-faint); }
-.k18-interruptor input { accent-color: #ACEC00; width: 16px; height: 16px; }
+
 .k18-hueco { flex: 1; }
-.k18-ayuda .k-tab { white-space: nowrap; }
 
 @media (max-width: 900px) {
-    .k18-rep__cuerpo { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
-    .k18-rep__mesa { overflow: visible; }
-    .k18-rep { height: auto; }
+    
+    
+    
     .k18-ej > :last-child { overflow-y: auto; }
-}
-@media (max-width: 767px) {
-    .k18-rep__cab { flex-direction: column; gap: 6px; }
-    .k18-rep__pie { gap: 10px; }
-    .k18-ritmo__flecha { font-size: 24px; min-height: 24px; }
-    .k18-ritmo--16 .k18-ritmo__flecha { font-size: 15px; min-height: 15px; }
-    .k18-atril__nombre { font-size: 18px; }
 }
 
 /* El pedal Vista de Drops tiene tres opciones (Mapa · Juntos · Por juego): como el de Escala. */
@@ -218,7 +86,7 @@
 #k6-pedal-drops-vista .k9-conmuta__op { min-width: 0; padding: 0 8px; white-space: nowrap; }
 #k6-pedal-drops-vista .k9-conmuta:has(> button:nth-of-type(3)) .k9-conmuta__pastilla { width: calc((100% - 6px) / 3); }
 #k6-pedal-drops-vista .k9-conmuta-bloque, #k6-pedal-drops-vista .k9-conmuta { width: 100%; }
-.k18-rep__lado .k18-pasos, .k18-rep__lado .k18-porque { margin-bottom: 22px; }
+
 #k6-pedal-drops-vista .k9-conmuta:has(> button:nth-of-type(4)) .k9-conmuta__pastilla { width: calc((100% - 6px) / 4); }
 
 /* --- 1 bis · DROPS: VARIOS -------------------------------------------------------------
