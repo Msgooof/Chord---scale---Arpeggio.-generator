@@ -450,35 +450,6 @@
             );
         }
 
-        // Un número pequeño con su rótulo, para la práctica.
-        function NumMetro({ etiqueta, valor, min, max, onCambio, sufijo }) {
-            return (
-                <label class="k10-num">
-                    <input
-                        type="number"
-                        min={min}
-                        max={max}
-                        value={valor}
-                        aria-label={etiqueta}
-                        onChange={(e) => {
-                            const v = Number(e.target.value);
-                            if (!isNaN(v)) onCambio(Math.min(max, Math.max(min, Math.round(v))));
-                        }}
-                    />
-                    {sufijo && <span>{sufijo}</span>}
-                </label>
-            );
-        }
-
-        function InterruptorMetro({ etiqueta, valor, onCambio }) {
-            return (
-                <button type="button" role="switch" aria-checked={!!valor} class={`k10-switch${valor ? " k10-switch--on" : ""}`} onClick={() => onCambio(!valor)}>
-                    <span class="k10-switch__pista" aria-hidden="true"><span /></span>
-                    <span>{etiqueta}</span>
-                </button>
-            );
-        }
-
         const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
         /* --- LA RUEDA DEL TEMPO ---------------------------------------------------------
@@ -499,7 +470,7 @@
          * escribir el número. Los cuadros los pide a SU ventana. */
         const RUEDA = { paso: 24, radio: 205, pxLento: 18, pxRapido: 4, margen: 0.75, asoma: 0.35 };
 
-        function RuedaTempo({ valor, min, max, onCambio, onTic, interaccionRef }) {
+        function RuedaTempo({ valor, min, max, onCambio, onTic, interaccionRef, sonando }) {
             const caja = useRef(null);
             const [pos, setPos] = useState(valor);
             const posRef = useRef(valor);        // lo que se dibuja (con decimales mientras gira)
@@ -624,8 +595,8 @@
                 if (Math.abs(ang) > 84) continue;
                 const op = Math.pow(Math.max(0, Math.cos(ang * Math.PI / 180)), 4);
                 numeros.push(
-                    <span key={v} class="k10-rueda__num" aria-hidden="true"
-                          style={{ transform: `translateZ(-${RUEDA.radio}px) rotateX(${ang}deg) translateZ(${RUEDA.radio}px)`, opacity: op }}>
+                    <span key={v} class={`metro-rueda__num${v === centro ? " metro-rueda__num--es" : ""}`} aria-hidden="true"
+                          style={{ "--ang": ang, "--op": op }}>
                         {v}
                     </span>
                 );
@@ -634,7 +605,7 @@
             return (
                 <div
                     ref={caja}
-                    class="k10-rueda"
+                    class={`metro-rueda${sonando ? " metro-rueda--suena" : ""}`}
                     tabIndex={0}
                     role="slider"
                     aria-label="Tempo en pulsos por minuto (arrastra, rueda o flechas; doble clic para escribirlo)"
@@ -649,9 +620,10 @@
                     onKeyDown={alTeclear}
                     onDoubleClick={() => { arr.current = null; setEscribiendo(true); }}
                 >
+                    <span class="metro-rueda__marco" aria-hidden="true" />
                     {escribiendo ? (
                         <input
-                            class="k10-rueda__campo"
+                            class="metro-rueda__campo"
                             type="number"
                             min={min}
                             max={max}
@@ -671,10 +643,54 @@
                             }}
                         />
                     ) : (
-                        <div class="k10-rueda__eje">{numeros}</div>
+                        <div class="metro-rueda__eje">{numeros}</div>
                     )}
-                    <span class="k10-rueda__marco" aria-hidden="true" />
+                    
                 </div>
+            );
+        }
+
+        /* --- EL ANILLO DE LOS TIEMPOS (0.24) -------------------------------------------
+         * La gramática del anillo del Drone: un tiempo por casilla, pintada por
+         * su peso (fuerte en tinta, normal gris, suave claro, mudo vacío). La que
+         * suena es lima. Clic: cambia el peso; clic derecho: más (figura propia).
+         * En medio, la pegatina: el compás, y arranca o para. */
+        function AnilloTiempos({ c, activo, mudo, inicios, sonando, onTiempo, onMenu, onSonar }) {
+            const N = c.estados.length, R1 = 225, R0 = 150, C = 235;
+            const p = (r, a) => [C + r * Math.sin(a), C - r * Math.cos(a)];
+            const letra = N > 12 ? 24 : N > 8 ? 30 : 38;
+            return (
+                <svg class="metro-anillo" viewBox="0 0 470 470" role="group" aria-label="Tiempos del compás: clic para cambiar el acento, clic derecho para más">
+                    {c.estados.map((e, i) => {
+                        const a0 = (i / N) * 2 * Math.PI, a1 = ((i + 1) / N) * 2 * Math.PI, la = a1 - a0 > Math.PI ? 1 : 0;
+                        const [x0, y0] = p(R1, a0), [x1, y1] = p(R1, a1), [x2, y2] = p(R0, a1), [x3, y3] = p(R0, a0);
+                        const [tx, ty] = p((R0 + R1) / 2, (a0 + a1) / 2);
+                        const suena = i === activo && !mudo;
+                        const nombre = ESTADOS_TIEMPO.find(x => x.id === e).nombre;
+                        const d = N === 1
+                            ? `M${C} ${C - R1} A${R1} ${R1} 0 1 1 ${C - 0.01} ${C - R1}Z M${C} ${C - R0} A${R0} ${R0} 0 1 0 ${C + 0.01} ${C - R0}Z`
+                            : `M${x0} ${y0} A${R1} ${R1} 0 ${la} 1 ${x1} ${y1} L${x2} ${y2} A${R0} ${R0} 0 ${la} 0 ${x3} ${y3}Z`;
+                        return (
+                            <g key={i} class={`metro-tiempo metro-tiempo--${e}${suena ? " metro-tiempo--suena" : ""}${i > 0 && inicios.has(i) && c.den === 8 ? " metro-tiempo--grupo" : ""}`}
+                               role="button" tabIndex={0} aria-label={`Tiempo ${i + 1}, ${nombre}${c.figuras[i] ? `, ${figuraMetro(c.figuras[i]).nombre.toLowerCase()}` : ""}`}
+                               onClick={() => onTiempo(i)}
+                               onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); onTiempo(i); } }}
+                               onContextMenu={(ev) => { ev.preventDefault(); onMenu(i, ev.clientX, ev.clientY); }}>
+                                <title>{`Tiempo ${i + 1}: ${nombre} (clic: cambiar · clic derecho: más)`}</title>
+                                <path d={d} />
+                                <text x={tx} y={ty + letra / 3} text-anchor="middle" font-size={letra}>{i + 1}{c.figuras[i] ? "·" : ""}</text>
+                            </g>
+                        );
+                    })}
+                    <g class={`metro-pegatina${sonando ? " metro-pegatina--on" : ""}`} role="button" tabIndex={0}
+                       aria-label={sonando ? "Parar (Espacio)" : "Arrancar (Espacio)"}
+                       onClick={onSonar}
+                       onKeyDown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); onSonar(); } }}>
+                        <circle cx={C} cy={C} r="104" />
+                        <text class="metro-pegatina__compas" x={C} y={C + 6} text-anchor="middle">{c.num}/{c.den}</text>
+                        <text class="metro-pegatina__accion" x={C} y={C + 42} text-anchor="middle">{sonando ? "■ PARAR" : "▶ SONAR"}</text>
+                    </g>
+                </svg>
             );
         }
 
@@ -695,7 +711,7 @@
             const [menuTiempo, setMenuTiempo] = useState(null);
             const [nombrePreset, setNombrePreset] = useState(null);
             const [menuMas, setMenuMas] = useState(null);       // { cual: "compas" | "figura", x, y, arriba }
-            const [hoja, setHoja] = useState(null);             // null | "sonido" | "practica" | "presets"
+            const [hoja, setHoja] = useState(false);            // la pedalera como hoja (teléfono y ventana)
             const tarjeta = useRef(null);
             const manoEnRueda = useRef(0);                      // −, + y TAP también hacen «tic»
 
@@ -760,7 +776,7 @@
                         pb(cc.bpm + (e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 10 : 1));
                     }
                     else if (e.key === "t" || e.key === "T") { e.preventDefault(); mm.tap(); }
-                    else if (e.key === "Escape") { setMenuMas(null); setHoja(null); }
+                    else if (e.key === "Escape") { setMenuMas(null); setHoja(false); }
                 };
                 w.addEventListener("keydown", alPulsar);
                 return () => w.removeEventListener("keydown", alPulsar);
@@ -770,7 +786,7 @@
             useEffect(() => {
                 if (!menuMas) return;
                 const doc = tarjeta.current ? tarjeta.current.ownerDocument : document;
-                const fuera = (e) => { if (!e.target.closest || !e.target.closest(".k10-mas-menu, .k10-seg__mas")) setMenuMas(null); };
+                const fuera = (e) => { if (!e.target.closest || !e.target.closest(".metro-menu, .metro-mas")) setMenuMas(null); };
                 doc.addEventListener("pointerdown", fuera);
                 return () => doc.removeEventListener("pointerdown", fuera);
             }, [menuMas]);
@@ -784,15 +800,13 @@
 
             if (desacoplado && !compacto) {
                 return (
-                    <div class="k10-vista">
-                        <div class="k10-fuera">
-                            <FiguraMetro id="negra" tam={40} />
-                            <h2>El metrónomo está en otra ventana</h2>
-                            <p>{m.sonando ? `Sonando a ${c.bpm} bpm.` : "Parado."}</p>
-                            <div class="k10-fuera__botones">
-                                <button type="button" class="k10-boton" onClick={m.alternar}>{m.sonando ? "Parar" : "Arrancar"}</button>
-                                <button type="button" class="k10-boton k10-boton--primario" onClick={onAcoplar}>Traer de vuelta</button>
-                            </div>
+                    <div class="metro-fuera">
+                        <FiguraMetro id="negra" tam={40} />
+                        <h2 class="ks-titulo">El metrónomo está en otra ventana</h2>
+                        <p>{m.sonando ? `Sonando a ${c.bpm} bpm.` : "Parado."}</p>
+                        <div class="metro-fuera__botones">
+                            <KsBoton onClick={m.alternar}>{m.sonando ? "parar" : "arrancar"}</KsBoton>
+                            <KsBoton variante="principal" onClick={onAcoplar}>traer de vuelta</KsBoton>
                         </div>
                     </div>
                 );
@@ -804,299 +818,246 @@
             const compasExtra = !COMPASES_VISIBLES.some(([n, d]) => n === c.num && d === c.den);
             const figuraExtra = !FIGURAS_VISIBLES.includes(c.figura);
             const practicaActiva = ["entrenador", "mudos", "azar", "temporizador"].filter(k => c[k].activo).length + (c.destello ? 1 : 0);
+            const masBpm = (d) => (e) => { manoEnRueda.current = performance.now(); ponerBpm(c.bpm + d * (e.shiftKey ? 10 : 1)); };
 
-            return (
-                <div class={`k10-vista${compacto ? " k10-vista--compacta" : ""}`}>
-                    <section ref={tarjeta} class="k10-tarjeta" aria-label="Metrónomo">
-                        {destello && <span key={m.pulso.n} class="k10-destello" aria-hidden="true" />}
-                        <header class="k10-tarjeta__cabeza">
-                            <h2 class="k10-tarjeta__titulo k21-titulo">Metrónomo</h2>
-                            {compacto
-                                ? <BotonIcono icono="cerrar" etiqueta="Volver a la página" onClick={onAcoplar} />
-                                : <button type="button" class="k10-icono" onClick={onDesacoplar} title="Abrir en una ventana aparte" aria-label="Desacoplar: abrir en una ventana aparte">⧉</button>}
-                        </header>
-
-                        {/* Los tiempos */}
-                        <div class="k10-tiempos" role="group" aria-label="Tiempos del compás: clic para cambiar el acento, clic derecho para más">
-                            {c.estados.map((e, i) => (
-                                <button
-                                    key={i}
-                                    type="button"
-                                    class={`k10-tiempo k10-tiempo--${e}${i === activo ? " k10-tiempo--activo" : ""}${i > 0 && inicios.has(i) && c.den === 8 ? " k10-tiempo--grupo" : ""}`}
-                                    title={`Tiempo ${i + 1}: ${ESTADOS_TIEMPO.find(x => x.id === e).nombre} (clic: cambiar · clic derecho: más)`}
-                                    aria-label={`Tiempo ${i + 1}, ${ESTADOS_TIEMPO.find(x => x.id === e).nombre}`}
-                                    onClick={() => ciclarEstado(i)}
-                                    onContextMenu={(ev) => { ev.preventDefault(); setMenuTiempo({ i, x: ev.clientX, y: ev.clientY }); }}
-                                >
-                                    <span class="k10-tiempo__disco">
-                                        {i === activo && !m.pulso.mudo && <span key={m.pulso.n} class="k10-tiempo__luz" />}
-                                        <b>{i + 1}</b>
-                                    </span>
-                                    {c.figuras[i] && <span class="k10-tiempo__figura k10-tiempo__figura--propia"><FiguraMetro id={c.figuras[i]} tam={14} /></span>}
-                                </button>
-                            ))}
+            /* 0.24 · La pedalera: lo que cambia el pulso, en pedales del sistema.
+             * Compás en coral (el color del Metrónomo), Acentos claro, Sonido azul,
+             * Práctica morado y Presets amarillo. */
+            const pedalera = (
+                <aside class={`k14-pedalera metro-pedalera${hoja ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera del metrónomo">
+                    <div class="metro-pedalera__cabeza">
+                        <div>
+                            <h2 class="ks-titulo">Pedalera</h2>
+                            <span class="ks-rot">lo que cambia el pulso</span>
                         </div>
-
-                        {/* El tempo: − rueda + */}
-                        <div class="k10-tempo2">
-                            <button type="button" class="k10-paso2" aria-label="Un bpm menos (Mayús: diez)" onClick={(e) => { manoEnRueda.current = performance.now(); ponerBpm(c.bpm - (e.shiftKey ? 10 : 1)); }}>−</button>
-                            <div class="k10-tempo2__centro">
-                                <RuedaTempo valor={c.bpm} min={METRO_BPM.min} max={METRO_BPM.max} onCambio={ponerBpm} onTic={m.tic} interaccionRef={manoEnRueda} />
-                                <span class="k10-tempo2__bpm">BPM</span>
+                        <KsIconoBoton etiqueta="Cerrar la pedalera" className="k14-solo-movil" onClick={() => setHoja(false)}>
+                            <Icono nombre="cerrar" tam={18} />
+                        </KsIconoBoton>
+                    </div>
+                    <div class="metro-pedales">
+                        <KsPedal nombre="Compás" sub={`${c.num}/${c.den} · ${figuraMetro(c.figura).nombre.toLowerCase()}`} color="coral" led="encendido">
+                            {/* Los más usados a la vista; el resto, en «+». */}
+                            <div class="ks-fila-pedal">
+                                <div class="ks-seg" role="group" aria-label="Compás">
+                                    {COMPASES_VISIBLES.map(([n, d]) => (
+                                        <button key={`${n}/${d}`} type="button" class="ks-opcion" aria-pressed={n === c.num && d === c.den} onClick={() => ponerCompas(n, d)}>{n}/{d}</button>
+                                    ))}
+                                    <button type="button" class="ks-opcion metro-mas" aria-pressed={compasExtra} aria-haspopup="menu" aria-expanded={!!(menuMas && menuMas.cual === "compas")}
+                                            title="Más compases" onClick={(e) => abrirMas("compas", e)}>
+                                        {compasExtra ? `${c.num}/${c.den}` : "+"}
+                                    </button>
+                                </div>
                             </div>
-                            <button type="button" class="k10-paso2" aria-label="Un bpm más (Mayús: diez)" onClick={(e) => { manoEnRueda.current = performance.now(); ponerBpm(c.bpm + (e.shiftKey ? 10 : 1)); }}>+</button>
-                        </div>
-
-                        {/* TAP · arrancar · volumen */}
-                        <div class="k10-mandos2">
-                            <button type="button" class="k10-tap2" onClick={() => { manoEnRueda.current = performance.now(); m.tap(); }} title="Toca al ritmo para fijar el tempo (T)">TAP</button>
-                            <button type="button" class={`k10-play2${m.sonando ? " k10-play2--on" : ""}`} onClick={m.alternar}
-                                    aria-label={m.sonando ? "Parar (Espacio)" : "Arrancar (Espacio)"} title={m.sonando ? "Parar (Espacio)" : "Arrancar (Espacio)"}>
-                                <Icono nombre={m.sonando ? "parar" : "reproducir"} tam={26} />
-                            </button>
-                            <label class="k10-vol" title={`Volumen: ${Math.round(c.vol.general * 100)} %`}>
-                                <Icono nombre="altavoz" tam={16} />
-                                <input type="range" min="0" max="100" value={Math.round(c.vol.general * 100)} aria-label="Volumen"
-                                       onChange={(e) => sub("vol", { general: Number(e.target.value) / 100 })} />
-                            </label>
-                        </div>
-                        {m.sonando && (
-                            <div class="k10-estado2">
-                                <span>Compás <b>{m.pulso.compas + 1}</b></span>
-                                <span><b>{mmss(m.transcurrido)}</b>{c.temporizador.activo ? ` / ${c.temporizador.minutos}:00` : ""}</span>
-                                {c.entrenador.activo && <span>→ <b>{c.entrenador.hasta}</b></span>}
-                            </div>
-                        )}
-
-                        {/* Compás y figura: los más usados a la vista, el resto en «+» */}
-                        <div class="k10-fila2">
-                            <span class="k10-fila2__rot">Compás</span>
-                            <span class="k10-seg" role="radiogroup" aria-label="Compás">
-                                {COMPASES_VISIBLES.map(([n, d]) => {
-                                    const on = n === c.num && d === c.den;
-                                    return <button key={`${n}/${d}`} type="button" role="radio" aria-checked={on} class={`k10-seg__op${on ? " k10-seg__op--on" : ""}`} onClick={() => ponerCompas(n, d)}>{n}/{d}</button>;
-                                })}
-                                <button type="button" class={`k10-seg__op k10-seg__mas${compasExtra ? " k10-seg__op--on" : ""}`} aria-haspopup="menu" aria-expanded={menuMas && menuMas.cual === "compas"}
-                                        title="Más compases" onClick={(e) => abrirMas("compas", e)}>
-                                    {compasExtra ? `${c.num}/${c.den}` : "+"}
-                                </button>
-                            </span>
-                        </div>
-                        <div class="k10-fila2">
-                            <span class="k10-fila2__rot">Figura</span>
-                            <span class="k10-seg" role="radiogroup" aria-label="Figura de cada tiempo">
-                                {FIGURAS_VISIBLES.map(id => {
-                                    const on = c.figura === id;
-                                    return (
-                                        <button key={id} type="button" role="radio" aria-checked={on} title={figuraMetro(id).nombre} aria-label={figuraMetro(id).nombre}
-                                                class={`k10-seg__op${on ? " k10-seg__op--on" : ""}`} onClick={() => ponerFigura(id)}>
+                            <div class="ks-fila-pedal">
+                                <div class="ks-seg metro-figuras" role="group" aria-label="Figura de cada tiempo">
+                                    {FIGURAS_VISIBLES.map(id => (
+                                        <button key={id} type="button" class="ks-opcion" aria-pressed={c.figura === id} title={figuraMetro(id).nombre} aria-label={figuraMetro(id).nombre} onClick={() => ponerFigura(id)}>
                                             <FiguraMetro id={id} tam={22} />
                                         </button>
+                                    ))}
+                                    <button type="button" class="ks-opcion metro-mas" aria-pressed={figuraExtra} aria-haspopup="menu" aria-expanded={!!(menuMas && menuMas.cual === "figura")}
+                                            title={figuraExtra ? figuraMetro(c.figura).nombre : "Más figuras"} aria-label="Más figuras" onClick={(e) => abrirMas("figura", e)}>
+                                        {figuraExtra ? <FiguraMetro id={c.figura} tam={22} /> : "+"}
+                                    </button>
+                                </div>
+                            </div>
+                        </KsPedal>
+
+                        {/* 0.10: la cuadrícula de acentos. Una columna por tiempo, una
+                            casilla por golpe. La primera es el tiempo (cicla como en el
+                            anillo); las demás, normal → acento → silencio. El alto de la
+                            barra es lo fuerte que suena. */}
+                        <KsPedal nombre="Acentos" sub="toca una casilla para acentuarla o callarla" color="claro">
+                            <div class="metro-cuad" role="group" aria-label="Acentos de cada tiempo y subdivisión">
+                                {c.estados.map((e, t) => {
+                                    const fid = c.figuras[t] || c.figura;
+                                    const fig = figuraMetro(fid);
+                                    return (
+                                        <div key={t} class={`metro-cuad__tiempo${t === activo ? " metro-cuad__tiempo--suena" : ""}${t > 0 && inicios.has(t) && c.den === 8 ? " metro-cuad__tiempo--grupo" : ""}`}>
+                                            <span class="metro-cuad__cab"><b>{t + 1}</b><FiguraMetro id={fid} tam={18} /></span>
+                                            <span class="metro-cuad__celdas" style={{ "--n": fig.golpes.length }}>
+                                                {fig.golpes.map((p, i) => {
+                                                    const st = i === 0 ? e : ((c.subEstados || {})[`${t}-${i}`] || "normal");
+                                                    const clase = st === "fuerte" || st === "acento" ? "acento" : st;
+                                                    const nombre = { acento: "acento", normal: "normal", suave: "suave", mudo: "silencio" }[clase];
+                                                    return (
+                                                        <button key={i} type="button" class={`metro-cuad__celda metro-cuad__celda--${clase}`}
+                                                                aria-label={`Tiempo ${t + 1}${i ? `, golpe ${i + 1}` : ""}: ${nombre}`}
+                                                                title={`Tiempo ${t + 1}${i ? ` · golpe ${i + 1}` : ""}: ${nombre}`}
+                                                                onClick={() => (i === 0 ? ciclarEstado(t) : ciclarSub(t, i))}>
+                                                            <i />
+                                                        </button>
+                                                    );
+                                                })}
+                                            </span>
+                                        </div>
                                     );
                                 })}
-                                <button type="button" class={`k10-seg__op k10-seg__mas${figuraExtra ? " k10-seg__op--on" : ""}`} aria-haspopup="menu" aria-expanded={menuMas && menuMas.cual === "figura"}
-                                        title={figuraExtra ? figuraMetro(c.figura).nombre : "Más figuras"} aria-label="Más figuras" onClick={(e) => abrirMas("figura", e)}>
-                                    {figuraExtra ? <FiguraMetro id={c.figura} tam={22} /> : "+"}
-                                </button>
-                            </span>
-                        </div>
-
-                        <button type="button" class="k10-ajustes-boton" onClick={() => setHoja(hoja ? null : "sonido")} aria-expanded={!!hoja}>
-                            <Icono nombre="estilo" tam={16} />
-                            <span>Ajustes</span>
-                            {practicaActiva > 0 && <span class="k10-punto" title={`${practicaActiva} ajuste(s) de práctica activo(s)`} />}
-                        </button>
-
-                        {/* El menú «+» */}
-                        {menuMas && (
-                            <div class="k10-mas-menu" role="menu"
-                                 style={menuMas.hueco > 260 ? { right: menuMas.derecha, top: menuMas.abajo } : { right: menuMas.derecha, bottom: menuMas.arriba }}>
-                                {menuMas.cual === "figura" ? (
-                                    <React.Fragment>
-                                        <h5>Más figuras</h5>
-                                        {FIGURAS_METRO.filter(f => !FIGURAS_VISIBLES.includes(f.id)).map(f => (
-                                            <button key={f.id} type="button" role="menuitemradio" aria-checked={c.figura === f.id}
-                                                    class={c.figura === f.id ? "k10-mas-menu__on" : ""}
-                                                    onClick={() => { ponerFigura(f.id); setMenuMas(null); }}>
-                                                <FiguraMetro id={f.id} tam={22} />
-                                                <span>{f.nombre}</span>
-                                            </button>
-                                        ))}
-                                    </React.Fragment>
-                                ) : (
-                                    <React.Fragment>
-                                        <h5>Más compases</h5>
-                                        <div class="k10-mas-menu__fila">
-                                            {COMPASES_MAS.map(([n, d]) => (
-                                                <button key={`${n}/${d}`} type="button" class={`k10-chip2${n === c.num && d === c.den ? " k10-chip2--on" : ""}`} onClick={() => { ponerCompas(n, d); setMenuMas(null); }}>{n}/{d}</button>
-                                            ))}
-                                        </div>
-                                        <h5>Otro</h5>
-                                        <div class="k10-mas-menu__fila">
-                                            <button type="button" class="k10-mini2" aria-label="Un tiempo menos" onClick={() => ponerCompas(Math.max(1, c.num - 1), c.den)}>−</button>
-                                            <b class="k10-mas-menu__num">{c.num}</b>
-                                            <button type="button" class="k10-mini2" aria-label="Un tiempo más" onClick={() => ponerCompas(Math.min(16, c.num + 1), c.den)}>+</button>
-                                            <span class="k10-mas-menu__barra">/</span>
-                                            {[4, 8].map(d => (
-                                                <button key={d} type="button" class={`k10-chip2${c.den === d ? " k10-chip2--on" : ""}`} onClick={() => ponerCompas(c.num, d)}>{d}</button>
-                                            ))}
-                                        </div>
-                                        {c.den === 8 && AGRUPACIONES_METRO[c.num] && (
-                                            <React.Fragment>
-                                                <h5>Agrupación</h5>
-                                                <div class="k10-mas-menu__fila">
-                                                    {AGRUPACIONES_METRO[c.num].map(g => {
-                                                        const on = JSON.stringify(g) === JSON.stringify(c.grupos);
-                                                        return <button key={g.join("+")} type="button" class={`k10-chip2${on ? " k10-chip2--on" : ""}`} onClick={() => ponerGrupos(g)}>{g.join("+")}</button>;
-                                                    })}
-                                                </div>
-                                            </React.Fragment>
-                                        )}
-                                    </React.Fragment>
-                                )}
                             </div>
-                        )}
+                        </KsPedal>
 
-                        {/* La hoja de ajustes: sube desde abajo */}
-                        <div class={`k10-hoja${hoja ? " k10-hoja--abierta" : ""}`} aria-hidden={!hoja}>
-                            <div class="k10-hoja__asa" aria-hidden="true" />
-                            <div class="k10-hoja__pestanas" role="tablist" aria-label="Ajustes del metrónomo">
-                                {[["sonido", "Sonido"], ["practica", "Práctica"], ["presets", "Presets"]].map(([id, label]) => (
-                                    <button key={id} type="button" role="tab" aria-selected={hoja === id} tabIndex={hoja ? 0 : -1}
-                                            class={hoja === id ? "k10-hoja__pestana--on" : ""} onClick={() => setHoja(id)}>
-                                        {label}{id === "practica" && practicaActiva > 0 ? " ●" : ""}
-                                    </button>
+                        <KsPedal nombre="Sonido" color="azul" led="encendido">
+                            <div class="ks-fila-pedal">
+                                <KsSegmentado etiqueta="Sonido" valor={c.sonido} onCambio={(id) => setConfig({ sonido: id })}
+                                              opciones={SONIDOS_METRO.map(s => ({ id: s.id, label: s.nombre.toLowerCase() }))} />
+                            </div>
+                            <KsFilaMandos>
+                                <KsPerilla etiqueta="volumen" valor={Math.round(c.vol.general * 100)} formato={(v) => `${v} %`} onCambio={(v) => sub("vol", { general: v / 100 })} />
+                                <KsPerilla etiqueta="acento" valor={Math.round(c.vol.acento * 100)} formato={(v) => `${v} %`} onCambio={(v) => sub("vol", { acento: v / 100 })} />
+                                <KsPerilla etiqueta="subdivisión" valor={Math.round(c.vol.sub * 100)} formato={(v) => `${v} %`} onCambio={(v) => sub("vol", { sub: v / 100 })} />
+                            </KsFilaMandos>
+                        </KsPedal>
+
+                        <KsPedal nombre="Práctica" color="morado" led={practicaActiva > 0 ? "encendido" : "apagado"}
+                                 pisador={<KsPisador etiqueta="entrenador" encendido={c.entrenador.activo} onPisar={() => sub("entrenador", { activo: !c.entrenador.activo })}
+                                                     ayuda="Sube el tempo solo, poco a poco" />}>
+                            <div class="metro-practica">
+                                {c.entrenador.activo && (
+                                    <div class="metro-entrenador">
+                                        <KsNumero etiqueta="Desde" valor={c.entrenador.desde} min={METRO_BPM.min} max={METRO_BPM.max} onCambio={(v) => sub("entrenador", { desde: v })} />
+                                        <span>→</span>
+                                        <KsNumero etiqueta="Hasta" valor={c.entrenador.hasta} min={METRO_BPM.min} max={METRO_BPM.max} onCambio={(v) => sub("entrenador", { hasta: v })} sufijo="bpm" />
+                                        <span>de</span>
+                                        <KsNumero etiqueta="Paso en bpm" valor={c.entrenador.paso} min={1} max={40} onCambio={(v) => sub("entrenador", { paso: v })} />
+                                        <span>en</span>
+                                        <KsNumero etiqueta="Cada cuántos compases" valor={c.entrenador.cada} min={1} max={64} onCambio={(v) => sub("entrenador", { cada: v })} sufijo="compases" />
+                                    </div>
+                                )}
+                                <KsInterruptor etiqueta="compases mudos" valor={c.mudos.activo} onCambio={(v) => sub("mudos", { activo: v })}>
+                                    <span>suenan</span>
+                                    <KsNumero etiqueta="Compases que suenan" valor={c.mudos.suenan} min={1} max={32} onCambio={(v) => sub("mudos", { suenan: v })} />
+                                    <span>callan</span>
+                                    <KsNumero etiqueta="Compases que callan" valor={c.mudos.callan} min={1} max={32} onCambio={(v) => sub("mudos", { callan: v })} />
+                                </KsInterruptor>
+                                <KsInterruptor etiqueta="silencio al azar" valor={c.azar.activo} onCambio={(v) => sub("azar", { activo: v })}>
+                                    <KsNumero etiqueta="Porcentaje de tiempos que callan" valor={c.azar.porcentaje} min={5} max={90} onCambio={(v) => sub("azar", { porcentaje: v })} sufijo="%" />
+                                </KsInterruptor>
+                                <KsInterruptor etiqueta="temporizador" valor={c.temporizador.activo} onCambio={(v) => sub("temporizador", { activo: v })}>
+                                    <KsNumero etiqueta="Minutos" valor={c.temporizador.minutos} min={1} max={180} onCambio={(v) => sub("temporizador", { minutos: v })} sufijo="min" />
+                                </KsInterruptor>
+                                <KsInterruptor etiqueta="destello en el 1" valor={c.destello} onCambio={(v) => setConfig({ destello: v })} />
+                            </div>
+                        </KsPedal>
+
+                        <KsPedal nombre="Presets" sub="tempo, compás, acentos y figura" color="amarillo">
+                            <div class="metro-presets">
+                                {c.presets.length === 0 && <p class="metro-presets__vacio">Todavía no hay ninguno. Guarda lo de ahora con un nombre.</p>}
+                                {c.presets.map(p => (
+                                    <div key={p.nombre} class="metro-presets__fila">
+                                        <button type="button" class="metro-presets__cargar" aria-pressed={!!(presetActual && presetActual.nombre === p.nombre)} onClick={() => setConfig({ ...p.datos })}>
+                                            <b>{p.nombre}</b>
+                                            <span>{p.datos.bpm} · {p.datos.num}/{p.datos.den}</span>
+                                        </button>
+                                        <KsIconoBoton etiqueta={`Borrar «${p.nombre}»`} onClick={() => setConfig(prev => ({ ...prev, presets: prev.presets.filter(x => x.nombre !== p.nombre) }))}>
+                                            <Icono nombre="papelera" tam={16} />
+                                        </KsIconoBoton>
+                                    </div>
                                 ))}
-                            </div>
-                            <div class="k10-hoja__cuerpo">
-                                {hoja === "sonido" && (
-                                    <React.Fragment>
-                                        <div class="k10-hoja__chips">
-                                            {SONIDOS_METRO.map(s => (
-                                                <button key={s.id} type="button" class={`k10-chip2${c.sonido === s.id ? " k10-chip2--on" : ""}`} aria-pressed={c.sonido === s.id} onClick={() => setConfig({ sonido: s.id })}>{s.nombre}</button>
-                                            ))}
-                                        </div>
-                                        {/* 0.10: la cuadrícula de acentos. Cada tiempo dibuja su
-                                            figura y una casilla por golpe (tresillo: 3; semicorcheas:
-                                            4…). La primera es el tiempo (cicla como su disco); las
-                                            demás, normal → acento → silencio. El alto de la barra es
-                                            lo fuerte que suena. */}
-                                        <div class="k10-cuad__titulo">
-                                            <span>Acentos</span>
-                                            <small>Toca una casilla para acentuarla o callarla</small>
-                                        </div>
-                                        <div class="k10-cuad" role="group" aria-label="Acentos de cada tiempo y subdivisión">
-                                            {c.estados.map((e, t) => {
-                                                const fid = c.figuras[t] || c.figura;
-                                                const fig = figuraMetro(fid);
-                                                return (
-                                                    <div key={t} class={`k10-cuad__tiempo${t === activo ? " k10-cuad__tiempo--on" : ""}${t > 0 && inicios.has(t) && c.den === 8 ? " k10-cuad__tiempo--grupo" : ""}`}>
-                                                        <span class="k10-cuad__cab"><b>{t + 1}</b><FiguraMetro id={fid} tam={18} /></span>
-                                                        <span class="k10-cuad__celdas" style={{ gridTemplateColumns: `repeat(${fig.golpes.length}, 1fr)` }}>
-                                                            {fig.golpes.map((p, i) => {
-                                                                const st = i === 0 ? e : ((c.subEstados || {})[`${t}-${i}`] || "normal");
-                                                                const clase = st === "fuerte" || st === "acento" ? "acento" : st;
-                                                                const nombre = { acento: "acento", normal: "normal", suave: "suave", mudo: "silencio" }[clase];
-                                                                return (
-                                                                    <button
-                                                                        key={i}
-                                                                        type="button"
-                                                                        class={`k10-cuad__celda k10-cuad__celda--${clase}`}
-                                                                        aria-label={`Tiempo ${t + 1}${i ? `, golpe ${i + 1}` : ""}: ${nombre}`}
-                                                                        title={`Tiempo ${t + 1}${i ? ` · golpe ${i + 1}` : ""}: ${nombre}`}
-                                                                        onClick={() => (i === 0 ? ciclarEstado(t) : ciclarSub(t, i))}
-                                                                    >
-                                                                        <i />
-                                                                    </button>
-                                                                );
-                                                            })}
-                                                        </span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </React.Fragment>
-                                )}
-                                {hoja === "practica" && (
-                                    <div class="k10-practica">
-                                        <div class="k10-fila">
-                                            <InterruptorMetro etiqueta="Entrenador" valor={c.entrenador.activo} onCambio={(v) => sub("entrenador", { activo: v })} />
-                                            {c.entrenador.activo && (
-                                                <span class="k10-fila__datos">
-                                                    <NumMetro etiqueta="Desde" valor={c.entrenador.desde} min={METRO_BPM.min} max={METRO_BPM.max} onCambio={(v) => sub("entrenador", { desde: v })} />
-                                                    <span>→</span>
-                                                    <NumMetro etiqueta="Hasta" valor={c.entrenador.hasta} min={METRO_BPM.min} max={METRO_BPM.max} onCambio={(v) => sub("entrenador", { hasta: v })} />
-                                                    <span>±</span>
-                                                    <NumMetro etiqueta="Paso en bpm" valor={c.entrenador.paso} min={1} max={40} onCambio={(v) => sub("entrenador", { paso: v })} />
-                                                    <span>cada</span>
-                                                    <NumMetro etiqueta="Cada cuántos compases" valor={c.entrenador.cada} min={1} max={64} onCambio={(v) => sub("entrenador", { cada: v })} sufijo="comp." />
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div class="k10-fila">
-                                            <InterruptorMetro etiqueta="Compases mudos" valor={c.mudos.activo} onCambio={(v) => sub("mudos", { activo: v })} />
-                                            {c.mudos.activo && (
-                                                <span class="k10-fila__datos">
-                                                    <span>suena</span>
-                                                    <NumMetro etiqueta="Compases que suenan" valor={c.mudos.suenan} min={1} max={32} onCambio={(v) => sub("mudos", { suenan: v })} />
-                                                    <span>calla</span>
-                                                    <NumMetro etiqueta="Compases que callan" valor={c.mudos.callan} min={1} max={32} onCambio={(v) => sub("mudos", { callan: v })} />
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div class="k10-fila">
-                                            <InterruptorMetro etiqueta="Silencio al azar" valor={c.azar.activo} onCambio={(v) => sub("azar", { activo: v })} />
-                                            {c.azar.activo && (
-                                                <span class="k10-fila__datos">
-                                                    <NumMetro etiqueta="Porcentaje de tiempos que callan" valor={c.azar.porcentaje} min={5} max={90} onCambio={(v) => sub("azar", { porcentaje: v })} sufijo="%" />
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div class="k10-fila">
-                                            <InterruptorMetro etiqueta="Temporizador" valor={c.temporizador.activo} onCambio={(v) => sub("temporizador", { activo: v })} />
-                                            {c.temporizador.activo && (
-                                                <span class="k10-fila__datos">
-                                                    <NumMetro etiqueta="Minutos" valor={c.temporizador.minutos} min={1} max={180} onCambio={(v) => sub("temporizador", { minutos: v })} sufijo="min" />
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div class="k10-fila">
-                                            <InterruptorMetro etiqueta="Destello en el 1" valor={c.destello} onCambio={(v) => setConfig({ destello: v })} />
-                                        </div>
-                                    </div>
-                                )}
-                                {hoja === "presets" && (
-                                    <div class="k10-presets2">
-                                        {c.presets.length === 0 && <p class="k10-presets2__vacio">Todavía no hay presets. Guarda el tempo, el compás, los acentos y la figura de ahora con un nombre.</p>}
-                                        {c.presets.map(p => (
-                                            <div key={p.nombre} class={`k10-presets2__fila${presetActual && presetActual.nombre === p.nombre ? " k10-presets2__fila--on" : ""}`}>
-                                                <button type="button" class="k10-presets2__cargar" onClick={() => setConfig({ ...p.datos })}>
-                                                    <b>{p.nombre}</b>
-                                                    <span>{p.datos.bpm} · {p.datos.num}/{p.datos.den}</span>
-                                                </button>
-                                                <BotonIcono icono="papelera" etiqueta={`Borrar «${p.nombre}»`} onClick={() => setConfig(prev => ({ ...prev, presets: prev.presets.filter(x => x.nombre !== p.nombre) }))} />
-                                            </div>
-                                        ))}
-                                        {nombrePreset !== null ? (
-                                            <form class="k10-presets2__form" onSubmit={(e) => { e.preventDefault(); guardarPreset(nombrePreset); }}>
-                                                <input autoFocus value={nombrePreset} maxLength={28} placeholder="Nombre del preset" aria-label="Nombre del preset"
-                                                       onChange={(e) => setNombrePreset(e.target.value)}
-                                                       onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") setNombrePreset(null); }} />
-                                                <button type="submit" class="k10-boton">Guardar</button>
-                                            </form>
-                                        ) : (
-                                            <button type="button" class="k10-boton" onClick={() => setNombrePreset(presetActual ? presetActual.nombre : "")}>
-                                                Guardar el actual…
-                                            </button>
-                                        )}
-                                    </div>
+                                {nombrePreset !== null ? (
+                                    <form class="metro-presets__form" onSubmit={(e) => { e.preventDefault(); guardarPreset(nombrePreset); }}>
+                                        <input class="ks-campo" autoFocus value={nombrePreset} maxLength={28} placeholder="Nombre" aria-label="Nombre del preset"
+                                               onChange={(e) => setNombrePreset(e.target.value)}
+                                               onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") setNombrePreset(null); }} />
+                                        <button type="submit" class="ks-boton ks-boton--compacto">guardar</button>
+                                    </form>
+                                ) : (
+                                    <KsBoton tam="compacto" onClick={() => setNombrePreset(presetActual ? presetActual.nombre : "")}>guardar el actual…</KsBoton>
                                 )}
                             </div>
-                            <div class="k10-hoja__pie">
-                                <button type="button" class="k10-boton" onClick={() => setHoja(null)} tabIndex={hoja ? 0 : -1}>Cerrar</button>
+                        </KsPedal>
+                    </div>
+                </aside>
+            );
+
+            return (
+                <div ref={tarjeta} class={`k14 k14--pedalera metro${compacto ? " metro--compacto" : ""}`}>
+                    <section class="k14-mesa metro-mesa" aria-label="Metrónomo">
+                        {destello && <span key={m.pulso.n} class="metro-destello" aria-hidden="true" />}
+                        <div class="metro-mesa__cabeza">
+                            <h2 class="ks-titulo">Metrónomo</h2>
+                            <div class="metro-mesa__acciones">
+                                <KsIconoBoton etiqueta="Abrir la pedalera" className="k14-solo-movil" onClick={() => setHoja(true)}>
+                                    <Icono nombre="panel" tam={18} />
+                                </KsIconoBoton>
+                                {compacto
+                                    ? <KsIconoBoton etiqueta="Volver a la página" onClick={onAcoplar}><Icono nombre="cerrar" tam={18} /></KsIconoBoton>
+                                    : <KsIconoBoton etiqueta="Abrir en una ventana aparte" onClick={onDesacoplar}><span class="metro-desacoplar" aria-hidden="true">⧉</span></KsIconoBoton>}
+                            </div>
+                        </div>
+                        <div class="metro-escena">
+                            {/* El tempo: la cifra gigante es la rueda; debajo, Tap, −1 y +1. */}
+                            <div class="metro-tempo">
+                                <span class="ks-rot">tempo · arrastra la rueda</span>
+                                <RuedaTempo valor={c.bpm} min={METRO_BPM.min} max={METRO_BPM.max} onCambio={ponerBpm} onTic={m.tic} interaccionRef={manoEnRueda} sonando={m.sonando} />
+                                <span class="metro-tempo__nombre">bpm · {nombreTempo(c.bpm).toLowerCase()}</span>
+                                <div class="metro-tempo__botones">
+                                    <KsBoton onClick={() => { manoEnRueda.current = performance.now(); m.tap(); }} title="Toca al ritmo para fijar el tempo (T)">tap</KsBoton>
+                                    <KsBoton variante="fantasma" onClick={masBpm(-1)} aria-label="Un bpm menos (Mayús: diez)">−1</KsBoton>
+                                    <KsBoton variante="fantasma" onClick={masBpm(1)} aria-label="Un bpm más (Mayús: diez)">+1</KsBoton>
+                                </div>
+                            </div>
+                            {/* El compás: un anillo, un tiempo por casilla, con la pegatina en medio. */}
+                            <div class="metro-anillo-caja">
+                                <AnilloTiempos c={c} activo={activo} mudo={m.sonando && m.pulso.mudo} inicios={inicios} sonando={m.sonando}
+                                               onTiempo={ciclarEstado} onMenu={(i, x, y) => setMenuTiempo({ i, x, y })} onSonar={m.alternar} />
+                                <p class="metro-cambio" aria-live="polite">
+                                    {m.sonando
+                                        ? <>Compás <b>{m.pulso.compas + 1}</b> · <b>{mmss(m.transcurrido)}</b>{c.temporizador.activo ? ` de ${c.temporizador.minutos}:00` : ""}{c.entrenador.activo ? <> · sube a <b>{c.entrenador.hasta}</b></> : ""}</>
+                                        : "Toca un tiempo para acentuarlo o callarlo · clic derecho: más"}
+                                </p>
                             </div>
                         </div>
                     </section>
+                    {pedalera}
+                    {hoja && <div class="k14-velo k14-solo-movil" onClick={() => setHoja(false)} aria-hidden="true" />}
+
+                    {/* El menú «+» de compás y figura */}
+                    {menuMas && (
+                        <div class="ks-menu metro-menu" role="menu"
+                             style={menuMas.hueco > 260 ? { right: menuMas.derecha, top: menuMas.abajo } : { right: menuMas.derecha, bottom: menuMas.arriba }}>
+                            {menuMas.cual === "figura" ? (
+                                <React.Fragment>
+                                    <span class="ks-rot">Más figuras</span>
+                                    {FIGURAS_METRO.filter(f => !FIGURAS_VISIBLES.includes(f.id)).map(f => (
+                                        <button key={f.id} type="button" role="menuitemradio" aria-checked={c.figura === f.id} class="ks-fila metro-menu__figura"
+                                                onClick={() => { ponerFigura(f.id); setMenuMas(null); }}>
+                                            <FiguraMetro id={f.id} tam={22} />
+                                            <span>{f.nombre}</span>
+                                        </button>
+                                    ))}
+                                </React.Fragment>
+                            ) : (
+                                <React.Fragment>
+                                    <span class="ks-rot">Más compases</span>
+                                    <div class="ks-menu__bloque">
+                                        {COMPASES_MAS.map(([n, d]) => (
+                                            <button key={`${n}/${d}`} type="button" class="ks-chip" aria-pressed={n === c.num && d === c.den} onClick={() => { ponerCompas(n, d); setMenuMas(null); }}>{n}/{d}</button>
+                                        ))}
+                                    </div>
+                                    <span class="ks-rot">Otro</span>
+                                    <div class="ks-menu__bloque metro-menu__otro">
+                                        <button type="button" class="ks-chip" aria-label="Un tiempo menos" onClick={() => ponerCompas(Math.max(1, c.num - 1), c.den)}>−</button>
+                                        <b class="metro-menu__num">{c.num}</b>
+                                        <button type="button" class="ks-chip" aria-label="Un tiempo más" onClick={() => ponerCompas(Math.min(16, c.num + 1), c.den)}>+</button>
+                                        <span class="metro-menu__barra">/</span>
+                                        {[4, 8].map(d => (
+                                            <button key={d} type="button" class="ks-chip" aria-pressed={c.den === d} onClick={() => ponerCompas(c.num, d)}>{d}</button>
+                                        ))}
+                                    </div>
+                                    {c.den === 8 && AGRUPACIONES_METRO[c.num] && (
+                                        <React.Fragment>
+                                            <span class="ks-rot">Agrupación</span>
+                                            <div class="ks-menu__bloque">
+                                                {AGRUPACIONES_METRO[c.num].map(g => (
+                                                    <button key={g.join("+")} type="button" class="ks-chip" aria-pressed={JSON.stringify(g) === JSON.stringify(c.grupos)} onClick={() => ponerGrupos(g)}>{g.join("+")}</button>
+                                                ))}
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+                                </React.Fragment>
+                            )}
+                        </div>
+                    )}
 
                     {menuTiempo && (
                         <MenuContextualAccesible

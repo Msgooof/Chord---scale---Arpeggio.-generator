@@ -29,3 +29,22 @@ function KsBoton({ variante, tam, encendido, icono, children, className, ...rest
         </button>
     );
 }
+
+/* KsIconoBoton · un botón cuadrado con solo un icono. La etiqueta es su
+ * nombre accesible y su globo. Con `encendido` es un interruptor.
+ *
+ *   <KsIconoBoton etiqueta="Abrir la pedalera" onClick={…}><Icono nombre="panel" /></KsIconoBoton> */
+function KsIconoBoton({ etiqueta, encendido, children, className, ...resto }) {
+    return (
+        <button
+            type="button"
+            class={`ks-icono-boton${className ? " " + className : ""}`}
+            aria-label={etiqueta}
+            title={etiqueta}
+            aria-pressed={encendido === undefined ? undefined : !!encendido}
+            {...resto}
+        >
+            {children}
+        </button>
+    );
+}

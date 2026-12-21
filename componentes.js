@@ -33,6 +33,27 @@ function KsBoton({
     ...resto
   }, icono, children);
 }
+
+/* KsIconoBoton · un botón cuadrado con solo un icono. La etiqueta es su
+ * nombre accesible y su globo. Con `encendido` es un interruptor.
+ *
+ *   <KsIconoBoton etiqueta="Abrir la pedalera" onClick={…}><Icono nombre="panel" /></KsIconoBoton> */
+function KsIconoBoton({
+  etiqueta,
+  encendido,
+  children,
+  className,
+  ...resto
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    class: `ks-icono-boton${className ? " " + className : ""}`,
+    "aria-label": etiqueta,
+    title: etiqueta,
+    "aria-pressed": encendido === undefined ? undefined : !!encendido,
+    ...resto
+  }, children);
+}
 /* ==========================================================================
  * KsPerilla · la perilla de Prime con la piel del sistema (.ks-perilla).
  *
@@ -319,6 +340,65 @@ function KsSegmentado({
   }, o.label)));
 }
 /* ==========================================================================
+ * Los campos pequeños: KsInterruptor y KsNumero.
+ * ========================================================================== */
+
+/* KsInterruptor · sí o no, con su nombre al lado (.ks-interruptor-fila).
+ * Cuadrado. Encendido va en el color de la sección; dentro de un pedal, en
+ * tinta con la pastilla del color del pedal.
+ *
+ *   <KsInterruptor etiqueta="compases mudos" valor={mudos} onCambio={setMudos}>
+ *       …lo que se ajusta cuando está encendido…
+ *   </KsInterruptor> */
+function KsInterruptor({
+  etiqueta,
+  valor,
+  onCambio,
+  children
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    class: `ks-interruptor-fila${valor && children ? " ks-interruptor-fila--abierta" : ""}`
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    role: "switch",
+    "aria-checked": !!valor,
+    class: "ks-interruptor-fila__boton",
+    onClick: () => onCambio(!valor)
+  }, /*#__PURE__*/React.createElement("span", null, etiqueta), /*#__PURE__*/React.createElement("span", {
+    class: "ks-interruptor",
+    "aria-hidden": "true"
+  })), valor && children && /*#__PURE__*/React.createElement("div", {
+    class: "ks-interruptor-fila__datos"
+  }, children));
+}
+
+/* KsNumero · un número que se escribe, con su sufijo (bpm, min, %).
+ * Se queda entre min y max. La etiqueta es su nombre accesible. */
+function KsNumero({
+  etiqueta,
+  valor,
+  min,
+  max,
+  sufijo,
+  onCambio
+}) {
+  return /*#__PURE__*/React.createElement("label", {
+    class: "ks-numero",
+    title: etiqueta
+  }, /*#__PURE__*/React.createElement("input", {
+    class: "ks-campo",
+    type: "number",
+    min: min,
+    max: max,
+    value: valor,
+    "aria-label": etiqueta,
+    onChange: e => {
+      const v = Number(e.target.value);
+      if (e.target.value !== "" && !isNaN(v)) onCambio(Math.min(max, Math.max(min, Math.round(v))));
+    }
+  }), sufijo && /*#__PURE__*/React.createElement("span", null, sufijo));
+}
+/* ==========================================================================
  * El pedal, versión C (aprobada el 2026-11-29): KsPedal, KsFilaMandos y
  * KsPisador. La piel está en estilos/kharo-ui.css (§12, §14 y §39).
  *
@@ -401,5 +481,5 @@ function KsPisador({
     "aria-hidden": "true"
   }), etiqueta);
 }
-window.KharoComponentes = { KsBoton, KsPerilla, KsTonica, KsSegmentado, KsPedal, KsFilaMandos, KsPisador };
+window.KharoComponentes = { KsBoton, KsIconoBoton, KsPerilla, KsTonica, KsSegmentado, KsInterruptor, KsNumero, KsPedal, KsFilaMandos, KsPisador };
 })();

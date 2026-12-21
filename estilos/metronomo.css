@@ -1,0 +1,243 @@
+/* ==========================================================================
+ * metronomo.css · lo propio del Metrónomo (0.24, segunda pantalla mudada).
+ *
+ * Wireframe aprobado el 2026-11-29 (sistema/canvas/wireframes.html, lámina
+ * «Metrónomo»): dos protagonistas en la mesa, el tempo en cifra gigante con
+ * su rueda y el anillo de los tiempos con la pegatina en medio. Todo lo demás
+ * (compás, acentos, sonido, práctica, presets) va en pedales del sistema.
+ * Solo tokens: --k-*, --plano-*, --seccion-*, --tinta. Ningún hex.
+ *
+ * Lo elegido va en coral (el color del Metrónomo). El lima es solo lo que
+ * suena, y aquí es uno: la casilla del tiempo que suena.
+ * ========================================================================== */
+
+.metro { --sec: var(--seccion-metronomo); --metro-filete: color-mix(in srgb, var(--k-text) 16%, transparent); position: relative; }
+
+/* --- La mesa ------------------------------------------------------------------ */
+.metro-mesa { container-type: size; justify-content: flex-start; gap: 0; padding: 14px 20px 10px; }
+.metro-mesa__cabeza { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 40px; }
+.metro-mesa__cabeza .ks-titulo { margin: 0; }
+.metro-mesa__acciones { display: flex; gap: 4px; }
+.metro-desacoplar { font: 400 18px/1 var(--k-font-ui); }
+.metro-escena {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(24px, 5cqw, 64px);
+}
+
+/* El destello en el 1: la mesa entera parpadea en lima, un instante. */
+.metro-destello { position: absolute; inset: 0; z-index: 0; background: color-mix(in srgb, var(--k-marker) 22%, transparent); pointer-events: none; animation: metro-destello .28s ease-out forwards; }
+@keyframes metro-destello { from { opacity: 1; } to { opacity: 0; } }
+
+/* --- El tempo: la rueda ----------------------------------------------------------- */
+.metro-tempo { flex: none; display: grid; gap: 10px; width: 300px; }
+.metro-tempo__nombre { font: 600 14px/1 var(--k-font-ui); letter-spacing: .2em; color: var(--k-text-muted); }
+.metro-tempo__botones { display: flex; gap: 8px; }
+
+/* Un cilindro de números (ver RuedaTempo). El marco es lo elegido: una franja
+ * coral detrás del número. No se vuelve lima al sonar: el lima es del anillo. */
+.metro-rueda {
+    --metro-h: 118px;
+    position: relative;
+    height: calc(var(--metro-h) * 2.1);
+    perspective: 700px;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+    overflow: hidden;
+    border-top: 2px solid var(--metro-filete);
+    border-bottom: 2px solid var(--metro-filete);
+}
+.metro-rueda:focus-visible { outline: 2px solid var(--k-text); outline-offset: 2px; }
+.metro-rueda__marco { position: absolute; left: 0; right: 0; top: 50%; height: var(--metro-h); margin-top: calc(var(--metro-h) / -2); background: var(--sec); pointer-events: none; transition: background-color .2s; }
+.metro-rueda__eje { position: absolute; inset: 0; transform-style: preserve-3d; }
+.metro-rueda__num {
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: var(--metro-h);
+    margin-top: calc(var(--metro-h) / -2);
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    font: 400 calc(var(--metro-h) * .92) / 1 var(--k-font-title);
+    color: var(--k-text-faint);
+    backface-visibility: hidden;
+    font-variant-numeric: tabular-nums;
+    /* El cilindro: cada número gira --ang grados sobre un radio que crece con
+     * el alto del renglón, así se separan igual a cualquier tamaño. */
+    transform: translateZ(calc(var(--metro-h) * -2.6)) rotateX(calc(var(--ang, 0) * 1deg)) translateZ(calc(var(--metro-h) * 2.6));
+    opacity: var(--op, 1);
+}
+.metro-rueda__num--es { color: var(--tinta); }
+/* Doble clic: el número se escribe. */
+.metro-rueda .metro-rueda__campo {
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: var(--metro-h);
+    margin-top: calc(var(--metro-h) / -2);
+    padding: 0 0 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: var(--k-surface);
+    box-shadow: inset 0 0 0 2px var(--k-text);
+    color: var(--k-text);
+    font: 400 calc(var(--metro-h) * .8) / 1 var(--k-font-title);
+    -moz-appearance: textfield;
+}
+.metro-rueda__campo::-webkit-outer-spin-button,
+.metro-rueda__campo::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .metro-rueda__marco { transition: none; } }
+
+/* --- El anillo de los tiempos ----------------------------------------------------- */
+.metro-anillo-caja { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.metro-anillo { display: block; flex: none; width: clamp(220px, min(100cqh - 100px, 100cqw - 380px), 480px); height: auto; aspect-ratio: 1; }
+.metro-cambio { margin: 0; min-height: 20px; font: 400 14px/1.4 var(--k-font-ui); color: var(--k-text-muted); text-align: center; }
+.metro-cambio b { color: var(--k-text); font-weight: 700; }
+
+.metro-tiempo { cursor: pointer; outline: none; }
+.metro-tiempo path { stroke: var(--k-surface); stroke-width: 6; transition: fill .08s; }
+.metro-tiempo text { font-family: var(--k-font-title); pointer-events: none; }
+/* El peso de cada tiempo. */
+.metro-tiempo--fuerte path { fill: var(--k-text); }
+.metro-tiempo--fuerte text { fill: var(--k-surface); }
+.metro-tiempo--normal path { fill: color-mix(in srgb, var(--k-text) 45%, var(--k-surface)); }
+.metro-tiempo--normal text { fill: var(--k-surface); }
+.metro-tiempo--suave path { fill: color-mix(in srgb, var(--k-text) 12%, var(--k-surface)); }
+.metro-tiempo--suave text { fill: var(--k-text); }
+.metro-tiempo--mudo path { fill: var(--k-surface); stroke: var(--metro-filete); stroke-width: 2; }
+.metro-tiempo--mudo text { fill: var(--k-text-faint); }
+.metro-tiempo:hover path { opacity: .85; }
+.metro-tiempo:focus-visible path { stroke: var(--k-text); stroke-width: 3; }
+/* El que suena: lima con tinta encima. */
+.metro-tiempo--suena path, .metro-tiempo--suena:hover path { fill: var(--k-marker); opacity: 1; }
+.metro-tiempo--suena text { fill: var(--tinta); }
+
+/* La pegatina: siempre tinta. Mientras suena dice «parar»; el lima es del tiempo que suena. */
+.metro-pegatina { cursor: pointer; outline: none; }
+.metro-pegatina circle { fill: var(--k-text); transition: fill .2s; }
+.metro-pegatina text { fill: var(--k-surface); pointer-events: none; }
+.metro-pegatina:focus-visible circle { stroke: var(--k-text); stroke-width: 4; }
+.metro-pegatina__compas { font-family: var(--k-font-title); font-size: 44px; }
+.metro-pegatina__accion { font: 600 13px var(--k-font-ui); letter-spacing: .2em; }
+
+/* --- La pedalera ---------------------------------------------------------------- */
+.metro-pedalera { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; }
+@media (min-width: 768px) { .metro-pedalera { width: 408px; } }
+.metro-pedalera__cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 4px 0; }
+.metro-pedalera__cabeza > div { display: grid; gap: 6px; }
+.metro-pedalera__cabeza .ks-titulo { margin: 0; }
+.metro-pedales { display: grid; gap: 2px; background: var(--k-bg); }
+.metro-pedales .ks-pedal { width: auto; }
+.metro-figuras .ks-opcion { padding-left: 0; padding-right: 0; }
+.metro-figuras .ks-opcion svg { display: block; margin: 0 auto; }
+.metro-mas { flex: 0 0 auto; min-width: 44px; }
+
+/* Acentos: una columna por tiempo, una casilla por golpe; el alto de la barra
+ * es lo fuerte que suena. La columna del tiempo que suena se marca con un
+ * filete de tinta debajo (el lima ya está en el anillo). */
+.metro-cuad { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px 6px; padding: 8px 12px 14px; }
+.metro-cuad__tiempo { display: grid; gap: 4px; padding-bottom: 4px; box-shadow: inset 0 -3px 0 transparent; }
+.metro-cuad__tiempo--suena { box-shadow: inset 0 -3px 0 var(--ks-tinta); }
+.metro-cuad__tiempo--grupo { padding-left: 6px; border-left: 2px solid var(--ks-tinta); }
+.metro-cuad__cab { display: flex; align-items: center; justify-content: space-between; color: var(--ks-tinta); }
+.metro-cuad__cab b { font: 400 18px/1 var(--k-font-title); }
+.metro-cuad__celdas { display: grid; grid-template-columns: repeat(var(--n, 1), 1fr); gap: 2px; height: 40px; }
+.metro-cuad__celda { position: relative; padding: 0; border: 0; background: color-mix(in srgb, var(--ks-tinta) 10%, transparent); cursor: pointer; }
+.metro-cuad__celda i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ks-tinta); }
+.metro-cuad__celda--acento i { height: 100%; }
+.metro-cuad__celda--normal i { height: 62%; opacity: .7; }
+.metro-cuad__celda--suave i { height: 32%; opacity: .45; }
+.metro-cuad__celda--mudo i { height: 0; }
+.metro-cuad__celda:focus-visible { outline: 2px solid var(--ks-tinta); outline-offset: 1px; }
+
+/* Práctica: el entrenador va en el pisador; aquí, sus números y las palancas. */
+.metro-practica { display: grid; padding: 0 12px 8px; color: var(--ks-tinta); }
+.metro-entrenador { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0 10px; font: 400 14px/1 var(--k-font-ui); border-bottom: 2px solid color-mix(in srgb, var(--ks-tinta) 14%, transparent); }
+
+/* Presets */
+.metro-presets { display: grid; gap: 2px; padding: 4px 12px 12px; color: var(--ks-tinta); }
+.metro-presets__vacio { margin: 0 0 8px; font: 400 14px/1.4 var(--k-font-ui); }
+.metro-presets__fila { display: flex; align-items: center; gap: 4px; }
+.metro-presets__cargar { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 40px; padding: 2px 10px 0; border: 0; background: transparent; color: inherit; font: 600 14px/1 var(--k-font-ui); text-align: left; cursor: pointer; }
+.metro-presets__cargar span { font-weight: 400; }
+.metro-presets__cargar:hover { background: color-mix(in srgb, var(--ks-tinta) 10%, transparent); }
+.metro-presets__cargar[aria-pressed="true"] { background: var(--ks-tinta); color: var(--p); }
+.metro-presets__fila .ks-icono-boton { color: var(--ks-tinta); }
+.metro-presets__form { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.metro-presets__form .ks-campo { background: transparent; color: inherit; border-bottom-color: var(--ks-tinta); }
+.metro-presets > .ks-boton { justify-self: start; margin-top: 6px; }
+
+/* --- El menú «+» --------------------------------------------------------------- */
+.metro-menu { position: absolute; z-index: 130; }
+.metro-menu__figura { display: flex; align-items: center; gap: 12px; min-height: 40px; border: 0; background: transparent; color: inherit; font: 600 14px/1 var(--k-font-ui); text-align: left; cursor: pointer; }
+.metro-menu__figura:hover { background: var(--ks-celda); }
+.metro-menu__otro { align-items: center; }
+.metro-menu__num { min-width: 28px; text-align: center; font: 400 22px/1 var(--k-font-title); }
+.metro-menu__barra { font: 400 22px/1 var(--k-font-title); color: var(--k-text-faint); padding: 0 4px; }
+
+/* --- Cuando está en otra ventana -------------------------------------------------- */
+.metro-fuera { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 16px; text-align: center; color: var(--k-text); }
+.metro-fuera .ks-titulo { margin: 0; }
+.metro-fuera p { margin: 0; font: 400 15px/1.4 var(--k-font-ui); color: var(--k-text-muted); }
+.metro-fuera__botones { display: flex; gap: 8px; }
+
+/* --- La ventana aparte: estrecha, la pedalera sube como hoja ----------------------- */
+body.k10-externa { margin: 0; background-color: var(--k-bg); color: var(--k-text); font-family: var(--k-font-ui); }
+body.k10-externa #k10-raiz { height: 100vh; display: flex; }
+.metro--compacto.k14--pedalera { grid-template-columns: minmax(0, 1fr); padding: 8px; height: 100vh; }
+.metro--compacto .k14-solo-movil { display: grid !important; }
+.metro--compacto .metro-pedalera {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
+    width: auto; max-height: 86vh;
+    padding: 12px;
+    background: var(--k-bg);
+    transform: translateY(105%);
+    transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+}
+.metro--compacto .metro-pedalera.k14-pedalera--abierta { transform: none; }
+.metro--compacto .k14-velo { position: fixed; inset: 0; z-index: 110; background: var(--k-scrim); }
+.metro--compacto .metro-mesa { padding: 10px 12px 8px; }
+.metro--compacto .metro-escena { flex-direction: column; justify-content: space-evenly; gap: 8px; }
+.metro--compacto .metro-tempo { width: min(300px, 100%); order: 2; }
+.metro--compacto .metro-rueda { --metro-h: 72px; }
+.metro--compacto .metro-anillo { width: clamp(180px, min(100cqw - 8px, 100cqh - 330px), 360px); }
+
+/* --- El teléfono --------------------------------------------------------------- */
+@media (max-width: 767px) {
+    .metro-pedalera { padding: 12px; background: var(--k-bg); }
+    .metro-mesa { padding: 10px 12px 8px; }
+    .metro-mesa__cabeza { min-height: 36px; }
+    .metro-mesa__cabeza .ks-titulo { font-size: 22px; }
+    .metro-escena { flex-direction: column; justify-content: space-evenly; gap: 8px; }
+    .metro-tempo { width: min(340px, 100%); gap: 6px; order: 2; }
+    .metro-tempo > .ks-rot { display: none; }
+    .metro-rueda { --metro-h: 72px; }
+    .metro-anillo { width: clamp(200px, min(100cqw - 8px, 100cqh - 330px), 440px); }
+    .metro-cambio { font-size: 12px; }
+}
+/* El teléfono acostado: uno al lado del otro, y la pedalera como hoja que sube. */
+@media (max-height: 520px) and (orientation: landscape) {
+    .metro.k14--pedalera { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+    .metro .k14-solo-movil { display: grid !important; }
+    .metro .metro-pedalera {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
+        width: auto; max-height: 92vh;
+        padding: 12px;
+        background: var(--k-bg);
+        transform: translateY(105%);
+        transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+    }
+    .metro .metro-pedalera.k14-pedalera--abierta { transform: none; }
+    .metro .k14-velo { position: fixed; inset: 0; z-index: 110; background: var(--k-scrim); }
+    .metro-escena { flex-direction: row; }
+    .metro-tempo { width: 220px; order: 0; gap: 4px; }
+    .metro-tempo > .ks-rot { display: none; }
+    .metro-rueda { --metro-h: 56px; }
+    .metro-anillo { width: clamp(160px, min(100cqh - 70px, 100cqw - 280px), 380px); }
+    .metro-mesa__cabeza { min-height: 30px; }
+}
