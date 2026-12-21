@@ -20,7 +20,7 @@ import vm from "node:vm";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Las piezas del sistema: un archivo por pieza, con su comportamiento.
-const PIEZAS = ["componentes/boton.jsx", "componentes/perilla.jsx", "componentes/pedal.jsx"];
+const PIEZAS = ["componentes/boton.jsx", "componentes/perilla.jsx", "componentes/segmentado.jsx", "componentes/pedal.jsx"];
 const ORDEN = [
     ...PIEZAS,
     "componentes/comun.jsx",

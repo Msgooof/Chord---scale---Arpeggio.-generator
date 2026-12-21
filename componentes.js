@@ -46,9 +46,9 @@ function KsBoton({
  *
  *   <KsPerilla etiqueta="volumen" valor={vol} min={0} max={100}
  *              formato={(v) => `${v} %`} onCambio={setVol} />
- *   <KsPerilla etiqueta="quinta" valor={g} … grado={5} />   ficha de grado
+ *   <KsPerilla etiqueta="quinta" valor={i} … formato={(i) => ["sin", "5", "♭5"][i]} grado="5" />
  *
- * grado      el valor se pinta como ficha redonda del color de ese grado
+ * grado      el valor va en una ficha redonda del color de ese grado (1–7)
  * sinRotulo  sin el nombre encima (la etiqueta sigue siendo su nombre accesible)
  * sinValor   sin el valor debajo
  * ========================================================================== */
@@ -154,9 +154,169 @@ function KsPerilla({
     style: {
       "--g": `var(--grado-${grado})`
     }
-  }, grado) : !sinValor && /*#__PURE__*/React.createElement("span", {
+  }, texto) : !sinValor && /*#__PURE__*/React.createElement("span", {
     class: "ks-perilla__valor"
   }, texto));
+}
+
+/* --------------------------------------------------------------------------
+ * KsTonica · la rueda de la tónica: las doce notas en círculo, como los
+ * números de un reloj, y la perilla en medio. La nota elegida se marca con
+ * su sección del anillo, llena de tinta, y su letra en el color del pedal.
+ * Se gira arrastrando, con la rueda o con las flechas, o se toca la nota.
+ *
+ *   <KsTonica etiqueta="raíz" valor={raiz} nombres={NOTAS_SIMBOLO} onCambio={setRaiz} />
+ * -------------------------------------------------------------------------- */
+function KsTonica({
+  etiqueta,
+  valor,
+  nombres,
+  onCambio
+}) {
+  const ref = React.useRef(null);
+  const arrastre = React.useRef(null);
+  const vivo = React.useRef({
+    valor,
+    onCambio
+  });
+  vivo.current = {
+    valor,
+    onCambio
+  };
+  const fijar = v => {
+    const n = (Math.round(v) % 12 + 12) % 12;
+    if (n !== vivo.current.valor) vivo.current.onCambio(n);
+  };
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const alRodar = e => {
+      e.preventDefault();
+      fijar(vivo.current.valor + (e.deltaY < 0 ? 1 : -1));
+    };
+    el.addEventListener("wheel", alRodar, {
+      passive: false
+    });
+    return () => el.removeEventListener("wheel", alRodar);
+  }, []);
+
+  // Un sector del anillo: de -15° a +15° alrededor de la nota, entre los radios 31 y 50.
+  const punto = (r, grados) => {
+    const a = (grados - 90) * Math.PI / 180;
+    return `${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`;
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    class: "ks-tonica"
+  }, /*#__PURE__*/React.createElement("svg", {
+    class: "ks-tonica__anillo",
+    viewBox: "0 0 100 100",
+    "aria-hidden": "true"
+  }, nombres.map((_, i) => /*#__PURE__*/React.createElement("path", {
+    key: i,
+    class: i === valor ? "on" : "",
+    d: `M${punto(50, i * 30 - 15)} A50 50 0 0 1 ${punto(50, i * 30 + 15)} L${punto(31, i * 30 + 15)} A31 31 0 0 0 ${punto(31, i * 30 - 15)}Z`
+  }))), nombres.map((n, i) => /*#__PURE__*/React.createElement("button", {
+    key: i,
+    type: "button",
+    tabIndex: -1,
+    class: "ks-tonica__nota",
+    "aria-hidden": "true",
+    "aria-checked": i === valor,
+    style: {
+      left: `${(50 + 41 * Math.sin(i * Math.PI / 6)).toFixed(2)}%`,
+      top: `${(50 - 41 * Math.cos(i * Math.PI / 6)).toFixed(2)}%`
+    },
+    onClick: () => onCambio(i)
+  }, n)), /*#__PURE__*/React.createElement("button", {
+    ref: ref,
+    type: "button",
+    role: "slider",
+    class: "ks-perilla",
+    "aria-label": etiqueta,
+    "aria-valuemin": 0,
+    "aria-valuemax": 11,
+    "aria-valuenow": valor,
+    "aria-valuetext": nombres[valor],
+    style: {
+      "--giro": `${valor * 30}deg`
+    },
+    onPointerDown: e => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      arrastre.current = {
+        y: e.clientY,
+        v: valor
+      };
+    },
+    onPointerMove: e => {
+      if (arrastre.current) fijar(arrastre.current.v + (arrastre.current.y - e.clientY) / 14);
+    },
+    onPointerUp: () => {
+      arrastre.current = null;
+    },
+    onPointerCancel: () => {
+      arrastre.current = null;
+    },
+    onKeyDown: e => {
+      const d = {
+        ArrowUp: 1,
+        ArrowRight: 1,
+        ArrowDown: -1,
+        ArrowLeft: -1
+      }[e.key];
+      if (d) {
+        e.preventDefault();
+        fijar(valor + d);
+      }
+    }
+  }));
+}
+/* ==========================================================================
+ * KsSegmentado · elegir una de pocas opciones (.ks-seg y .ks-opcion).
+ *
+ * Fuera del pedal: filetes arriba y abajo, y la elegida en el color de su
+ * sección. Dentro de un pedal: un aro de tinta y la elegida llena de tinta,
+ * con la letra del color del pedal (pedal C). Las flechas pasan de una a otra.
+ *
+ *   <KsSegmentado etiqueta="registro" valor={registro} onCambio={setRegistro}
+ *                 opciones={[{ id: "grave", label: "grave" }, { id: "medio", label: "medio" }]} />
+ * ========================================================================== */
+function KsSegmentado({
+  etiqueta,
+  opciones,
+  valor,
+  onCambio
+}) {
+  const refs = React.useRef([]);
+  const mover = (e, k) => {
+    const d = {
+      ArrowRight: 1,
+      ArrowDown: 1,
+      ArrowLeft: -1,
+      ArrowUp: -1
+    }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const j = (k + d + opciones.length) % opciones.length;
+    onCambio(opciones[j].id);
+    refs.current[j] && refs.current[j].focus();
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    class: "ks-seg",
+    role: "group",
+    "aria-label": etiqueta
+  }, opciones.map((o, k) => /*#__PURE__*/React.createElement("button", {
+    key: o.id,
+    ref: el => {
+      refs.current[k] = el;
+    },
+    type: "button",
+    class: "ks-opcion",
+    "aria-pressed": o.id === valor,
+    tabIndex: o.id === valor ? 0 : -1,
+    title: o.ayuda,
+    onClick: () => onCambio(o.id),
+    onKeyDown: e => mover(e, k)
+  }, o.label)));
 }
 /* ==========================================================================
  * El pedal, versión C (aprobada el 2026-11-29): KsPedal, KsFilaMandos y
@@ -241,5 +401,5 @@ function KsPisador({
     "aria-hidden": "true"
   }), etiqueta);
 }
-window.KharoComponentes = { KsBoton, KsPerilla, KsPedal, KsFilaMandos, KsPisador };
+window.KharoComponentes = { KsBoton, KsPerilla, KsTonica, KsSegmentado, KsPedal, KsFilaMandos, KsPisador };
 })();

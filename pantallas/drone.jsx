@@ -506,9 +506,9 @@
          * de la 0.9. */
         function AyudaAlPasar({ texto, children }) {
             return (
-                <div class="k9-rotulo-al-pasar k21-ayuda">
+                <div class="drone-ayuda">
                     {children}
-                    <span class="k9-globo k21-globo" role="tooltip">{texto}</span>
+                    <span class="ks-globo drone-globo" role="tooltip">{texto}</span>
                 </div>
             );
         }
@@ -556,20 +556,20 @@
                         let span = m360(sig.a - e.a);
                         if (orden.length === 1 || span < .5) span = 360;
                         const op = Math.min(e.op, sig.op);
-                        if (span >= 359) el("circle", { cx: C, cy: C, r: RR, class: "k21-anillo__arco" }, g0);
+                        if (span >= 359) el("circle", { cx: C, cy: C, r: RR, class: "drone-anillo__arco" }, g0);
                         else {
                             const [x1, y1] = pt(RR, e.a + 5), [x2, y2] = pt(RR, e.a + span - 5);
-                            el("path", { d: `M${x1},${y1} A${RR},${RR} 0 ${span - 10 > 180 ? 1 : 0} 1 ${x2},${y2}`, class: "k21-anillo__arco", opacity: op }, g0);
+                            el("path", { d: `M${x1},${y1} A${RR},${RR} 0 ${span - 10 > 180 ? 1 : 0} 1 ${x2},${y2}`, class: "drone-anillo__arco", opacity: op }, g0);
                         }
                         const [lx, ly] = pt(RR, e.a + span / 2);
-                        el("rect", { x: lx - 14, y: ly - 14, width: 28, height: 28, class: "k21-anillo__hueco", opacity: op }, g0);
-                        el("text", { x: lx, y: ly + 7, "text-anchor": "middle", class: "k21-anillo__semis", opacity: op }, g0, String(Math.round(span / 30)));
+                        el("rect", { x: lx - 14, y: ly - 14, width: 28, height: 28, class: "drone-anillo__hueco", opacity: op }, g0);
+                        el("text", { x: lx, y: ly + 7, "text-anchor": "middle", class: "drone-anillo__semis", opacity: op }, g0, String(Math.round(span / 30)));
                     });
                     vis.sort((a, b) => (a.papel === "r") - (b.papel === "r")).forEach(e => {
                         const [x, y] = pt(RM, e.a), gr = gradoDrone(e.k, ints);
                         const g = el("g", { opacity: e.op }, g0);
-                        el("circle", { cx: x, cy: y, r: e.papel === "r" ? 25 : 21 }, g, undefined, { fill: colorGrado(gr.d) });
-                        el("text", { x, y: y + 5, "text-anchor": "middle", class: `k21-anillo__grado${gr.d === "3" ? " k21-anillo__grado--tinta" : ""}` }, g, gr.t);
+                        el("circle", { cx: x, cy: y, r: e.papel === "r" ? 25 : 21, fill: colorGrado(gr.d) }, g);
+                        el("text", { x, y: y + 5, "text-anchor": "middle", class: `drone-anillo__grado${gr.d === "3" ? " drone-anillo__grado--tinta" : ""}` }, g, gr.t);
                     });
                 };
 
@@ -588,13 +588,13 @@
             }, [c.raiz, c.intervalos.join()]);
 
             return (
-                <svg class="k21-anillo" viewBox="0 0 520 520" role="group" aria-label="Las doce notas. Toca una para hacerla raíz">
+                <svg class="drone-anillo" viewBox="0 0 520 520" role="group" aria-label="Las doce notas. Toca una para hacerla raíz">
                     {NOTAS_SIMBOLO.map((n, pc) => {
                         const [x1, y1] = pt(RB, ang(pc) - 15), [x2, y2] = pt(RB, ang(pc) + 15), [x3, y3] = pt(RA, ang(pc) + 15), [x4, y4] = pt(RA, ang(pc) - 15);
                         const [tx, ty] = pt((RA + RB) / 2, ang(pc));
                         const enAcorde = acorde.includes(pc);
                         return (
-                            <g key={n} class={`k21-casilla${pc === c.raiz ? " k21-casilla--raiz" : enAcorde ? " k21-casilla--acorde" : ""}`}
+                            <g key={n} class={`drone-casilla${pc === c.raiz ? " drone-casilla--raiz" : enAcorde ? " drone-casilla--acorde" : ""}`}
                                role="button" tabIndex={-1} aria-label={`Raíz ${NOTAS_ES[pc]}`} onClick={() => onRaiz(pc)}>
                                 <title>{NOTAS_ES[pc]}</title>
                                 <path d={`M${x1},${y1} A${RB},${RB} 0 0 1 ${x2},${y2} L${x3},${y3} A${RA},${RA} 0 0 0 ${x4},${y4} Z`} />
@@ -602,22 +602,22 @@
                             </g>
                         );
                     })}
-                    {NOTAS_SIMBOLO.map((n, pc) => { const [x, y] = pt(RM, ang(pc)); return <rect key={"p" + n} class="k21-anillo__punto" x={x - 2} y={y - 2} width="4" height="4" />; })}
+                    {NOTAS_SIMBOLO.map((n, pc) => { const [x, y] = pt(RM, ang(pc)); return <rect key={"p" + n} class="drone-anillo__punto" x={x - 2} y={y - 2} width="4" height="4" />; })}
                     <g ref={vivo} />
-                    <g class={`k21-pegatina${sonando ? " k21-pegatina--on" : ""}`} role="button" tabIndex={0}
+                    <g class={`drone-pegatina${sonando ? " drone-pegatina--on" : ""}`} role="button" tabIndex={0}
                        aria-label={sonando ? "Parar el drone (Espacio)" : "Hacer sonar el drone (Espacio)"}
                        onClick={onSonar} onKeyDown={(e) => { if (e.key === "Enter") onSonar(); }}>
                         <circle cx={C} cy={C} r={RP} />
-                        <text x={C} y={C + 6} textAnchor="middle" class="k21-pegatina__nombre" style={{ fontSize: simbolo.length > 5 ? 22 : 38 }}>{simbolo}</text>
-                        <text x={C} y={C + 32} textAnchor="middle" class="k21-pegatina__accion">{sonando ? "■ PARAR" : "▶ SONAR"}</text>
+                        <text x={C} y={C + 6} textAnchor="middle" class={`drone-pegatina__nombre${simbolo.length > 5 ? " drone-pegatina__nombre--largo" : ""}`}>{simbolo}</text>
+                        <text x={C} y={C + 32} textAnchor="middle" class="drone-pegatina__accion">{sonando ? "■ PARAR" : "▶ SONAR"}</text>
                     </g>
                 </svg>
             );
         }
 
-        /* El rodillo. La tira se mueve con `--k21-pos` (el renglón elegido);
+        /* El rodillo. La tira se mueve con `--drone-pos` (el renglón elegido);
          * cuántos renglones se ven encima del marco lo dice el CSS. */
-        function RodilloDrone({ c, simbolo, avanzado, onPaso, onTipo }) {
+        function RodilloDrone({ c, simbolo, avanzado, sonando, onPaso, onTipo }) {
             const ORDEN = ordenRodillo(avanzado);
             const ref = useRef(null);
             const vivo = useRef(onPaso);
@@ -631,13 +631,13 @@
                 return () => el.removeEventListener("wheel", alRodar);
             }, []);
             const y0 = useRef(null);
-            const alto = () => { const it = ref.current && ref.current.querySelector(".k21-rodillo__it"); return it ? it.getBoundingClientRect().height : 50; };
+            const alto = () => { const it = ref.current && ref.current.querySelector(".drone-rodillo__it"); return it ? it.getBoundingClientRect().height : 50; };
             return (
-                <div class="k21-rodillo-caja">
-                    <span class="k21-rot">Raíz · toca el anillo</span>
-                    <span class="k21-rodillo-raiz" aria-live="polite">{NOTAS_ES[c.raiz]}</span>
-                    <div ref={ref} class="k21-rodillo" tabIndex={0} role="listbox" aria-label="Naturaleza del acorde (↑ ↓)"
-                         style={{ "--k21-pos": pos < 0 ? -1 : pos }}
+                <div class={`drone-rodillo-caja${sonando ? " drone-rodillo-caja--suena" : ""}`}>
+                    <span class="ks-rot">Raíz · toca el anillo</span>
+                    <span class="drone-rodillo-raiz" aria-live="polite">{NOTAS_ES[c.raiz]}</span>
+                    <div ref={ref} class="drone-rodillo" tabIndex={0} role="listbox" aria-label="Naturaleza del acorde (↑ ↓)"
+                         style={{ "--drone-pos": pos < 0 ? -1 : pos }}
                          onPointerDown={(e) => { y0.current = e.clientY; }}
                          onPointerMove={(e) => {
                              if (y0.current === null || !(e.buttons & 1)) return;
@@ -645,24 +645,24 @@
                              if (Math.abs(d) > h) { if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId); onPaso(d > 0 ? -1 : 1); y0.current = e.clientY; }
                          }}
                          onPointerUp={() => { y0.current = null; }} onPointerCancel={() => { y0.current = null; }}>
-                        <div class="k21-rodillo__marco" aria-hidden={pos >= 0}>
+                        <div class="drone-rodillo__marco" aria-hidden={pos >= 0}>
                             {/* Un acorde que no está en el rodillo (del Taller o de la pedalera): su cifrado, en el marco. */}
-                            {pos < 0 && <span class="k21-rodillo__propio">{c.sufijoPropio || simbolo}</span>}
+                            {pos < 0 && <span class="drone-rodillo__propio">{c.sufijoPropio || simbolo}</span>}
                         </div>
-                        <div class="k21-rodillo__tira">
+                        <div class="drone-rodillo__tira">
                             {ORDEN.map(id => {
                                 const t = TIPOS_DRONE.find(x => x.id === id);
                                 const es = c.tipo === id;
                                 return (
-                                    <div key={id} role="option" aria-selected={es} class={`k21-rodillo__it${es ? " k21-rodillo__it--es" : ""}`} onClick={() => onTipo(id)}>
+                                    <div key={id} role="option" aria-selected={es} class={`drone-rodillo__it${es ? " drone-rodillo__it--es" : ""}`} onClick={() => onTipo(id)}>
                                         <span>{t.chip}<small>{t.intervalos.map(k => gradoDrone(k, t.intervalos).t).join(" ")}</small></span>
                                     </div>
                                 );
                             })}
-                            {!avanzado && <div class="k21-rodillo__mas" aria-hidden="true">¿Más acordes? Pisa Avanzado en la pedalera</div>}
+                            {!avanzado && <div class="drone-rodillo__mas" aria-hidden="true">¿Más acordes? Pisa Avanzado en la pedalera</div>}
                         </div>
                     </div>
-                    <span class="k21-rot">Rueda · arrastra · ↑ ↓</span>
+                    <span class="ks-rot">Rueda · arrastra · ↑ ↓</span>
                 </div>
             );
         }
@@ -723,78 +723,77 @@
                 setConfig({ avanzado: !avanzado });
             };
 
+            /* 0.24 · La pedalera, con las piezas del sistema (pedal C). Raíz en
+             * rojo (el color del 1), Acorde claro (cada perilla con la ficha del
+             * color de su grado, el mismo del anillo) y Sonido en azul. */
             const pedalera = (
-                <aside class={`k6-inspector k11-pedalera k14-pedalera k21-pedalera${hoja ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera del drone">
-                    <div class="k6-inspector__cabeza k14-pedalera__cabeza">
+                <aside class={`k14-pedalera drone-pedalera${hoja ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera del drone">
+                    <div class="drone-pedalera__cabeza">
                         <div>
-                            <h2 class="k6-inspector__titulo">Pedalera</h2>
-                            <p class="k8-pedalera-titulo__sub">Drone · el acorde nota a nota</p>
+                            <h2 class="ks-titulo">Pedalera</h2>
+                            <span class="ks-rot">el acorde nota a nota</span>
                         </div>
                         <BotonIcono icono="cerrar" etiqueta="Cerrar la pedalera" onClick={() => setHoja(false)} className="k14-solo-movil" />
                     </div>
-                    <div class="k6-inspector__cuerpo">
-                        <div class="k6-pedalera">
-                            <div class="k6-rack">
-                                <Pedal id="drone-raiz" nombre="Raíz" led={true} ancho>
-                                    <div class="k21-perillas k21-perillas--raiz">
-                                        <AyudaAlPasar texto="Sobre ella se apoya todo. También la eliges tocando el anillo.">
-                                            <PerillaTonica etiqueta="Raíz" valor={c.raiz} nombres={NOTAS_SIMBOLO} onCambio={(n) => setConfig({ raiz: n })} />
+                    <div class="drone-pedales">
+                        <KsPedal nombre="Raíz" color="rojo" led="encendido">
+                            <KsFilaMandos>
+                                <AyudaAlPasar texto="Sobre ella se apoya todo. También la eliges tocando el anillo.">
+                                    <KsTonica etiqueta="Raíz" valor={c.raiz} nombres={NOTAS_SIMBOLO} onCambio={(n) => setConfig({ raiz: n })} />
+                                </AyudaAlPasar>
+                            </KsFilaMandos>
+                        </KsPedal>
+                        {/* El acorde nota a nota: una perilla por nota; «Avanzado» destapa las extensiones y sus acordes en el rodillo. */}
+                        <KsPedal nombre="Acorde" sub={avanzado ? "con 9, 11 y 13" : "quinta, tercera y séptima"} color="claro"
+                                 led={avanzado ? "encendido" : "apagado"}
+                                 pisador={<KsPisador etiqueta="avanzado" encendido={avanzado} onPisar={alternarAvanzado}
+                                                     ayuda={avanzado ? "Quitar novenas, oncenas y trecenas" : "Novenas, oncenas, trecenas y más acordes en el rodillo"} />}>
+                            <KsFilaMandos>
+                                {PEDALES_DRONE.filter(P => avanzado || !P.avanzado).map(P => {
+                                    const v = elegidoDrone(c.intervalos, P.id);
+                                    const i = Math.max(0, P.op.findIndex(o => o.v === v));
+                                    const o = P.op[i];
+                                    return (
+                                        <AyudaAlPasar key={P.id} texto={`${P.txt} Ahora: ${o.s.toLowerCase()}.`}>
+                                            <KsPerilla etiqueta={P.nombre.toLowerCase()} valor={i} min={0} max={P.op.length - 1} paso={1}
+                                                       grado={v === null ? undefined : DIGITO_PERILLA[P.id]}
+                                                       formato={(k) => P.op[k].l.toLowerCase()} onCambio={(k) => construir(P.id, P.op[k].v)} />
                                         </AyudaAlPasar>
-                                    </div>
-                                </Pedal>
-                                {/* El acorde nota a nota: una perilla por nota; «Avanzado» destapa las extensiones y sus acordes en el rodillo. */}
-                                <Pedal id="drone-acorde" nombre="Acorde" sub={avanzado ? "Con 9, 11 y 13" : "Quinta, tercera y séptima"} led={avanzado} ancho
-                                       pisador={<Pisador etiqueta="Avanzado" activo={avanzado} onPisar={alternarAvanzado}
-                                                         ayuda={avanzado ? "Quitar novenas, oncenas y trecenas" : "Novenas, oncenas, trecenas y más acordes en el rodillo"} />}>
-                                    <div class="k21-perillas">
-                                        {PEDALES_DRONE.filter(P => avanzado || !P.avanzado).map(P => {
-                                            const v = elegidoDrone(c.intervalos, P.id);
-                                            const i = Math.max(0, P.op.findIndex(o => o.v === v));
-                                            const o = P.op[i];
-                                            const dig = DIGITO_PERILLA[P.id];
-                                            return (
-                                                <AyudaAlPasar key={P.id} texto={`${P.txt} Ahora: ${o.s.toLowerCase()}.`}>
-                                                    <div class={`k21-perilla${v === null ? " k21-perilla--sin" : ""}${dig === "3" ? " k21-perilla--tinta" : ""}`}
-                                                         style={{ "--k21-grado": colorGrado(dig) }}>
-                                                        <Perilla etiqueta={P.nombre} valor={i} min={0} max={P.op.length - 1} paso={1}
-                                                                 formato={(k) => P.op[k].l} onCambio={(k) => construir(P.id, P.op[k].v)} />
-                                                    </div>
-                                                </AyudaAlPasar>
-                                            );
-                                        })}
-                                    </div>
-                                </Pedal>
-                                <Pedal id="drone-sonido" nombre="Sonido" led={d.sonando} ancho>
-                                    <div class="k21-sonido">
-                                        <Conmutador etiqueta="Registro" rotulo="Registro" valor={c.registro} onCambio={(id) => setConfig({ registro: id })}
-                                                    opciones={[{ id: "grave", label: "Grave" }, { id: "medio", label: "Medio" }]} />
-                                        <Perilla etiqueta="Brillo" valor={Math.round(c.brillo * 100)} min={0} max={100} paso={1} formato={(v) => `${v}`} onCambio={(v) => setConfig({ brillo: v / 100 })} />
-                                        <Perilla etiqueta="Espacio" valor={Math.round(c.espacio * 100)} min={0} max={100} paso={1} formato={(v) => `${v}`} onCambio={(v) => setConfig({ espacio: v / 100 })} />
-                                        <Perilla etiqueta="Volumen" valor={Math.round(c.vol * 100)} min={0} max={100} paso={1} formato={(v) => `${v} %`} onCambio={(v) => setConfig({ vol: v / 100 })} />
-                                    </div>
-                                </Pedal>
+                                    );
+                                })}
+                            </KsFilaMandos>
+                        </KsPedal>
+                        <KsPedal nombre="Sonido" color="azul" led="encendido">
+                            <div class="ks-fila-pedal">
+                                <KsSegmentado etiqueta="Registro" valor={c.registro} onCambio={(id) => setConfig({ registro: id })}
+                                              opciones={[{ id: "grave", label: "grave" }, { id: "medio", label: "medio" }]} />
                             </div>
-                        </div>
+                            <KsFilaMandos>
+                                <KsPerilla etiqueta="brillo" valor={Math.round(c.brillo * 100)} onCambio={(v) => setConfig({ brillo: v / 100 })} />
+                                <KsPerilla etiqueta="espacio" valor={Math.round(c.espacio * 100)} onCambio={(v) => setConfig({ espacio: v / 100 })} />
+                                <KsPerilla etiqueta="volumen" valor={Math.round(c.vol * 100)} formato={(v) => `${v} %`} onCambio={(v) => setConfig({ vol: v / 100 })} />
+                            </KsFilaMandos>
+                        </KsPedal>
                     </div>
                 </aside>
             );
 
             return (
-                <div class="k14 k14--pedalera k21">
-                    <section class="k14-mesa k21-mesa" aria-label={`Drone · ${nombre}`}>
-                        <div class="k21-mesa__cabeza">
-                            <h2 class="k21-titulo">Drone</h2>
+                <div class="k14 k14--pedalera drone">
+                    <section class="k14-mesa drone-mesa" aria-label={`Drone · ${nombre}`}>
+                        <div class="drone-mesa__cabeza">
+                            <h2 class="ks-titulo">Drone</h2>
                         </div>
                         <div class="k14-mesa__botones">
-                            <button type="button" class="k14-mesa__boton k14-solo-movil" onClick={() => setHoja(true)} aria-label="Abrir la pedalera">
+                            <button type="button" class="ks-icono-boton k14-solo-movil" onClick={() => setHoja(true)} aria-label="Abrir la pedalera">
                                 <Icono nombre="panel" tam={18} />
                             </button>
                         </div>
-                        <div class="k21-escena">
-                            <RodilloDrone c={c} simbolo={simbolo} avanzado={!!c.avanzado} onPaso={pasoTipo} onTipo={(id) => d.ponerTipo(id)} />
-                            <div class="k21-anillo-caja">
+                        <div class="drone-escena">
+                            <RodilloDrone c={c} simbolo={simbolo} avanzado={!!c.avanzado} sonando={d.sonando} onPaso={pasoTipo} onTipo={(id) => d.ponerTipo(id)} />
+                            <div class="drone-anillo-caja">
                                 <AnilloDrone c={c} sonando={d.sonando} simbolo={simbolo} onRaiz={(pc) => setConfig({ raiz: pc })} onSonar={d.alternar} />
-                                <p class="k21-cambio" aria-live="polite">{frase || " "}</p>
+                                <p class="drone-cambio" aria-live="polite">{frase || " "}</p>
                             </div>
                         </div>
                     </section>
