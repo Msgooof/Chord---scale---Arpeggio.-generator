@@ -5392,7 +5392,7 @@
                 const yaAbierto = inspectorAbierto;
                 let intentos = 0;
                 const ir = () => {
-                    const el = document.getElementById(`k6-pedal-${id}`);
+                    const el = document.getElementById(`taller-pedal-${id}`);
                     if (el) el.scrollIntoView({ behavior: yaAbierto ? "smooth" : "auto", block: "start" });
                     else if (++intentos < 10) requestAnimationFrame(ir);
                 };
@@ -5517,220 +5517,179 @@
             const canalEditado = !!presetCanal && firmaEstilo(presetCanal.style) !== firmaEstilo(style);
             const confirmarCanal = () => { if (guardarEnCanal(canalActivo, nombreCanal)) setNombreCanal(null); };
 
+            /* 0.24 · La pedalera del diagrama, versión C: pedales Ks cuadrados y
+             * pegados, cada uno de su color (Escala morado, Afinador azul,
+             * Etiqueta cian, EQ y Ampli claros, como en Prime). Los selectores son
+             * segmentados de tinta; las pantallas, solo para listas que se
+             * recorren. Los colores de la obra llegan como variables. */
+            const fuenteActual = FONTS_LIST.find(f => f.id === fontFamilyStyle);
+            const nombreFuente = fuenteActual ? fuenteActual.name.replace(/\s*\(.*\)$/, "") : String(fontFamilyStyle).split(",")[0].replace(/['"]/g, "");
             const piezaPedalera = () => (
-                <div class="k6-pedalera">
-                    <div class="k6-rack">
-                        {/* ============ ESCALA / ARPEGIO (0.9) ============ */}
+                <div class="taller-pedalera">
+                    <div class="taller-pedales">
+                        {/* ============ ESCALA / ARPEGIO ============ */}
                         {conLeyenda && (
-                            <Pedal id="tocar" nombre={esEscala ? "Escala" : "Arpegio"} ancho>
-                                <div class="k9-tocar">
-                                    <PerillaTonica
-                                        etiqueta="Tónica"
-                                        valor={raizTocar}
-                                        nombres={NOTE_NAMES}
-                                        onCambio={ponerRaiz}
-                                    />
-                                    <Pantalla
+                            <KsPedal id="taller-pedal-tocar" nombre={esEscala ? "Escala" : "Arpegio"} color="morado" ancho>
+                                <div class="ks-fila-pedal taller-tocar">
+                                    <KsTonica etiqueta="tónica" valor={raizTocar} nombres={NOTE_NAMES} onCambio={ponerRaiz} />
+                                    <KsPantalla
                                         etiqueta={etiquetaTocar}
                                         valor={nombreCortoTocar}
                                         titulo={`${nombreLargoTocar} (clic derecho para ver la lista)`}
-                                        rotuloAlPasar
                                         onAnterior={() => ponerTipo(ciclar(ordenTocar, tipoTocar, -1))}
                                         onSiguiente={() => ponerTipo(ciclar(ordenTocar, tipoTocar, 1))}
                                         onMenu={(r) => setMenuTipoTocar({ x: r.left, y: r.bottom + 4 })}
                                     />
                                 </div>
                                 {esEscala && (
-                                    <div class="k16-escala">
-                                        <Conmutador etiqueta="Nivel" valor={nivelEscala} onCambio={cambiarNivel}
-                                                    opciones={[{ id: "basico", label: "Básico", ayuda: "Mayor, menores, pentatónicas y blues" },
-                                                               { id: "avanzado", label: "Avanzado", ayuda: "Los modos de la mayor, la melódica y la armónica" }]} />
+                                    <div class="ks-fila-pedal taller-escala">
+                                        <KsSegmentado etiqueta="Nivel" valor={nivelEscala} onCambio={cambiarNivel}
+                                                      opciones={[{ id: "basico", label: "básico", ayuda: "Mayor, menores, pentatónicas y blues" },
+                                                                 { id: "avanzado", label: "avanzado", ayuda: "Los modos de la mayor, la melódica y la armónica" }]} />
                                         {!avanzado && (
-                                            <Conmutador etiqueta="Familia" valor={familiaActual ? familiaActual.id : null}
-                                                        onCambio={(id) => setScaleType(FAMILIAS_ESCALA.find(f => f.id === id).variantes[0][0])}
-                                                        opciones={FAMILIAS_ESCALA.map(f => ({ id: f.id, label: f.label, ayuda: f.ayuda }))} />
+                                            <KsSegmentado etiqueta="Familia" valor={familiaActual ? familiaActual.id : null}
+                                                          onCambio={(id) => setScaleType(FAMILIAS_ESCALA.find(f => f.id === id).variantes[0][0])}
+                                                          opciones={FAMILIAS_ESCALA.map(f => ({ id: f.id, label: f.label.toLowerCase(), ayuda: f.ayuda }))} />
                                         )}
                                         {!avanzado && familiaActual && familiaActual.variantes.length > 1 && (
-                                            <Conmutador etiqueta={`${familiaActual.ayuda || familiaActual.label}: cuál`} valor={scaleType} onCambio={setScaleType}
-                                                        opciones={familiaActual.variantes.map(([id, label]) => ({ id, label }))} />
+                                            <KsSegmentado etiqueta={`${familiaActual.ayuda || familiaActual.label}: cuál`} valor={scaleType} onCambio={setScaleType}
+                                                          opciones={familiaActual.variantes.map(([id, label]) => ({ id, label: label.toLowerCase() }))} />
                                         )}
                                         {avanzado && (
-                                            <Conmutador etiqueta="Escala madre" valor={madreActual.id} onCambio={cambiarMadre}
-                                                        opciones={MADRES_ESCALA.map(m => ({ id: m.id, label: m.nombre, ayuda: m.id === "mayor" ? "Los modos griegos" : `Los modos de la menor ${m.nombre.toLowerCase()}` }))} />
+                                            <KsSegmentado etiqueta="Escala madre" valor={madreActual.id} onCambio={cambiarMadre}
+                                                          opciones={MADRES_ESCALA.map(m => ({ id: m.id, label: m.nombre.toLowerCase(), ayuda: m.id === "mayor" ? "Los modos griegos" : `Los modos de la menor ${m.nombre.toLowerCase()}` }))} />
                                         )}
                                     </div>
                                 )}
-                            </Pedal>
+                            </KsPedal>
                         )}
 
                         {/* ============ AFINADOR ============ */}
-                        <Pedal
-                            id="afinador"
-                            nombre="Afinador"
-                        >
-                            <div class="k6-cuerdas" role="group" aria-label="Afinación, cuerda por cuerda, de la más grave a la más aguda">
-                                {tuning.slice(0, numStrings).map((nota, idx) => (
-                                    <input
-                                        key={idx}
-                                        type="text"
-                                        maxLength={3}
-                                        value={nota}
-                                        aria-label={`Cuerda ${numStrings - idx}${idx === 0 ? ", la más grave" : idx === numStrings - 1 ? ", la más aguda" : ""}`}
-                                        onChange={(e) => changeTuningNote(idx, e.target.value)}
-                                        readOnly={!afinacionPropia}
-                                        aria-readonly={!afinacionPropia}
-                                        title={afinacionPropia ? undefined : "Para cambiar las notas, elige la afinación «Propia»"}
-                                        class={`k6-cuerdas__nota${afinacionPropia ? "" : " k9-nota--fija"}`}
-                                    />
-                                ))}
+                        <KsPedal id="taller-pedal-afinador" nombre="Afinador" color="azul">
+                            <div class="ks-pedal__lcd taller-afinador">
+                                <div class="taller-cuerdas" role="group" aria-label="Afinación, cuerda por cuerda, de la más grave a la más aguda">
+                                    {tuning.slice(0, numStrings).map((nota, idx) => (
+                                        <input
+                                            key={idx}
+                                            type="text"
+                                            maxLength={3}
+                                            value={nota}
+                                            aria-label={`Cuerda ${numStrings - idx}${idx === 0 ? ", la más grave" : idx === numStrings - 1 ? ", la más aguda" : ""}`}
+                                            onChange={(e) => changeTuningNote(idx, e.target.value)}
+                                            readOnly={!afinacionPropia}
+                                            aria-readonly={!afinacionPropia}
+                                            title={afinacionPropia ? undefined : "Para cambiar las notas, elige la afinación «Propia»"}
+                                            class="taller-cuerdas__nota"
+                                        />
+                                    ))}
+                                </div>
+                                <KsPantalla etiqueta="Afinación" valor={nombreAfinacion(selectedTuningName)} titulo={selectedTuningName}
+                                            onAnterior={() => girarAfinacion(-1)} onSiguiente={() => girarAfinacion(1)} />
+                                <KsPantalla etiqueta="Instrumento" valor={nombreInstrumento(instrument)}
+                                            onAnterior={() => setInstrument(ciclar(INSTRUMENT_ORDER, instrument, -1))}
+                                            onSiguiente={() => setInstrument(ciclar(INSTRUMENT_ORDER, instrument, 1))} />
+                                <KsPantalla etiqueta="Sonido" valor={(TIMBRES.find(t => t.id === timbre) || TIMBRES[0]).label}
+                                            onAnterior={() => setTimbre(ciclar(TIMBRES.map(t => t.id), timbre, -1))}
+                                            onSiguiente={() => setTimbre(ciclar(TIMBRES.map(t => t.id), timbre, 1))} />
                             </div>
-                            <Pantalla
-                                etiqueta="Afinación"
-                                rotuloAlPasar
-                                valor={nombreAfinacion(selectedTuningName)}
-                                titulo={selectedTuningName}
-                                onAnterior={() => girarAfinacion(-1)}
-                                onSiguiente={() => girarAfinacion(1)}
-                            />
-                            <Pantalla
-                                etiqueta="Instrumento"
-                                rotuloAlPasar
-                                valor={nombreInstrumento(instrument)}
-                                onAnterior={() => setInstrument(ciclar(INSTRUMENT_ORDER, instrument, -1))}
-                                onSiguiente={() => setInstrument(ciclar(INSTRUMENT_ORDER, instrument, 1))}
-                            />
-                            <Pantalla
-                                etiqueta="Sonido"
-                                rotuloAlPasar
-                                valor={(TIMBRES.find(t => t.id === timbre) || TIMBRES[0]).label}
-                                onAnterior={() => setTimbre(ciclar(TIMBRES.map(t => t.id), timbre, -1))}
-                                onSiguiente={() => setTimbre(ciclar(TIMBRES.map(t => t.id), timbre, 1))}
-                            />
-                        </Pedal>
+                        </KsPedal>
 
                         {/* ============ ETIQUETA ============ */}
-                        <Pedal
-                            id="etiqueta"
-                            nombre="Etiqueta"
-                        >
+                        <KsPedal id="taller-pedal-etiqueta" nombre="Etiqueta" color="cian">
                             {/* En Libre cada nota lleva siempre su nombre: no hay selector. */}
                             {appMode !== "free" && (
-                                <SelectorRotativo etiqueta="Dentro de cada nota" sinRotulo opciones={opcionesEtiqueta} valor={valorEtiqueta} onCambio={cambiarEtiqueta} />
+                                <div class="ks-fila-pedal ks-fila-pedal--columna">
+                                    <span class="ks-rot">dentro de cada nota</span>
+                                    <KsSegmentado etiqueta="Dentro de cada nota" valor={valorEtiqueta} onCambio={cambiarEtiqueta}
+                                                  opciones={opcionesEtiqueta.map(o => ({ ...o, label: o.label.toLowerCase() }))} />
+                                </div>
                             )}
                             {/* Con el diagrama acostado, la derecha queda arriba y la
-                                izquierda abajo: el conmutador lo dice así. El dato es el mismo. */}
-                            {diagramaHorizontal ? (
-                                <Conmutador
-                                    etiqueta="Números de traste"
-                                    rotulo="Números de traste"
-                                    valor={fretNumPosition}
-                                    onCambio={setFretNumPosition}
-                                    vertical
-                                    opciones={[{ id: "right", label: "Arriba", ayuda: "Números arriba del diagrama" }, { id: "left", label: "Abajo", ayuda: "Números debajo del diagrama" }]}
-                                />
-                            ) : (
-                                <Conmutador
-                                    etiqueta="Números de traste"
-                                    rotulo="Números de traste"
-                                    valor={fretNumPosition}
-                                    onCambio={setFretNumPosition}
-                                    opciones={[{ id: "left", label: "L", ayuda: "Números a la izquierda" }, { id: "right", label: "R", ayuda: "Números a la derecha" }]}
-                                />
-                            )}
-                        </Pedal>
+                                izquierda abajo: el selector lo dice así. El dato es el mismo. */}
+                            <div class="ks-fila-pedal ks-fila-pedal--columna">
+                                <span class="ks-rot">números de traste</span>
+                                <KsSegmentado etiqueta="Números de traste" valor={fretNumPosition} onCambio={setFretNumPosition}
+                                              opciones={diagramaHorizontal
+                                                  ? [{ id: "right", label: "arriba", ayuda: "Números arriba del diagrama" }, { id: "left", label: "abajo", ayuda: "Números debajo del diagrama" }]
+                                                  : [{ id: "left", label: "izquierda", ayuda: "Números a la izquierda" }, { id: "right", label: "derecha", ayuda: "Números a la derecha" }]} />
+                            </div>
+                        </KsPedal>
 
                         {/* ============ EQ DE GRADOS ============ */}
-                        <Pedal
-                            id="eq"
-                            nombre="EQ de grados"
-                            led={conLeyenda ? showLegend : undefined}
-                            ancho
-                            pisador={conLeyenda && (
-                                <Pisador etiqueta="Grados" activo={showLegend} onPisar={() => setShowLegend(!showLegend)} ayuda="Los grados de la escala, al lado del mástil" />
-                            )}
-                        >
-                            <div class="k6-eq">
+                        <KsPedal id="taller-pedal-eq" nombre="EQ de grados" color="claro" ancho
+                                 led={conLeyenda ? (showLegend ? "encendido" : "apagado") : undefined}
+                                 pisador={conLeyenda && (
+                                     <KsPisador etiqueta="grados" encendido={showLegend} onPisar={() => setShowLegend(!showLegend)} ayuda="Los grados de la escala, al lado del mástil" />
+                                 )}>
+                            <div class="taller-eq">
                                 {GRADOS_EQ.map(([g, nombre]) => (
-                                    <BandaEQ key={g} grado={g} nombre={nombre} valor={intervalColors[g]} onCambio={(v) => setIntervalColors({ ...intervalColors, [g]: v })} />
+                                    <KsBandaColor key={g} grado={g} nombre={nombre} valor={intervalColors[g]} onCambio={(v) => setIntervalColors({ ...intervalColors, [g]: v })} />
                                 ))}
                             </div>
-                            <div class="k6-fila k6-fila--abajo">
-                                <PerillaColor etiqueta="Dedos" valor={baseFingerStyleColor} onCambio={setBaseFingerStyleColor} />
-                                <PerillaColor etiqueta="Texto" valor={style.dotTextColor} onCambio={setDotTextColor} />
-                            </div>
-                        </Pedal>
+                            <KsFilaMandos>
+                                <KsColor etiqueta="dedos" valor={baseFingerStyleColor} onCambio={setBaseFingerStyleColor} />
+                                <KsColor etiqueta="texto" valor={style.dotTextColor} onCambio={setDotTextColor} />
+                            </KsFilaMandos>
+                        </KsPedal>
 
                         {/* ============ AMPLI ============ */}
-                        <Pedal id="ampli" nombre="Ampli" ancho ampli>
-                            <div class="k6-canal">
+                        <KsPedal id="taller-pedal-ampli" nombre="Ampli" color="claro" ancho>
+                            <div class="ks-pedal__lcd taller-canal">
                                 {nombreCanal !== null ? (
-                                    <form class="k6-pantalla k6-pantalla--escribe" onSubmit={(e) => { e.preventDefault(); confirmarCanal(); }}>
-                                        <span class="k6-canal__n">CH {canalActivo + 1}</span>
+                                    <form class="ks-lcd taller-canal__form" onSubmit={(e) => { e.preventDefault(); confirmarCanal(); }}>
+                                        <small>CH {canalActivo + 1}</small>
                                         <input
                                             type="text"
                                             autoFocus
                                             value={nombreCanal}
                                             onChange={(e) => setNombreCanal(e.target.value)}
                                             onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setNombreCanal(null); } }}
-                                            placeholder="Nombre del canal"
+                                            placeholder="nombre del canal"
                                             aria-label={`Nombre del canal ${canalActivo + 1}`}
                                             maxLength={24}
                                         />
-                                        <button type="submit" class="k6-pantalla__flecha" aria-label="Guardar">✓</button>
-                                        <button type="button" class="k6-pantalla__flecha" aria-label="Cancelar" onClick={() => setNombreCanal(null)}>✕</button>
+                                        <button type="submit" aria-label="Guardar">✓</button>
+                                        <button type="button" aria-label="Cancelar" onClick={() => setNombreCanal(null)}>✕</button>
                                     </form>
                                 ) : (
-                                    <Pantalla
-                                        etiqueta="Canal"
-                                        rotuloAlPasar
-                                        onAnterior={() => cambiarCanal(-1)}
-                                        onSiguiente={() => cambiarCanal(1)}
-                                        titulo={presetCanal ? presetCanal.name : "Canal vacío"}
-                                    >
-                                        <span class="k6-canal__n">CH {canalActivo + 1}</span>
-                                        {presetCanal ? `${presetCanal.name}${canalEditado ? " *" : ""}` : "vacío"}
-                                    </Pantalla>
+                                    <KsPantalla etiqueta="Canal" titulo={presetCanal ? presetCanal.name : "Canal vacío"}
+                                                onAnterior={() => cambiarCanal(-1)} onSiguiente={() => cambiarCanal(1)}>
+                                        <small>CH {canalActivo + 1}</small> {presetCanal ? `${presetCanal.name}${canalEditado ? " *" : ""}` : "vacío"}
+                                    </KsPantalla>
                                 )}
-                                {/* 0.9: Guardar, Vaciar y Fábrica, redondos y con su nombre debajo. */}
-                                <div class="k9-canal__iconos">
-                                    <BotonPedal icono="guardar" rotulo="Guardar" ayuda={presetCanal ? "Guardar el estilo en este canal" : "Guardar el estilo en este canal vacío"} onClick={() => setNombreCanal(presetCanal ? presetCanal.name : "")} />
-                                    <BotonPedal icono="papelera" rotulo="Vaciar" ayuda="Vaciar este canal" desactivado={!presetCanal} onClick={() => vaciarCanal(canalActivo)} />
-                                    <BotonPedal icono="repetir" rotulo="Fábrica" ayuda="Volver al estilo de fábrica" onClick={restablecerEstiloConDeshacer} />
+                                <div class="taller-canal__botones">
+                                    <div class="ks-mando ks-mando--boton">
+                                        <KsIconoBoton etiqueta={presetCanal ? "Guardar el estilo en este canal" : "Guardar el estilo en este canal vacío"} onClick={() => setNombreCanal(presetCanal ? presetCanal.name : "")}><Icono nombre="guardar" tam={18} /></KsIconoBoton>
+                                        <span class="ks-rot">guardar</span>
+                                    </div>
+                                    <div class="ks-mando ks-mando--boton">
+                                        <KsIconoBoton etiqueta="Vaciar este canal" disabled={!presetCanal} onClick={() => vaciarCanal(canalActivo)}><Icono nombre="papelera" tam={18} /></KsIconoBoton>
+                                        <span class="ks-rot">vaciar</span>
+                                    </div>
+                                    <div class="ks-mando ks-mando--boton">
+                                        <KsIconoBoton etiqueta="Volver al estilo de fábrica" onClick={restablecerEstiloConDeshacer}><Icono nombre="repetir" tam={18} /></KsIconoBoton>
+                                        <span class="ks-rot">fábrica</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="k6-fila k6-fila--perillas">
-                                <PerillaColor etiqueta="Fondo" valor={bgStyleColor} onCambio={setBgStyleColor} />
-                                <PerillaColor etiqueta="Cuerdas" valor={gridStyleColor} onCambio={setGridStyleColor} />
-                                <PerillaColor etiqueta="Texto" valor={textStyleColor} onCambio={setTextStyleColor} />
-                                <Perilla etiqueta="Notas" sinValor valor={dotRadiusStyle} min={8} max={13} paso={1} formato={(v) => `${v} px`} onCambio={setDotRadiusStyle} />
-                                <Perilla etiqueta="Línea" sinValor valor={lineWidthStyle} min={1} max={4} paso={0.5} formato={(v) => `${String(v).replace(".", ",")} px`} onCambio={setLineWidthStyle} />
-                            </div>
-                            <div class="k6-fila k6-fila--abajo">
-                                <Conmutador
-                                    vertical
-                                    etiqueta="Diapasón"
-                                    valor={style.fretboardSkin}
-                                    onCambio={(v) => patchStyle({ fretboardSkin: v })}
-                                    opciones={[{ id: "madera", label: "Madera" }, { id: "plano", label: "Plano" }]}
-                                />
-                                {(() => {
-                                    // Una letra de un estilo antiguo (Georgia…) se enseña tal cual, no como si fuera la primera.
-                                    const fu = FONTS_LIST.find(f => f.id === fontFamilyStyle);
-                                    const nombre = fu ? fu.name.replace(/\s*\(.*\)$/, "") : String(fontFamilyStyle).split(",")[0].replace(/['"]/g, "");
-                                    return (
-                                        <Pantalla
-                                            etiqueta="Letra"
-                                            rotuloAlPasar
-                                            titulo={fu ? fu.name : nombre}
+                            <KsFilaMandos>
+                                <KsColor etiqueta="fondo" valor={bgStyleColor} onCambio={setBgStyleColor} />
+                                <KsColor etiqueta="cuerdas" valor={gridStyleColor} onCambio={setGridStyleColor} />
+                                <KsColor etiqueta="texto" valor={textStyleColor} onCambio={setTextStyleColor} />
+                                <KsPerilla etiqueta="notas" sinValor valor={dotRadiusStyle} min={8} max={13} paso={1} formato={(v) => `${v} px`} onCambio={setDotRadiusStyle} />
+                                <KsPerilla etiqueta="línea" sinValor valor={lineWidthStyle} min={1} max={4} paso={0.5} formato={(v) => `${String(v).replace(".", ",")} px`} onCambio={setLineWidthStyle} />
+                            </KsFilaMandos>
+                            <div class="ks-fila-pedal">
+                                <KsSegmentado etiqueta="Diapasón" valor={style.fretboardSkin} onCambio={(v) => patchStyle({ fretboardSkin: v })}
+                                              opciones={[{ id: "madera", label: "madera" }, { id: "plano", label: "plano" }]} />
+                                {/* Una letra de un estilo antiguo (Georgia…) se enseña tal cual, no como si fuera la primera. */}
+                                <KsPantalla etiqueta="Letra" titulo={fuenteActual ? fuenteActual.name : nombreFuente}
                                             onAnterior={() => setFontFamilyStyle(ciclar(FONTS_LIST.map(f => f.id), fontFamilyStyle, -1))}
-                                            onSiguiente={() => setFontFamilyStyle(ciclar(FONTS_LIST.map(f => f.id), fontFamilyStyle, 1))}
-                                        >
-                                            <span style={{ fontFamily: fontFamilyStyle }}>{nombre}</span>
-                                        </Pantalla>
-                                    );
-                                })()}
+                                            onSiguiente={() => setFontFamilyStyle(ciclar(FONTS_LIST.map(f => f.id), fontFamilyStyle, 1))}>
+                                    <span class="ks-lcd__letra" style={{ "--letra": fontFamilyStyle }}>{nombreFuente}</span>
+                                </KsPantalla>
                             </div>
-                        </Pedal>
+                        </KsPedal>
                     </div>
                     <CreditoSonidos corto />
                 </div>
@@ -6317,21 +6276,22 @@
 
                             {/* --- EL INSPECTOR --- */}
                             {inspectorAbierto && (
-                                <aside class="k2-inspector k6-inspector k11-pedalera" aria-label="Pedalera: ajustes del diagrama">
-                                    <div class="k-sheet-handle md:hidden"></div>
-                                    <div class="k2-inspector__cabeza k6-inspector__cabeza">
+                                <aside class="k2-inspector k6-inspector taller-inspector" aria-label="Pedalera: ajustes del diagrama">
+                                    <div class="taller-inspector__cabeza">
                                         {/* 0.8: el título con su subtítulo; si el ratón se queda
                                             3 s encima, sale qué se hace aquí (textos con voz-kharo). */}
-                                        <div class="k8-pedalera-titulo" aria-describedby="k8-pedalera-ayuda">
-                                            <h2 class="k6-inspector__titulo">Pedalera</h2>
-                                            <p class="k8-pedalera-titulo__sub">Configuración del Lado A</p>
-                                            <p id="k8-pedalera-ayuda" role="tooltip" class="k8-pedalera-titulo__ayuda">Un pedal por ajuste: afinación, etiquetas, colores y estilo de la hoja.</p>
+                                        <div class="taller-inspector__titulo" aria-describedby="taller-pedalera-ayuda">
+                                            <h2 class="ks-titulo">Pedalera</h2>
+                                            <span class="ks-rot">configuración del lado a</span>
+                                            <span id="taller-pedalera-ayuda" role="tooltip" class="ks-globo taller-inspector__ayuda">Un pedal por ajuste: afinación, etiquetas, colores y estilo de la hoja.</span>
                                         </div>
-                                        <BotonIcono icono="cerrar" etiqueta="Cerrar la pedalera" onClick={() => alternarInspector(false)} className="k2-cerrar-inspector" />
+                                        <KsIconoBoton etiqueta="Cerrar la pedalera" className="taller-cerrar" onClick={() => alternarInspector(false)}>
+                                            <Icono nombre="cerrar" tam={18} />
+                                        </KsIconoBoton>
                                     </div>
 
                                     {/* 0.6: sin pestañas. La pedalera entera, de arriba abajo. */}
-                                    <div class="k2-inspector__cuerpo k6-inspector__cuerpo">
+                                    <div class="taller-inspector__cuerpo">
                                         {piezaPedalera()}
                                     </div>
                                 </aside>

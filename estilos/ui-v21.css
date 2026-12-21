@@ -16,7 +16,6 @@
 /* 0.24: el Drone se mudó a estilos/drone.css. Aquí queda lo que usan los
  * demás modos: el título (.k21-titulo) y el rótulo (.k21-rot). */
 .k21-titulo { margin: 0; font: 400 28px/1 var(--k-font-title); text-transform: uppercase; color: var(--k-text); }
-.k21-rot { font: 600 11px var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--k-text-faint); }
 
 /* --- 0.21 · El título de cada modo, como el del Drone ------------------------- */
 .k21-modo { flex: none; }
@@ -31,7 +30,6 @@
     /* En Drops el nombre del acorde ocupa todo el ancho: el título va en su fila. */
     .k15-mesa > .k21-modo--flota { position: static; align-self: flex-start; }
 }
-
 
 /* ==========================================================================
  * 0.21 (ronda 3) · Un solo marco para todas las mesas, sin cuadrícula, y la

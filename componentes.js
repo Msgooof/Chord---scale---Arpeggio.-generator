@@ -398,6 +398,96 @@ function KsNumero({
     }
   }), sufijo && /*#__PURE__*/React.createElement("span", null, sufijo));
 }
+
+/* KsPantalla · la pantalla de un pedal: ◀ valor ▶, en VT323 (el único sitio
+ * donde va). Es para listas que se recorren (afinación, instrumento, letra).
+ * La etiqueta es su nombre accesible y su globo. `onMenu`: el clic derecho
+ * abre la lista entera. `children` sustituye al valor (p. ej. la letra con su
+ * propia fuente). */
+function KsPantalla({
+  etiqueta,
+  valor,
+  titulo,
+  onAnterior,
+  onSiguiente,
+  onMenu,
+  children
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    class: "ks-lcd",
+    role: "group",
+    "aria-label": etiqueta,
+    title: etiqueta,
+    onContextMenu: onMenu ? e => {
+      e.preventDefault();
+      onMenu(e.currentTarget.getBoundingClientRect());
+    } : undefined
+  }, onAnterior && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "aria-label": `${etiqueta}: anterior`,
+    onClick: onAnterior
+  }, "◀"), /*#__PURE__*/React.createElement("span", {
+    class: "ks-lcd__valor",
+    title: titulo || (typeof valor === "string" ? valor : undefined),
+    "aria-live": "polite"
+  }, children || valor), onSiguiente && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "aria-label": `${etiqueta}: siguiente`,
+    onClick: onSiguiente
+  }, "▶"));
+}
+
+/* KsColor · un color como perilla: el disco de la perilla, pintado del color
+ * elegido, abre el selector del sistema. Es de la obra (el diagrama): el
+ * color lo elige quien dibuja, por eso llega como variable (--c). */
+function KsColor({
+  etiqueta,
+  valor,
+  onCambio
+}) {
+  return /*#__PURE__*/React.createElement("label", {
+    class: "ks-mando ks-color"
+  }, /*#__PURE__*/React.createElement("span", {
+    class: "ks-rot"
+  }, etiqueta), /*#__PURE__*/React.createElement("span", {
+    class: "ks-color__disco",
+    style: {
+      "--c": valor
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "color",
+    value: valor,
+    onChange: e => onCambio(e.target.value),
+    "aria-label": etiqueta
+  })));
+}
+
+/* KsBandaColor · una banda del EQ de grados: una columna del color de su
+ * grado, con el número debajo. Tocarla abre el selector de color. */
+function KsBandaColor({
+  grado,
+  nombre,
+  valor,
+  onCambio
+}) {
+  return /*#__PURE__*/React.createElement("label", {
+    class: "ks-banda-color",
+    title: nombre
+  }, /*#__PURE__*/React.createElement("span", {
+    class: "ks-banda-color__barra",
+    style: {
+      "--c": valor
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "color",
+    value: valor,
+    onChange: e => onCambio(e.target.value),
+    "aria-label": `Color de ${nombre}`
+  })), /*#__PURE__*/React.createElement("span", {
+    class: "ks-banda-color__grado",
+    "aria-hidden": "true"
+  }, grado));
+}
 /* ==========================================================================
  * El pedal, versión C (aprobada el 2026-11-29): KsPedal, KsFilaMandos y
  * KsPisador. La piel está en estilos/kharo-ui.css (§12, §14 y §39).
@@ -418,17 +508,22 @@ function KsNumero({
 /* El pedal: un color plano (un color por cosa), su nombre y, si tiene, un
  * subtítulo y el LED.
  * color  el nombre de un plano: "azul", "rojo", "claro"… (var(--plano-*))
- * led    sin él no hay LED; "apagado" · "encendido" · "ahora" (lima: suena) */
+ * led    sin él no hay LED; "apagado" · "encendido" · "ahora" (lima: suena)
+ * ancho  ocupa la fila entera de la pedalera (si la pedalera va en dos columnas)
+ * id     para llegar al pedal desde fuera (scrollIntoView) */
 function KsPedal({
+  id,
   nombre,
   sub,
   color = "azul",
   led,
+  ancho,
   children,
   pisador
 }) {
   return /*#__PURE__*/React.createElement("section", {
-    class: "ks-pedal",
+    id: id,
+    class: `ks-pedal${ancho ? " ks-pedal--ancho" : ""}`,
     style: {
       "--p": `var(--plano-${color})`
     },
@@ -481,5 +576,5 @@ function KsPisador({
     "aria-hidden": "true"
   }), etiqueta);
 }
-window.KharoComponentes = { KsBoton, KsIconoBoton, KsPerilla, KsTonica, KsSegmentado, KsInterruptor, KsNumero, KsPedal, KsFilaMandos, KsPisador };
+window.KharoComponentes = { KsBoton, KsIconoBoton, KsPerilla, KsTonica, KsSegmentado, KsInterruptor, KsNumero, KsPantalla, KsColor, KsBandaColor, KsPedal, KsFilaMandos, KsPisador };
 })();

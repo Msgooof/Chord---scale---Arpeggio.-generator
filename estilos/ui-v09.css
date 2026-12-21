@@ -249,10 +249,7 @@
 
 /* --- Ampli: los tres botones del canal, en iconos ----------------------------------- */
 
-
 /* --- El afinador, bloqueado fuera de «Propia» ----------------------------------- */
-.k6-cuerdas__nota.k9-nota--fija { opacity: .55; cursor: not-allowed; }
-.k6-cuerdas__nota.k9-nota--fija:hover { background: transparent; }
 
 /* --- Las cuerdas de cada instrumento ---------------------------------------------
  * Cuántas, cómo se abren y lo gruesas que son salen de MASTILES (index.html).
@@ -315,7 +312,7 @@
 @media (prefers-reduced-motion: reduce) { .k9-conmuta__pastilla { transition: none; } }
 
 /* --- Los botones redondos del Ampli: Guardar · Vaciar · Fábrica ------------------------- */
-.k9-canal__iconos { display: flex; justify-content: center; gap: 22px; }
+
 .k9-bpedal-bloque { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
 .k9-bpedal {
     display: grid;
@@ -349,26 +346,9 @@
     text-transform: uppercase;
     color: var(--k-text-muted);
 }
-.k9-grados__lista {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    max-height: 580px;
-    overflow-y: auto;
-}
+
 /* Una fila por grado: la bola con la nota, el número del grado y la función. */
-.k9-grado {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 4px;
-    border-bottom: 1px solid var(--k-divider);
-    min-width: 0;
-}
-.k9-grado:last-child { border-bottom: 0; }
-.k9-grado__arriba { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+
 .k9-grado__bola {
     display: inline-grid;
     place-items: center;
@@ -381,8 +361,6 @@
     flex: none;
 }
 .k9-grado__bola--chica { width: 22px; height: 22px; font-size: 10px; }
-.k9-grado__num { font: 800 16px var(--k-font-ui); color: var(--k-text); min-width: 24px; text-align: left; }
-.k9-grado__funcion { font: 600 14px/1.2 var(--k-font-ui); color: var(--k-text); min-width: 0; }
 
 /* La leyenda mide lo que mide su contenido; no se estira hasta el alto de la mesa. */
 .k9-grados.k9-grados { align-self: flex-start; }

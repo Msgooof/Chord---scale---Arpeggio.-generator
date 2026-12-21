@@ -42,3 +42,46 @@ function KsNumero({ etiqueta, valor, min, max, sufijo, onCambio }) {
         </label>
     );
 }
+
+/* KsPantalla · la pantalla de un pedal: ◀ valor ▶, en VT323 (el único sitio
+ * donde va). Es para listas que se recorren (afinación, instrumento, letra).
+ * La etiqueta es su nombre accesible y su globo. `onMenu`: el clic derecho
+ * abre la lista entera. `children` sustituye al valor (p. ej. la letra con su
+ * propia fuente). */
+function KsPantalla({ etiqueta, valor, titulo, onAnterior, onSiguiente, onMenu, children }) {
+    return (
+        <div class="ks-lcd" role="group" aria-label={etiqueta} title={etiqueta}
+             onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.currentTarget.getBoundingClientRect()); } : undefined}>
+            {onAnterior && <button type="button" aria-label={`${etiqueta}: anterior`} onClick={onAnterior}>◀</button>}
+            <span class="ks-lcd__valor" title={titulo || (typeof valor === "string" ? valor : undefined)} aria-live="polite">{children || valor}</span>
+            {onSiguiente && <button type="button" aria-label={`${etiqueta}: siguiente`} onClick={onSiguiente}>▶</button>}
+        </div>
+    );
+}
+
+/* KsColor · un color como perilla: el disco de la perilla, pintado del color
+ * elegido, abre el selector del sistema. Es de la obra (el diagrama): el
+ * color lo elige quien dibuja, por eso llega como variable (--c). */
+function KsColor({ etiqueta, valor, onCambio }) {
+    return (
+        <label class="ks-mando ks-color">
+            <span class="ks-rot">{etiqueta}</span>
+            <span class="ks-color__disco" style={{ "--c": valor }}>
+                <input type="color" value={valor} onChange={(e) => onCambio(e.target.value)} aria-label={etiqueta} />
+            </span>
+        </label>
+    );
+}
+
+/* KsBandaColor · una banda del EQ de grados: una columna del color de su
+ * grado, con el número debajo. Tocarla abre el selector de color. */
+function KsBandaColor({ grado, nombre, valor, onCambio }) {
+    return (
+        <label class="ks-banda-color" title={nombre}>
+            <span class="ks-banda-color__barra" style={{ "--c": valor }}>
+                <input type="color" value={valor} onChange={(e) => onCambio(e.target.value)} aria-label={`Color de ${nombre}`} />
+            </span>
+            <span class="ks-banda-color__grado" aria-hidden="true">{grado}</span>
+        </label>
+    );
+}

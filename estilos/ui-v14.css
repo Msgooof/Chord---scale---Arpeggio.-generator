@@ -17,20 +17,6 @@
 }
 
 /* --- El escenario ------------------------------------------------------------- */
-.k14-escenario {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 18px 16px 16px;
-    border-radius: var(--k-radius-xl);
-    background-color: var(--k-surface);
-    border: 1px solid var(--k-divider);
-}
 
 /* El nombre: lo primero que se lee. Lima solo aquí, como acento. */
 .k14-nombre { display: flex; align-items: baseline; justify-content: center; gap: 12px; min-height: 64px; }
@@ -53,33 +39,7 @@
 /* Las notas se apagan solas por su opacidad: sin transiciones encima. */
 .k14-mastil svg * { transition: none !important; }
 
-.k14-completa-boton {
-    position: absolute;
-    top: 12px; right: 12px;
-    display: grid; place-items: center;
-    width: 38px; height: 38px;
-    border: 1px solid var(--k-divider);
-    border-radius: var(--k-radius-md);
-    background-color: var(--k-surface-raised);
-    color: var(--k-text);
-    cursor: pointer;
-    transition: opacity .3s;
-}
-.k14-completa-boton:hover { border-color: var(--k-border); }
-.k14-completa-boton:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
-
 /* --- Los mandos ----------------------------------------------------------------- */
-.k14-mandos {
-    width: 100%;
-    max-width: 980px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-.k14-mandos__fila { display: flex; align-items: center; gap: 16px; }
-.k14-escuchar { width: 56px; height: 56px; flex: none; }
-.k14-estado { font: 700 11px var(--k-font-ui); letter-spacing: .12em; text-transform: uppercase; color: #FF9440; }
 
 /* El medidor, en la pantalla LCD de la pedalera. La raya es la puerta. */
 .k14-medidor {
@@ -95,21 +55,6 @@
 .k14-medidor__puerta { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background-color: #FF9440; }
 
 .k14-error { margin: 0; padding: 10px 12px; border-radius: var(--k-radius-md); background-color: var(--k-surface-raised); color: var(--k-danger); font-size: var(--k-text-sm); }
-
-.k14-rejilla {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px 20px;
-    align-items: start;
-}
-.k14-campo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.k14-campo--ancho { align-items: stretch; }
-.k14-campo select { width: 100%; max-width: 100%; }
-.k14-campo input[type="range"] { width: 100%; accent-color: var(--k-marker); }
-.k14-campo .k13-ajuste__extremos { grid-column: auto; }
-.k14-seguir { align-self: flex-start; }
-.k14-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-.k14-acciones .k10-boton:disabled { opacity: .45; cursor: default; }
 
 /* El diagnóstico: lo que oye Kharo, en la pantalla LCD de la pedalera. */
 .k14-diag {
@@ -139,22 +84,13 @@
     background-color: #000;
     justify-content: center;
 }
-.k14--completa .k14-escenario {
-    max-width: none;
-    height: 100%;
-    justify-content: center;
-    gap: 3vh;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-}
+
 .k14--completa .k14-nombre { min-height: 0; }
 .k14--completa .k14-nombre__grande { font-size: clamp(64px, 16vh, 180px); }
 .k14--completa .k14-mastil svg { max-width: 96vw; max-height: 68vh; }
-.k14--completa .k14-completa-boton { background-color: rgba(255, 255, 255, .08); border-color: transparent; color: #fff; }
+
 /* Quieta: sin ratón ni botón a la vista. */
 .k14--quieta { cursor: none; }
-.k14--quieta .k14-completa-boton { opacity: 0; pointer-events: none; }
 
 /* --- El botón de la barra mientras escucha ----------------------------------------- */
 .k14-oye { animation: k14-oye 1.6s ease-in-out infinite; }
@@ -166,7 +102,7 @@
 
 @media (max-width: 767px) {
     .k14 { padding: 10px; gap: 12px; }
-    .k14-escenario { padding: 12px 8px; }
+    
     .k14-nombre { min-height: 52px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -178,17 +114,6 @@
  * ========================================================================== */
 
 /* La cabecera: Mástil · Afinador, el botón de escuchar y el medidor. */
-.k14-cabeza {
-    width: 100%;
-    max-width: 980px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px 16px;
-}
-.k14-cabeza .k14-escuchar { width: 46px; height: 46px; }
-.k14-nota-campo { color: var(--k-text-faint); font-size: 11px; }
 
 /* --- El afinador --------------------------------------------------------------- */
 .k14-afinador { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -227,41 +152,9 @@
 .k14-cuerda--on { background-color: #FF9440; border-color: #FF9440; color: #1A1206; }
 .k14-cuerda--on small { color: #1A1206; }
 .k14-cuerda--lista:not(.k14-cuerda--on) { background-color: var(--k6-lcd); color: var(--k6-lcd-ink); border-color: var(--k6-lcd); }
-.k14-afinador .k14-rejilla { width: 100%; }
 
 /* --- «Enséñale tu guitarra» ------------------------------------------------------ */
-.k14-cal {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 16px;
-    border-radius: var(--k-radius-lg);
-    background-color: var(--k-surface);
-    border: 1px solid var(--k-divider);
-}
-.k14-cal--quieta { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-.k14-cal__orden { margin: 0; font: 600 17px/1.35 var(--k-font-ui); color: var(--k-text); }
-.k14-cal__orden b { color: #FF9440; }
-.k14-cal__ayuda { margin: 4px 0 0; font-size: var(--k-text-sm); color: var(--k-text-muted); max-width: 60ch; }
-.k14-cal__cuerdas { display: flex; gap: 6px; }
-.k14-cal__cuerda {
-    position: relative;
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 6px 0 10px;
-    text-align: center;
-    border-radius: var(--k-radius-sm);
-    background-color: var(--k6-lcd);
-    color: var(--k6-lcd-dim);
-    font: 700 13px var(--k-font-ui);
-    overflow: hidden;
-}
-.k14-cal__cuerda i { position: absolute; left: 0; bottom: 0; height: 4px; background-color: #FF9440; transition: width .2s; }
-.k14-cal__cuerda--ahora { color: var(--k6-lcd-ink); outline: 2px solid #FF9440; outline-offset: -2px; }
-.k14-cal__cuerda--lista { color: var(--k6-lcd-ink); }
-.k14-cal__cuerda--lista i { background-color: var(--k6-lcd-ink); }
-.k14-cal__paso { font: 700 11px var(--k-font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--k-text-muted); align-self: center; margin-right: auto; }
-.k14-cal .k10-boton:disabled { opacity: .45; cursor: default; }
+
 .k14-aviso-canal { padding: 0; border: 0; background: none; color: #FF9440; font: 600 12px var(--k-font-ui); text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ==========================================================================
@@ -311,7 +204,7 @@
     max-height: none;
     height: auto !important;
 }
-.k14-mesa .k9-ventana, .k14-mesa > .flex { flex: none; width: 100%; max-width: 900px; }
+.k14-mesa > .flex { flex: none; width: 100%; max-width: 900px; }
 .k14-mesa__botones { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; gap: 6px; }
 .k14-mesa__boton {
     display: grid; place-items: center;
@@ -495,10 +388,4 @@
 }
 
 /* --- 0.14 · Pedal Escala: Básico / Avanzado --------------------------------------------- */
-.k16-escala { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.k16-escala .k9-conmuta { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.k16-escala .k9-conmuta__op { min-width: 0; padding: 0 6px; font-size: 12px; white-space: nowrap; }
-.k16-escala .k9-conmuta__pastilla { width: calc((100% - 6px) / 2); }
-.k16-escala .k9-conmuta:has(> button:nth-of-type(3)) .k9-conmuta__pastilla { width: calc((100% - 6px) / 3); }
-.k16-escala .k9-conmuta:has(> button:nth-of-type(4)) .k9-conmuta__pastilla { width: calc((100% - 6px) / 4); }
-.k16-escala .k9-conmuta-bloque, .k16-escala .k9-conmuta { width: 100%; }
+

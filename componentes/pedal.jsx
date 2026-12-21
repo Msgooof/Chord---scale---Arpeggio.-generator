@@ -18,10 +18,12 @@
 /* El pedal: un color plano (un color por cosa), su nombre y, si tiene, un
  * subtítulo y el LED.
  * color  el nombre de un plano: "azul", "rojo", "claro"… (var(--plano-*))
- * led    sin él no hay LED; "apagado" · "encendido" · "ahora" (lima: suena) */
-function KsPedal({ nombre, sub, color = "azul", led, children, pisador }) {
+ * led    sin él no hay LED; "apagado" · "encendido" · "ahora" (lima: suena)
+ * ancho  ocupa la fila entera de la pedalera (si la pedalera va en dos columnas)
+ * id     para llegar al pedal desde fuera (scrollIntoView) */
+function KsPedal({ id, nombre, sub, color = "azul", led, ancho, children, pisador }) {
     return (
-        <section class="ks-pedal" style={{ "--p": `var(--plano-${color})` }} aria-label={nombre}>
+        <section id={id} class={`ks-pedal${ancho ? " ks-pedal--ancho" : ""}`} style={{ "--p": `var(--plano-${color})` }} aria-label={nombre}>
             <div class="ks-pedal__cabeza">
                 {sub
                     ? <div><span class="ks-pedal__nombre">{nombre}</span><span class="ks-pedal__sub">{sub}</span></div>

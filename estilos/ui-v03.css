@@ -16,8 +16,6 @@
     --k3-aviso-suave: rgba(245, 158, 11, 0.16);
 }
 
-
-
 /* ==========================================================================
  * LA BIBLIOTECA
  * ========================================================================== */
@@ -206,8 +204,7 @@
 }
 :root[data-theme="oscuro"] .k3-mini { background-color: var(--k-surface-raised); }
 .k3-mini svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
-.k3-mini--tab { padding: var(--k-space-2) 0 var(--k-space-2) var(--k-space-2); place-items: center start; background-color: #fff; }
-.k3-mini--tab svg, .k3-mini-tab { width: 100%; height: 100%; }
+
 .k3-mini--cancion { background-color: var(--k-bg-deep); place-items: center; }
 .k3-mini__acordes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 var(--k-space-2); }
 .k3-mini__acorde {
@@ -413,121 +410,11 @@
 /* ==========================================================================
  * TABLATURAS
  * ========================================================================== */
-.k3-tab__rejilla {
-    display: grid;
-    gap: var(--k-space-4);
-    padding: var(--k-space-3);
-    max-width: 1640px;
-    margin: 0 auto;
-}
-@media (min-width: 768px) { .k3-tab__rejilla { padding: var(--k-space-4) var(--k-space-5) var(--k-space-6); } }
+
 /* La hoja manda: es donde se escribe. En el teléfono va primero y la paleta
  * debajo; en escritorio la paleta es una columna angosta a la izquierda. */
-.k3-tab__hoja { order: -1; display: grid; gap: var(--k-space-3); align-content: start; min-width: 0; }
-.k3-tab__paleta { display: grid; gap: var(--k-space-3); align-content: start; min-width: 0; }
-@media (min-width: 1024px) {
-    .k3-tab__rejilla { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); align-items: start; }
-    .k3-tab__hoja { order: 0; }
-    .k3-tab__paleta { position: sticky; top: 150px; max-height: calc(100vh - 170px); overflow-y: auto; padding-right: 4px; }
-}
-.k3-tab__barra {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--k-space-2) var(--k-space-3);
-    padding: var(--k-space-2) var(--k-space-3);
-}
-.k3-tab__estado {
-    flex: 1 1 260px;
-    margin: 0;
-    font-size: var(--k-text-sm);
-    font-weight: 600;
-    color: var(--k-text);
-    font-variant-numeric: tabular-nums;
-}
-.k3-chip-aviso { background-color: var(--k3-aviso-suave) !important; color: var(--k3-aviso) !important; }
-.k3-chip-peligro { background-color: rgba(196, 33, 62, 0.12) !important; color: var(--k-danger) !important; }
-.k3-tab__lienzo {
-    border-radius: 8px;
-    outline: none;
-}
-.k3-tab__lienzo:focus-visible { box-shadow: 0 0 0 3px var(--k-accent); }
-.k3-tab__lienzo:not(:focus-within) [data-no-exportar] { opacity: 0.55; }
-.k3-tab-hoja--editable { cursor: text; }
 
 /* --- La paleta -------------------------------------------------------------------- */
-.k3-paleta__fila {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: var(--k-space-3);
-}
-.k3-paleta__boton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: var(--k-touch);
-    min-height: var(--k-touch);
-    padding: 0 12px;
-    border-radius: var(--k-radius-md);
-    border: 1px solid var(--k-divider);
-    background-color: var(--k-surface-raised);
-    color: var(--k-text);
-    font-size: var(--k-text-sm);
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color .1s, border-color .1s, color .1s;
-}
-@media (min-width: 1024px) { .k3-paleta__boton { min-height: 38px; min-width: 38px; } }
-.k3-paleta__boton:hover { border-color: var(--k-border); }
-.k3-paleta__boton--activo, .k3-paleta__boton--activo:hover {
-    background-color: var(--k-accent);
-    border-color: var(--k-accent);
-    color: var(--k-accent-ink);
-}
-.k3-paleta__boton--ancho { flex: 1 1 100%; }
-
-.k3-trastes {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: var(--k-space-3);
-}
-.k3-trastes__boton {
-    min-height: var(--k-touch);
-    border-radius: var(--k-radius-md);
-    border: 1px solid var(--k-divider);
-    background-color: var(--k-surface-raised);
-    color: var(--k-text);
-    font-size: var(--k-text-md);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-}
-.k3-trastes__boton:hover { border-color: var(--k-border); }
-.k3-trastes__boton:active { background-color: var(--k-accent); color: var(--k-accent-ink); }
-.k3-flechas .k3-paleta__boton { flex: 1; }
-
-.k3-datos { display: grid; gap: var(--k-space-3); }
-.k3-atajos {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 6px var(--k-space-3);
-    margin: 0;
-    font-size: var(--k-text-sm);
-}
-.k3-atajos dt {
-    font-family: var(--k-font-mono);
-    font-weight: 700;
-    color: var(--k-text);
-    white-space: nowrap;
-}
-.k3-atajos dd { margin: 0; color: var(--k-text-muted); }
 
 /* En el teléfono, todo lo que se toca mide 44 px. */
 @media (max-width: 767px) {

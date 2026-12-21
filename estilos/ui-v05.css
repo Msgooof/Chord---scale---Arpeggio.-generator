@@ -4,16 +4,6 @@
  * lo que suena va en una píldora pegada al mástil.
  * ============================================================================= */
 
-.k5-barra { justify-content: space-between; }
-.k5-barra .k2-barra-accion__fin { margin-left: 0; }
-
-.k5-sep {
-    width: 1px;
-    align-self: stretch;
-    margin: 6px var(--k-space-1);
-    background-color: var(--k-divider);
-}
-
 /* --- El botón partido -------------------------------------------------------- */
 .k5-partido { display: inline-flex; align-items: stretch; }
 .k5-partido__principal {

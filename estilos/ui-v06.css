@@ -116,11 +116,6 @@
     gap: 10px 12px;
 }
 .k6-fila > .k6-selector { flex: 1 1 140px; }
-.k6-fila--abajo { align-items: flex-end; }
-.k6-fila--perillas { justify-content: space-between; }
-
-.k6-nota { margin: 0; font-size: var(--k-text-xs); color: var(--k-text-muted); }
-.k6-nota--aviso { color: var(--k-text); }
 
 /* --- La pantalla (visor ◀ valor ▶) ------------------------------------------- */
 .k6-pantalla-bloque { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -160,33 +155,9 @@
     cursor: pointer;
 }
 .k6-pantalla__flecha:hover { background-color: rgba(172, 236, 0, .12); }
-.k6-pantalla__flecha:focus-visible,
-.k6-cuerdas__nota:focus-visible,
-.k6-pantalla--escribe input:focus-visible { outline: 2px solid var(--k6-lcd-ink); outline-offset: -2px; }
+.k6-pantalla__flecha:focus-visible { outline: 2px solid var(--k6-lcd-ink); outline-offset: -2px; }
 
 /* Las cuerdas del afinador: cada letra es un campo. */
-.k6-cuerdas {
-    display: flex;
-    gap: 2px;
-    padding: 4px;
-    border-radius: 8px;
-    background-color: var(--k6-lcd);
-}
-.k6-cuerdas__nota {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 30px;
-    padding: 0;
-    border: 0;
-    border-radius: 5px;
-    background: transparent;
-    color: var(--k6-lcd-ink);
-    font-family: var(--k-font-ui);
-    font-size: 15px;
-    font-weight: 700;
-    text-align: center;
-}
-.k6-cuerdas__nota:hover { background-color: rgba(172, 236, 0, .12); }
 
 /* --- La perilla ------------------------------------------------------------- */
 .k6-perilla { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 48px; }
@@ -328,7 +299,6 @@
 .k6-color__muestra:focus-within,
 .k6-banda__barra:focus-within { outline: 2px solid var(--k-accent); outline-offset: 3px; }
 
-.k6-eq { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .k6-banda { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
 .k6-banda__barra {
     position: relative;
@@ -374,27 +344,6 @@
 .k6-pisador--on .k6-pisador__boton { background-color: var(--k-marker); }
 
 /* --- El estado del recorrido y los botones pequeños ---------------------------- */
-.k6-estado {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: var(--k-text-xs);
-    color: var(--k-text-muted);
-}
-.k6-boton-chico {
-    padding: 5px 10px;
-    border: 1.5px solid currentColor;
-    border-radius: var(--k-radius-pill);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-}
-.k6-boton-chico:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
 
 /* --- El ampli: el pedal oscuro del final ------------------------------------------ */
 .k6-pedal--ampli {
@@ -405,35 +354,10 @@
     box-shadow: 0 3px 0 rgba(0, 0, 0, .35);
 }
 .k6-pedal--ampli .k6-pedal__sub,
-.k6-pedal--ampli .k6-rotulo,
-.k6-pedal--ampli .k6-nota { color: var(--k-text-faint); }
+.k6-pedal--ampli .k6-rotulo { color: var(--k-text-faint); }
 .k6-pedal--ampli .k6-perilla__boton,
 .k6-pedal--ampli .k6-palanca__brazo { background-color: var(--k-text); }
 .k6-pedal--ampli .k6-perilla__valor { color: var(--k-bg); }
-.k6-pedal--ampli .k6-fila--abajo > .k6-pantalla-bloque { flex: 1; }
-
-.k6-canal { display: flex; flex-direction: column; gap: 8px; }
-.k6-canal .k6-pantalla { min-height: 40px; font-size: 13px; }
-.k6-canal__n {
-    margin-right: 8px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background-color: var(--k6-lcd-ink);
-    color: var(--k6-lcd);
-}
-.k6-canal__acciones { display: flex; flex-wrap: wrap; gap: 6px; }
-.k6-pantalla--escribe { padding-left: 8px; }
-.k6-pantalla--escribe input {
-    flex: 1;
-    min-width: 0;
-    height: 30px;
-    border: 0;
-    border-bottom: 1.5px dashed var(--k6-lcd-dim);
-    background: transparent;
-    color: var(--k6-lcd-ink);
-    font: inherit;
-}
-.k6-pantalla--escribe input::placeholder { color: var(--k6-lcd-dim); }
 
 /* --- Teléfono: todo un poco más grande para el dedo ------------------------------------ */
 @media (max-width: 767px) {
@@ -443,7 +367,7 @@
     .k6-perilla__boton::after { transform-origin: 50% 17px; height: 14px; }
     .k6-pisador { min-height: 48px; }
     .k6-pantalla__flecha { width: 36px; height: 36px; }
-    .k6-dock .k2-dock__boton span { font-size: 10px; }
+    
 }
 
 /* ==========================================================================
@@ -599,35 +523,9 @@
     text-transform: uppercase;
     color: var(--k-text-muted);
 }
-.k8-pedalera-titulo__ayuda {
-    position: absolute;
-    left: 0;
-    top: calc(100% + 8px);
-    z-index: 5;
-    width: max-content;
-    max-width: 300px;
-    margin: 0;
-    padding: var(--k-space-2) var(--k-space-3);
-    border-radius: var(--k-radius-md);
-    background-color: var(--k-surface-raised);
-    border: 1px solid var(--k-divider);
-    box-shadow: var(--k-shadow-float);
-    font-size: var(--k-text-sm);
-    line-height: 1.4;
-    color: var(--k-text);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-4px);
-    pointer-events: none;
-    transition: opacity .15s, transform .15s, visibility 0s .15s;
-}
+
 /* Sale al instante al pasar el ratón (o llegar con el teclado) y se va igual. */
-.k8-pedalera-titulo:hover .k8-pedalera-titulo__ayuda {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: opacity .12s, transform .12s, visibility 0s 0s;
-}
+
 @media (max-width: 767px) {
-    .k8-pedalera-titulo__sub, .k8-pedalera-titulo__ayuda { display: none; }
+    .k8-pedalera-titulo__sub { display: none; }
 }

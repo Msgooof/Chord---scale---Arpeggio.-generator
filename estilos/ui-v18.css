@@ -106,7 +106,7 @@
 .k18-tarjeta__titulo { padding: 0 14px; font: 400 19px/1.15 var(--k-font-title); letter-spacing: .01em; }
 .k18-tarjeta__obj { padding: 0 14px; font-size: 13px; line-height: 1.4; color: var(--k-text-muted); }
 .k18-tarjeta__meta { padding: 0 14px; font-size: 12px; color: var(--k-text-faint); }
-.k18-tarjeta__hecho { margin: 2px 14px 0; align-self: flex-start; padding: 3px 8px; border-radius: var(--k-radius-pill); background: #ACEC00; color: #101114; font: 700 11px var(--k-font-ui); }
+
 .k18-crear {
     margin-top: 34px; padding: 18px 20px; border-radius: var(--k-radius-lg);
     border: 1.5px dashed var(--k-border); color: var(--k-text-muted); display: flex; flex-direction: column; gap: 4px; max-width: 640px;

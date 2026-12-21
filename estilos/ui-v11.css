@@ -152,7 +152,7 @@
 .k11-trazos i.k11-t--p { background-color: #E9B50E; color: var(--k-marker-ink); }
 
 /* --- El centro ------------------------------------------------------------------------ */
-.k11-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+
 .k11-columna { max-width: 920px; margin: 0 auto; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
 
 .k11-panel {
@@ -166,7 +166,6 @@
 }
 .k11-panel__t { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .k11-panel__ayuda { font-size: 12px; color: var(--k-text-muted); }
-
 
 /* La mesa: el papel sobre una cuadrícula, como en Prime 0.8. */
 .k11-mesa {
@@ -956,19 +955,15 @@ body.k11-arrastrando, body.k11-arrastrando * { cursor: grabbing !important; user
 .k11-pedalera #k6-pedal-ampli { --p: var(--k11-claro); }
 .k11-pedalera .k9-tonica__nota { color: var(--k11-tinta); }
 .k11-pedalera .k9-tonica__nota--on { background-color: var(--k11-tinta); color: var(--k11-claro); }
-.k11-pedalera .k6-boton-chico { color: var(--k11-tinta); }
 
 /* La letra de las pantallas: pixelada, como un visor de cristal líquido. */
-.k11-pedalera .k6-pantalla,
-.k11-pedalera .k6-cuerdas__nota {
+.k11-pedalera .k6-pantalla {
     font-family: "VT323", var(--k-font-mono, monospace);
     font-weight: 400;
     letter-spacing: .03em;
 }
 .k11-pedalera .k6-pantalla { font-size: 17px; line-height: 1; }
 .k11-pedalera .k6-pantalla__valor small { font-size: 13px; letter-spacing: .04em; margin-top: 1px; }
-.k11-pedalera .k11-pedalera .k6-cuerdas__nota { font-size: 20px; }
-.k11-pedalera .k6-canal .k6-pantalla { font-size: 18px; }
 
 /* El imán de la pista */
 .k11-iman { background: transparent; border: 1px solid var(--k-border); color: var(--k-text-muted); }
