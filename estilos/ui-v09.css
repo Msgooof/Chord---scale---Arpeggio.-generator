@@ -390,13 +390,13 @@
 /* --- Las letras del diagrama (selector «Letra» del Ampli) ---------------------------------
  * Sólo sans-serif libres (OFL), en vendor/fonts/, subconjunto latino. Las
  * letras variables llevan el rango de pesos en una sola declaración. */
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('vendor/fonts/Inter-400-800.woff2') format('woff2'); }
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('vendor/fonts/Montserrat-400-800.woff2') format('woff2'); }
-@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('vendor/fonts/Poppins-400.woff2') format('woff2'); }
-@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('vendor/fonts/Poppins-700.woff2') format('woff2'); }
-@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('vendor/fonts/SpaceGrotesk-400-700.woff2') format('woff2'); }
-@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('vendor/fonts/Oswald-400-700.woff2') format('woff2'); }
-@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('vendor/fonts/Nunito-400-800.woff2') format('woff2'); }
-@font-face { font-family: 'Josefin Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('vendor/fonts/JosefinSans-400-700.woff2') format('woff2'); }
-@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 400; font-display: swap; src: url('vendor/fonts/BarlowCondensed-400.woff2') format('woff2'); }
-@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('vendor/fonts/BarlowCondensed-700.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('../vendor/fonts/Inter-400-800.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('../vendor/fonts/Montserrat-400-800.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('../vendor/fonts/Poppins-400.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('../vendor/fonts/Poppins-700.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('../vendor/fonts/SpaceGrotesk-400-700.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('../vendor/fonts/Oswald-400-700.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('../vendor/fonts/Nunito-400-800.woff2') format('woff2'); }
+@font-face { font-family: 'Josefin Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('../vendor/fonts/JosefinSans-400-700.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 400; font-display: swap; src: url('../vendor/fonts/BarlowCondensed-400.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('../vendor/fonts/BarlowCondensed-700.woff2') format('woff2'); }

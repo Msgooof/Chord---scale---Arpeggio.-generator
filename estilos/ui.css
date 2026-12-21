@@ -30,7 +30,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('vendor/fonts/FjallaOne-Regular.ttf') format('truetype');
+    src: url('../vendor/fonts/FjallaOne-Regular.ttf') format('truetype');
 }
 
 /* --- Base ---------------------------------------------------------------- */

@@ -1,0 +1,33 @@
+/* Lo único que queda aquí es la animación del halo de nota pulsada:
+   pertenece a la interacción con el DIAGRAMA, no a la piel de la app,
+   así que no es territorio del sistema de diseño. */
+@keyframes audioPulse {
+    0% {
+        r: 10px;
+        opacity: 0.9;
+        stroke-width: 1px;
+    }
+    100% {
+        r: 28px;
+        opacity: 0;
+        stroke-width: 3px;
+    }
+}
+.audio-pulse-ring {
+    animation: audioPulse 0.4s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+/* 0.5: la onda de cada nota que suena. Dos anillos que se abren y
+   se apagan; el segundo sale un poco después, como el eco. */
+@keyframes k5Onda {
+    0%   { r: 9px;  opacity: .4; stroke-width: 2.5px; }
+    100% { r: 34px; opacity: 0;   stroke-width: .5px; }
+}
+.k5-onda__anillo {
+    r: 9px;
+    opacity: 0;
+    animation: k5Onda .8s cubic-bezier(.15, .7, .35, 1) forwards;
+}
+.k5-onda__anillo--eco { animation-delay: .18s; stroke-opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+    .k5-onda__anillo { animation-duration: .01s; }
+}
