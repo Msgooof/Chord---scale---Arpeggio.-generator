@@ -1,0 +1,131 @@
+/* ==========================================================================
+ * drops.css · lo propio de Drops (0.24, sexta pantalla mudada).
+ *
+ * El armazón (tira, lista, cabecera, pedalera) es el de ejercicios.css y
+ * banda.css. Aquí: los cuadritos con su dibujo, la caída de las voces, los
+ * filtros, el mástil en sus cuatro vistas y la tira de formas.
+ * El lima es solo la forma que suena. Solo tokens.
+ * ========================================================================== */
+
+/* --- Los cuatro drops ------------------------------------------------------------- */
+.dr-tira { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
+.dr-tira button { height: 66px; align-content: center; gap: 6px; font: 600 14px/1 var(--k-font-ui); }
+.dr-ico { width: 34px; height: 28px; overflow: visible; }
+.dr-ico rect { fill: currentColor; transition: transform 320ms var(--mv-rebote); }
+.dr-tira button:hover .dr-ico__baja { transform: translateY(-13px); }
+
+/* --- La caída: las cuatro voces, y la que baja una octava ---------------------------- */
+.dr-caida { flex: none; margin: 0; padding: 10px 12px 12px; background: var(--blanco); color: var(--tinta); }
+.dr-caida svg { display: block; width: 100%; max-height: 176px; font: 700 11px var(--k-font-ui); text-anchor: middle; }
+.dr-caida__piso { stroke: var(--tinta); stroke-width: 1.5; }
+.dr-caida__hueco { fill: var(--blanco); stroke: var(--tinta); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.dr-caida__hilo { stroke: var(--tinta); stroke-width: 2; }
+.dr-caida__voz { transition: transform 420ms var(--mv-rebote); }
+.dr-caida figcaption { margin-top: 6px; font-size: 14px; line-height: 1.3; }
+.dr-caida figcaption b { font-weight: 700; }
+
+/* --- Los filtros ---------------------------------------------------------------------- */
+.dr-bloque { flex: none; margin-top: 14px; }
+.ej-lista__items .dr-bloque .ks-titulo { margin: 0 0 4px; padding: 0 0 0 12px; color: var(--k-text); font: 400 19px/1.05 var(--k-font-title); }
+.dr-filtro { grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px 6px; font-size: 15px; }
+.dr-filtro i { width: 14px; height: 14px; }
+.dr-filtro > span { white-space: nowrap; }
+.dr-filtro small { margin-left: 8px; font-size: 14px; opacity: .75; }
+.dr-filtro b { font: 400 16px/1 var(--k-font-title); }
+.dr-filtro.ej-it--on { background: var(--c); }
+.dr-filtro.ej-it--on small { opacity: 1; }
+
+/* --- La hoja --------------------------------------------------------------------------- */
+.dr-pag { display: flex; flex-direction: column; }
+.dr-pag > * { flex: none; }
+.dr-acorde .ks-titulo { font-size: clamp(34px, 4vw, 54px); text-transform: none; white-space: nowrap; }
+.dr-paso b { width: 40px; }
+.dr-paso button { font-size: 16px; }
+.dr-paso button:disabled { opacity: .35; cursor: default; }
+.dr-paso small { min-width: 36px; }
+.dr-dato { margin: 0; min-height: 20px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.dr-dato span { display: inline-block; animation: ks-funde 220ms; }
+.dr-prog { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
+.dr-prog button { flex: 1 0 auto; min-width: 72px; min-height: 52px; padding: 8px 12px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border: 0; background: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); color: var(--k-text); cursor: pointer; transition: background-color 160ms, color 160ms; animation: ej-casc 260ms var(--mv-panel) calc(var(--k) * 24ms) backwards; }
+.dr-prog button b { font: 400 24px/1 var(--k-font-title); }
+.dr-prog button small { font: 600 14px/1 var(--k-font-ui); }
+.dr-prog button:hover { background: color-mix(in srgb, var(--k-text) 16%, var(--k-bg)); }
+.dr-prog button[aria-pressed="true"] { background: var(--c); color: var(--tinta); }
+
+.dr-pag > .dr-mesa { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.dr-mesa--mapa, .dr-mesa--varios { overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; }
+.dr-neck { flex: 1 1 0; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; background: var(--blanco); animation: dr-entra 320ms var(--mv-panel) calc(var(--k, 0) * 60ms) backwards; }
+@keyframes dr-entra { from { opacity: 0; transform: translateX(48px); } }
+.dr-neck svg { width: min(100cqw, calc(100cqh * var(--dr-ratio, 2.4))) !important; height: auto !important; transition: none !important; }
+/* Con un solo mástil, su hoja mide lo que él; lo que sobra es para las formas. */
+.dr-pag > .dr-mesa--juntos { flex: 0 1 auto; }
+.dr-mesa--juntos .dr-neck { flex: 0 1 auto; aspect-ratio: var(--dr-ratio, 2.4); }
+.dr-neck--ancho { flex: none; container-type: normal; display: block; }
+.dr-neck--ancho svg { display: block; width: 100% !important; }
+.dr-juego { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 74px minmax(0, 1fr); background: var(--blanco); color: var(--tinta); }
+.dr-juego .ks-titulo { align-self: center; margin: 0; padding-left: 12px; color: inherit; font-size: 18px; }
+.dr-nada { margin: 0; padding: 10px 0; font-size: 15px; color: var(--k-text-muted); }
+
+/* La tira de formas: el color de su grupo arriba; la que suena, en lima. */
+.dr-pag > .dr-formas { flex: 1 0 168px; height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); align-content: start; gap: 2px; overflow-y: auto; scrollbar-width: thin; }
+.dr-forma { position: relative; display: grid; grid-template-rows: auto auto; padding: 0; border: 0; background: var(--blanco); color: var(--tinta); font: 600 14px/1.1 var(--k-font-ui); text-align: left; cursor: pointer; animation: ej-casc 260ms var(--mv-panel) calc(min(var(--k), 12) * 24ms) backwards; }
+.dr-forma::before { content: ""; height: 6px; background: var(--f); transition: height 200ms var(--mv-rebote); }
+.dr-forma:hover::before { height: 12px; }
+.dr-forma svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.dr-forma > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; padding: 8px 8px 6px; transition: background-color 160ms; }
+.dr-forma small { font-size: 14px; font-weight: 400; }
+.dr-forma[aria-pressed="true"] > span { background: var(--c); }
+.dr-forma.dr-forma--suena > span { background: var(--k-marker); }
+
+/* --- El mapa ------------------------------------------------------------------------------ */
+.dr-mapa { display: grid; gap: 4px; padding-bottom: 12px; }
+.dr-mapa__fila { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; }
+.dr-mapa__mastil { position: sticky; top: 0; z-index: 2; background: var(--k-bg); padding-bottom: 6px; }
+.dr-mapa__rot { font: 600 14px/1 var(--k-font-ui); font-variant-numeric: tabular-nums; color: var(--k-text); }
+.dr-mapa__grupo { display: grid; gap: 2px; padding: 8px 0 6px; }
+.dr-mapa__grupo .ks-titulo { margin: 0 0 4px; font-size: 18px; }
+.dr-mapa__grupo--on .ks-titulo { justify-self: start; margin-left: -8px; padding: 5px 8px 3px; background: var(--c); color: var(--tinta); }
+.dr-mapa__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dr-mapa__franja { fill: color-mix(in srgb, var(--k-text) 7%, var(--k-bg)); }
+.dr-pastilla { cursor: pointer; outline: none; }
+.dr-pastilla__cuerpo { transform-box: fill-box; transform-origin: center; transition: opacity 140ms, transform 200ms var(--mv-rebote); }
+.dr-mapa__grupo:not(.dr-mapa__grupo--on) .dr-pastilla__cuerpo { opacity: .55; }
+.dr-mapa .dr-pastilla--fuera .dr-pastilla__cuerpo { opacity: .15; }
+.dr-mapa .dr-pastilla:is(:hover, :focus-visible) .dr-pastilla__cuerpo { opacity: 1; transform: scaleY(1.5); }
+.dr-mapa .dr-pastilla--on .dr-pastilla__cuerpo { opacity: 1; transform: scaleY(1.5); stroke: var(--k-text); stroke-width: 2; }
+.dr-mapa .dr-pastilla--suena .dr-pastilla__cuerpo { fill: var(--k-marker) !important; }
+.dr-cerca { fill: var(--k-text); }
+.dr-punto { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--k-text); }
+
+/* --- Varios mástiles ------------------------------------------------------------------------ */
+.dr-varios { display: grid; gap: 14px; padding-bottom: 12px; }
+.dr-varios > .ks-boton { justify-self: start; }
+.dr-carta { animation: ej-casc 260ms var(--mv-panel) calc(var(--k) * 40ms) backwards; }
+.dr-carta header { display: flex; align-items: stretch; background: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); color: var(--k-text); transition: background-color 160ms; }
+.dr-carta--on header { background: var(--c); color: var(--tinta); }
+.dr-carta--on header button { color: var(--tinta); }
+.dr-carta__elige { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; padding: 10px 12px 6px; border: 0; background: transparent; color: inherit; font: 600 14px/1.2 var(--k-font-ui); text-align: left; cursor: pointer; }
+.dr-carta__elige b { font: 400 24px/1 var(--k-font-title); }
+
+/* Cuatro vistas en un pedal de 300 px: los nombres enteros. */
+.drops .ks-pedal .ks-opcion { padding-left: 4px; padding-right: 4px; }
+.dr-salida { display: flex; gap: 2px; }
+.dr-salida .ks-boton { flex: 1; }
+
+/* --- Pantallas bajas y teléfono --------------------------------------------------------------- */
+@media (max-height: 760px) and (min-width: 768px) {
+    .dr-tira button { height: 56px; }
+    .drops .ej-cab { min-height: 92px; }
+}
+@media (max-width: 767px), (max-height: 520px) and (orientation: landscape) {
+    .dr-pag > .dr-mesa { flex: none; overflow: visible; }
+    .dr-pag > .dr-formas { flex: none; height: auto; display: flex; overflow: auto hidden; padding-bottom: 6px; }
+    .dr-forma { flex: 0 0 104px; }
+    .dr-tira button { height: 56px; }
+    /* El mástil no se encoge: se desliza. */
+    .dr-mesa--juntos, .dr-mesa--por-juego { overflow-x: auto !important; }
+    .dr-mesa--juntos .dr-neck, .dr-mesa--por-juego .dr-neck { flex: none; aspect-ratio: auto; container-type: normal; display: block; width: 680px; }
+    .dr-mesa--juntos .dr-neck svg, .dr-mesa--por-juego .dr-neck svg { display: block; width: 100% !important; }
+    .dr-juego { flex: none; width: 764px; grid-template-columns: 84px 680px; }
+    .dr-mapa__fila { grid-template-columns: 58px minmax(0, 1fr); }
+}

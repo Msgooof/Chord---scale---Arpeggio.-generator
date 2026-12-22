@@ -27,8 +27,6 @@
     /* En el teléfono la mesa del Taller va de borde a borde: el título flotante taparía el diagrama. */
     .k8-hueco > .k21-modo--flota { display: none; }
     .k21-modo--flota { top: 10px; left: 12px; }
-    /* En Drops el nombre del acorde ocupa todo el ancho: el título va en su fila. */
-    .k15-mesa > .k21-modo--flota { position: static; align-self: flex-start; }
 }
 
 /* ==========================================================================

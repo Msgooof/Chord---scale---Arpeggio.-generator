@@ -3,7 +3,7 @@
          *
          * Pedido de Carlos: un modo para ver los drops de los acordes a lo largo
          * del mástil, en todos los juegos de cuerdas a la vez. Sección propia
-         * del Taller (con los diagramas), con su mesa y su pedalera.
+         * del Taller. 0.24: con el armazón de Ejercicios y Banda (drops.css).
          *
          * La teoría, en corto. Un acorde de cuatro notas en posición CERRADA
          * cabe en una octava (Do Mi Sol Si). «Drop 2» baja una octava la
@@ -165,6 +165,53 @@
             };
         }
 
+        // Lo que hace cada drop, en una frase, y su nombre corto para el cuadrito.
+        const FRASE_DROP = {
+            cerrado: "Las cuatro notas caben en una octava.",
+            drop2: "La segunda voz desde arriba baja una octava.",
+            drop3: "La tercera voz desde arriba baja una octava.",
+            drop24: "La segunda y la cuarta voz bajan una octava."
+        };
+        const CORTO_DROP = { cerrado: "cerrado", drop2: "2", drop3: "3", drop24: "2 y 4" };
+
+        /* El icono de cada drop: cuatro voces de grave a aguda; las que bajan, abajo. */
+        function IconoDrop({ tipo }) {
+            return (
+                <svg class="dr-ico" viewBox="0 0 34 28" aria-hidden="true">
+                    {[0, 1, 2, 3].map(i => {
+                        const baja = tipo.bajan.includes(4 - i);
+                        return <rect key={i} class={baja ? "dr-ico__baja" : undefined} x={i * 9} y={9 - i * 3 + (baja ? 13 : 0)} width="7" height="5" />;
+                    })}
+                </svg>
+            );
+        }
+
+        /* La caída: el acorde cerrado (Do Mi Sol Si) y la voz que baja una octava.
+         * La altura es la real, semitono a semitono; el hueco queda donde estaba. */
+        function CaidaDrop({ cal, tipo, est }) {
+            const PASO = 5.6, y = (semi) => 14 + (12 - semi) * PASO;
+            const voces = cal.iv.map((semi, i) => ({ i, semi, x: 34 + i * 54, grado: gradoDrop(cal, i), baja: tipo.bajan.includes(4 - i) }));
+            const orden = [...voces].sort((a, b) => (a.semi - (a.baja ? 12 : 0)) - (b.semi - (b.baja ? 12 : 0)));
+            return (
+                <figure class="dr-caida">
+                    <svg viewBox="0 0 230 164" role="img" aria-label={`${tipo.nombre}: ${FRASE_DROP[tipo.id]}`}>
+                        <line class="dr-caida__piso" x1="4" x2="226" y1={y(0) + 15} y2={y(0) + 15} strokeDasharray="1 5" />
+                        {voces.map(v => (
+                            <React.Fragment key={v.i}>
+                                {v.baja && <line class="dr-caida__hilo" x1={v.x} x2={v.x} y1={y(v.semi) + 12} y2={y(v.semi - 12) - 12} />}
+                                {v.baja && <circle class="dr-caida__hueco" cx={v.x} cy={y(v.semi)} r="11" />}
+                                <g class="dr-caida__voz" style={{ transform: `translate(${v.x}px, ${y(v.semi - (v.baja ? 12 : 0))}px)` }}>
+                                    <circle r="12" fill={colorDeGrado(est, v.grado)} />
+                                    <text dy="4" fill={est.dotTextColor}>{v.grado}</text>
+                                </g>
+                            </React.Fragment>
+                        ))}
+                    </svg>
+                    <figcaption>De grave a aguda: <b>{orden.map(v => v.grado).join(" ")}</b></figcaption>
+                </figure>
+            );
+        }
+
         function Drops({ instrumento, afinacion, bases, onAviso }) {
             const [c0, setCrudo] = useState(cargarDrops);
             /* 0.18 · Varios: varios mástiles «Juntos», uno debajo de otro, cada
@@ -190,6 +237,10 @@
             });
             const [elegida, setElegida] = useState(null);     // id de la forma resaltada
             const [hoja, setHoja] = useState(false);
+            const [lista, setLista] = useState(false);        // la lista, en el teléfono
+            const [suena, setSuena] = useState(null);         // id de la forma que suena: la única en lima
+            const finSuena = useRef(0), tiraRef = useRef(null);
+            useEffect(() => () => clearTimeout(finSuena.current), []);
             const [menuCalidad, setMenuCalidad] = useState(null);   // clic derecho en «Calidad»
             const est = useDiagramStyle();
             const numStrings = bases.length;
@@ -207,12 +258,22 @@
             const formas = todas.filter(f => (c.inversion === "todas" || f.inversion === Number(c.inversion)) && (c.juego === "todos" || f.juego === Number(c.juego)));
             const sel = formas.find(f => f.id === elegida) || null;
             useEffect(() => { if (elegida && !formas.some(f => f.id === elegida)) setElegida(null); });
+            // La forma elegida, siempre a la vista en su tira.
+            useEffect(() => {
+                const t = tiraRef.current, on = t && t.querySelector('[aria-pressed="true"]');
+                if (!on) return;
+                t.scrollLeft = on.offsetLeft - t.offsetLeft - (t.clientWidth - on.offsetWidth) / 2;
+                t.scrollTop = on.offsetTop - t.offsetTop - (t.clientHeight - on.offsetHeight) / 2;
+            }, [elegida]);
             const nombreAcorde = NOTAS_DROP[actual.raiz] + cal.sufijo;
 
             const etiquetaDe = (p) => ({ etiqueta: c.etiqueta === "grado" ? p.grado : NOTAS_DROP[pcDe(p.midi)], grado: p.grado });
             const tocar = (forma) => {
                 synthInstance.init();
                 forma.pos.forEach((p, i) => synthInstance.playNote(p.midi, 1.6, i * 0.06, 0.7));
+                setSuena(forma.id);
+                clearTimeout(finSuena.current);
+                finSuena.current = setTimeout(() => setSuena(null), 1600);
             };
             const elegir = (forma) => { setElegida(forma ? forma.id : null); if (forma) tocar(forma); };
             // Clic en una nota del mástil: la forma que la tiene (y, si son varias, la siguiente cada vez).
@@ -264,15 +325,15 @@
             // Cada mástil cabe entero en su hueco: el CSS necesita su proporción.
             useLayoutEffect(() => {
                 if (!mesaRef.current) return;
-                mesaRef.current.querySelectorAll(".k15-neck").forEach(caja => {
+                mesaRef.current.querySelectorAll(".dr-neck:not(.dr-neck--ancho)").forEach(caja => {
                     const svg = caja.querySelector("svg");
                     if (!svg || !svg.viewBox || !svg.viewBox.baseVal || !svg.viewBox.baseVal.height) return;
                     const r = (svg.viewBox.baseVal.width / svg.viewBox.baseVal.height).toFixed(3);
-                    if (caja.style.getPropertyValue("--k15-ratio") !== r) caja.style.setProperty("--k15-ratio", r);
+                    if (caja.style.getPropertyValue("--dr-ratio") !== r) caja.style.setProperty("--dr-ratio", r);
                 });
             });
             const exportar = async (formato) => {
-                const svg = mesaRef.current && mesaRef.current.querySelector(".k15-neck svg, .k18-neck svg");
+                const svg = mesaRef.current && mesaRef.current.querySelector(".dr-neck svg");
                 if (!svg) return;
                 const clon = svg.cloneNode(true);
                 clon.querySelectorAll("[data-no-exportar], [data-transient]").forEach(n => n.remove());
@@ -374,7 +435,7 @@
                 });
                 return { puestos, carriles: Math.max(1, fin.length) };
             };
-            const CARRIL = 13, PASTILLA = 8;
+            const CARRIL = 19, PASTILLA = 12;
 
             // --- Varios ---
             const cartas = esVarios ? c0.lista.map((x, i) => {
@@ -407,240 +468,250 @@
             const opcionesInv = ["todas", "0", "1", "2", "3"];
             const opcionesJuego = ["todos", ...juegos.map((_, i) => String(i))];
 
+            /* --- 0.24 · Recorrer las formas y oírlas ----------------------------- */
+            const lasDeAhora = esMapa ? todasMapa.filter(f => f.drop === c.drop && pasaFiltro(f)).sort((a, b) => centroDrop(a) - centroDrop(b)) : formas;
+            const deAhora = esMapa ? selM : sel;
+            const nAhora = deAhora ? lasDeAhora.findIndex(f => f.id === deAhora.id) : -1;
+            const ponerForma = (f) => (esMapa ? elegirMapa(f) : elegir(f));
+            const pasar = (d) => { const n = lasDeAhora.length; if (n) ponerForma(lasDeAhora[nAhora < 0 ? (d > 0 ? 0 : n - 1) : (nAhora + d + n) % n]); };
+            const oir = () => { if (deAhora) tocar(deAhora); else pasar(1); };
+            const datosDe = (f) => [INVERSIONES[f.inversion], `cuerdas ${nombreJuego(f.cuerdas, numStrings)}`, f.desde ? (f.desde === f.hastaT ? `traste ${f.desde}` : `trastes ${f.desde}–${f.hastaT}`) : "al aire", f.pos.map(p => NOTAS_DROP[pcDe(p.midi)]).join(" ")].join(" · ");
+            // El color dice la inversión, salvo en «juntos», que dice las cuerdas. Solo lleva muestra la lista que toca.
+            const porCuerdas = c.vista === "juntos";
+            const cuantasInv = (i) => (esMapa ? todasMapa.filter(f => f.drop === c.drop) : todas).filter(f => (i === "todas" || f.inversion === Number(i)) && (esMapa || c.juego === "todos" || f.juego === Number(c.juego))).length;
+            const cuantasCuerdas = (j) => todas.filter(f => (j === "todos" || f.juego === Number(j)) && (c.inversion === "todas" || f.inversion === Number(c.inversion))).length;
+            const dibujo = `${actual.raiz}-${cal.id}-${c.drop}-${c.vista}`;   // al cambiar, el mástil entra de nuevo
+            const filtro = (activa, k, muestra, texto, detalle, cuenta, hacer) => (
+                <button key={texto} type="button" class={`ej-it dr-filtro${activa ? " ej-it--on" : ""}`} aria-pressed={activa} style={{ "--k": k }} onClick={hacer}>
+                    <i style={muestra === null ? undefined : { background: COLORES_DROP[muestra % COLORES_DROP.length] }} aria-hidden="true" />
+                    <span>{texto}{detalle && <small>{detalle}</small>}</span>
+                    <b>{cuenta}</b>
+                </button>
+            );
+
             const pedalera = (
-                <aside class={`k6-inspector k11-pedalera k14-pedalera${hoja ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera de los drops">
-                    <div class="k6-inspector__cabeza k14-pedalera__cabeza">
-                        <div>
-                            <h2 class="k6-inspector__titulo">Pedalera</h2>
-                            <p class="k8-pedalera-titulo__sub">Drops</p>
-                        </div>
+                <aside class={`k14-pedalera banda-pedalera${hoja ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera de los drops">
+                    <div class="banda-pedalera__cabeza">
+                        <h2 class="ks-titulo">Pedalera</h2>
                         <BotonIcono icono="cerrar" etiqueta="Cerrar la pedalera" onClick={() => setHoja(false)} className="k14-solo-movil" />
                     </div>
-                    <div class="k6-inspector__cuerpo">
-                        <div class="k6-pedalera">
-                            <div class="k6-rack">
-                                {!esVarios && <Pedal id="drops-prog" nombre="Progresión" ancho>
-                                    <Pantalla etiqueta="Progresión de la banda" rotuloAlPasar valor={c.prog ? BC.progresion(c.prog).nombre.toUpperCase() : "UN ACORDE"}
-                                              titulo={c.prog ? `${BC.progresion(c.prog).nombre}: elige un acorde; la forma más cercana sale marcada` : "Sin progresión: un acorde suelto"}
-                                              onAnterior={() => { setC({ prog: ciclar(PROGS_DROPS, c.prog, -1) }); setProgK(0); }}
-                                              onSiguiente={() => { setC({ prog: ciclar(PROGS_DROPS, c.prog, 1) }); setProgK(0); }} />
-                                </Pedal>}
-                                <Pedal id="drops-acorde" nombre="Acorde" ancho>
-                                    <div class="k9-tocar">
-                                        <PerillaTonica etiqueta={acordesProg ? "Tono" : "Fundamental"} valor={c.raiz} nombres={NOTAS_DROP} onCambio={(n) => setC({ raiz: n })} />
-                                        {acordesProg ? (
-                                            <Pantalla etiqueta={`Acorde ${kProg + 1} de ${acordesProg.length}`} rotuloAlPasar valor={nombreAcorde} titulo={`${nombreAcorde}: ${acordesProg[kProg].grado}`}
-                                                      onAnterior={() => setProgK((kProg - 1 + acordesProg.length) % acordesProg.length)}
-                                                      onSiguiente={() => setProgK((kProg + 1) % acordesProg.length)} />
-                                        ) : (
-                                            <Pantalla etiqueta={`Calidad · ${cal.nombre}`} rotuloAlPasar valor={nombreAcorde} titulo={`${nombreAcorde}: ${cal.nombre}`}
-                                                      onAnterior={() => setC({ calidad: ciclar(ordenCalidades, c.calidad, -1) })}
-                                                      onSiguiente={() => setC({ calidad: ciclar(ordenCalidades, c.calidad, 1) })}
-                                                      onMenu={(r) => setMenuCalidad({ x: r.left, y: r.bottom + 4 })} />
-                                        )}
-                                    </div>
-                                </Pedal>
-                                <Pedal id="drops-drop" nombre="Drop" ancho>
-                                    <SelectorRotativo etiqueta="Tipo de voicing" sinRotulo valor={c.drop} onCambio={(id) => setC({ drop: id, juego: "todos" })}
-                                                      opciones={TIPOS_DROP.map(t => ({ id: t.id, label: t.id === "cerrado" ? "Cerr." : t.id === "drop24" ? "2·4" : t.nombre.replace("Drop ", "D"), ayuda: t.nombre }))} />
-                                    <Pantalla etiqueta="Voicing" rotuloAlPasar valor={tipo.nombre.toUpperCase()}
-                                              titulo={{ cerrado: "Las cuatro notas dentro de una octava", drop2: "La segunda voz desde arriba, una octava abajo", drop3: "La tercera voz desde arriba, una octava abajo", drop24: "La segunda y la cuarta, una octava abajo" }[c.drop]} />
-                                </Pedal>
-                                <Pedal id="drops-cuerdas" nombre="Filtro">
-                                    <Pantalla etiqueta="Inversión" rotuloAlPasar valor={c.inversion === "todas" ? "TODAS" : INVERSIONES_CORTO[Number(c.inversion)].toUpperCase()}
-                                              titulo={c.inversion === "todas" ? "Todas las inversiones" : `${INVERSIONES[Number(c.inversion)]}: ${gradoDrop(cal, Number(c.inversion))} en el bajo`}
-                                              onAnterior={() => setC({ inversion: ciclar(opcionesInv, String(c.inversion), -1) })}
-                                              onSiguiente={() => setC({ inversion: ciclar(opcionesInv, String(c.inversion), 1) })} />
-                                    <Pantalla etiqueta="Juego de cuerdas" rotuloAlPasar valor={c.juego === "todos" || !juegos[Number(c.juego)] ? "TODOS" : `CUERDAS ${nombreJuego(juegos[Number(c.juego)], numStrings)}`}
-                                              onAnterior={() => setC({ juego: ciclar(opcionesJuego, String(c.juego), -1) })}
-                                              onSiguiente={() => setC({ juego: ciclar(opcionesJuego, String(c.juego), 1) })} />
-                                </Pedal>
-                                <Pedal id="drops-vista" nombre="Vista" ancho>
-                                    <Conmutador etiqueta="Cómo se reparten los juegos" valor={c.vista} onCambio={(id) => setC({ vista: id })}
-                                                opciones={[{ id: "juntos", label: "Juntos", ayuda: "Un solo mástil con todos los juegos" }, { id: "varios", label: "Varios", ayuda: "Varios drops, uno debajo de otro, cada uno con su tono y sus condiciones" }, { id: "por-juego", label: "Juegos", ayuda: "Un mástil por juego de cuerdas" }, { id: "mapa", label: "Mapa", ayuda: "Todas las formas en un mapa; el mástil enseña solo la elegida" }]} />
-                                    <Conmutador etiqueta="Qué se escribe en cada nota" valor={c.etiqueta} onCambio={(id) => setC({ etiqueta: id })}
-                                                opciones={[{ id: "grado", label: "Grados" }, { id: "nota", label: "Notas" }]} />
-                                    <Perilla etiqueta="Hasta el traste" valor={hasta} min={12} max={maxTraste} paso={1} onCambio={(x) => setC({ hasta: x })} />
-                                </Pedal>
-                                <Pedal id="drops-salida" nombre="Salida" ancho ampli>
-                                    <div class="k14-fila">
-                                        <BotonPedal icono="reproducir" rotulo="Oír" ayuda="Tocar la forma elegida" desactivado={!(esMapa ? selM : sel)} onClick={() => { const x = esMapa ? selM : sel; if (x) tocar(x); }} />
-                                        <BotonPedal icono="exportar" rotulo="SVG" ayuda="Descargar el mástil en SVG" onClick={() => exportar("svg")} />
-                                        <BotonPedal icono="exportar" rotulo="PNG" ayuda="Descargar el mástil en PNG" onClick={() => exportar("png")} />
-                                    </div>
-                                </Pedal>
+                    <div class="banda-pedales">
+                        <KsPedal nombre="Acorde" sub={acordesProg ? `${kProg + 1} de ${acordesProg.length}` : cal.nombre} color="azul" ancho>
+                            <div class="ks-fila-pedal">
+                                {acordesProg ? (
+                                    <KsPantalla etiqueta="Acorde de la progresión" valor={nombreAcorde} titulo={`${nombreAcorde}: ${acordesProg[kProg].grado}`}
+                                                onAnterior={() => setProgK((kProg - 1 + acordesProg.length) % acordesProg.length)}
+                                                onSiguiente={() => setProgK((kProg + 1) % acordesProg.length)} />
+                                ) : (
+                                    <KsPantalla etiqueta="Tipo de acorde" valor={nombreAcorde} titulo={`${nombreAcorde}: ${cal.nombre} · clic derecho para verlos todos`}
+                                                onAnterior={() => setC({ calidad: ciclar(ordenCalidades, c.calidad, -1) })}
+                                                onSiguiente={() => setC({ calidad: ciclar(ordenCalidades, c.calidad, 1) })}
+                                                onMenu={(r) => setMenuCalidad({ x: r.left, y: r.bottom + 4 })} />
+                                )}
                             </div>
-                        </div>
+                            <KsFilaMandos>
+                                <KsTonica etiqueta={acordesProg ? "Tono" : "Fundamental"} valor={c.raiz} nombres={NOTAS_DROP} onCambio={(n) => setC({ raiz: n })} />
+                            </KsFilaMandos>
+                        </KsPedal>
+                        {!esVarios && (
+                            <KsPedal nombre="Progresión" color="naranja" ancho>
+                                <div class="ks-fila-pedal">
+                                    <KsPantalla etiqueta="Progresión" valor={c.prog ? BC.progresion(c.prog).nombre : "Un acorde"}
+                                                titulo={c.prog ? BC.progresion(c.prog).nombre : "Sin progresión: un acorde suelto"}
+                                                onAnterior={() => { setC({ prog: ciclar(PROGS_DROPS, c.prog, -1) }); setProgK(0); }}
+                                                onSiguiente={() => { setC({ prog: ciclar(PROGS_DROPS, c.prog, 1) }); setProgK(0); }} />
+                                </div>
+                            </KsPedal>
+                        )}
+                        <KsPedal nombre="Mástil" color="morado" ancho>
+                            <div class="ks-fila-pedal">
+                                <span class="ks-rot">cómo verlo</span>
+                                <KsSegmentado etiqueta="Cómo verlo" valor={c.vista} onCambio={(id) => setC({ vista: id })}
+                                              opciones={[{ id: "juntos", label: "junto", ayuda: "Un solo mástil con todas las formas" }, { id: "por-juego", label: "juegos", ayuda: "Un mástil por juego de cuerdas" },
+                                                         { id: "mapa", label: "mapa", ayuda: "Todas las formas en un mapa y el mástil con la elegida" }, { id: "varios", label: "varios", ayuda: "Varios mástiles, cada uno con su acorde y su drop" }]} />
+                            </div>
+                            <div class="ks-fila-pedal">
+                                <KsSegmentado etiqueta="Qué se escribe en cada nota" valor={c.etiqueta} onCambio={(id) => setC({ etiqueta: id })}
+                                              opciones={[{ id: "grado", label: "grados" }, { id: "nota", label: "notas" }]} />
+                            </div>
+                            <KsFilaMandos>
+                                <KsPerilla etiqueta="hasta el traste" valor={hasta} min={12} max={maxTraste} onCambio={(x) => setC({ hasta: x })} />
+                            </KsFilaMandos>
+                        </KsPedal>
+                        <KsPedal nombre="Descargar" sub={c.vista === "por-juego" || esVarios ? "el primer mástil" : "el mástil"} color="claro" ancho>
+                            <div class="ks-fila-pedal dr-salida">
+                                <KsBoton onClick={() => exportar("svg")}>SVG</KsBoton>
+                                <KsBoton onClick={() => exportar("png")}>PNG</KsBoton>
+                            </div>
+                        </KsPedal>
                     </div>
                 </aside>
             );
 
             return (
-                <div class="k14 k14--pedalera k15">
-                    <section class="k14-mesa k15-mesa" ref={mesaRef} aria-label={`${nombreAcorde} · ${tipo.nombre}`}>
-                        <TituloModo flota nombre="Drops" />
-                        <div class="k14-mesa__botones">
-                            <button type="button" class="k14-mesa__boton k14-solo-movil" onClick={() => setHoja(true)} aria-label="Abrir la pedalera">
-                                <Icono nombre="panel" tam={18} />
+                <div class="k14 k14--pedalera banda drops" style={colorPlano("hierba")}>
+                    <div class="ej banda-ej">
+                        <nav class="ej-tira dr-tira" aria-label="Tipo de drop">
+                            {TIPOS_DROP.map((t, n) => (
+                                <button key={t.id} type="button" aria-pressed={t.id === c.drop} aria-label={t.nombre} title={t.nombre} style={{ "--k": n }}
+                                        onClick={() => setC({ drop: t.id, juego: "todos" })}>
+                                    <IconoDrop tipo={t} /><span>{CORTO_DROP[t.id]}</span>
+                                </button>
+                            ))}
+                        </nav>
+
+                        <aside class={`ej-lista${lista ? " ej-lista--abierta" : ""}`} aria-label={tipo.nombre}>
+                            <button type="button" class="ej-lista__cab" aria-expanded={lista} onClick={() => setLista(x => !x)}>
+                                <span class="ks-titulo"><span key={tipo.id}>{tipo.nombre}</span></span>
+                                <small></small>
                             </button>
-                        </div>
-                        <header class="k15-cabeza">
-                            <h2 class="k15-titulo">{nombreAcorde} <span>· {esMapa ? (selM ? TIPOS_DROP.find(t => t.id === selM.drop).nombre : "Drops") : tipo.nombre}</span></h2>
+                            <div class="ej-lista__cuerpo">
+                                <div class="ej-lista__items">
+                                    <CaidaDrop cal={cal} tipo={tipo} est={est} />
+                                    <section class="dr-bloque" aria-label="Inversión">
+                                        <h3 class="ks-titulo">Inversión</h3>
+                                        {opcionesInv.map((id, k) => filtro(String(c.inversion) === id, k, id === "todas" || porCuerdas ? null : Number(id), id === "todas" ? "todas" : INVERSIONES[Number(id)].toLowerCase(), id === "todas" ? "" : `bajo ${gradoDrop(cal, Number(id))}`, cuantasInv(id), () => setC({ inversion: id })))}
+                                    </section>
+                                    {!esMapa && (
+                                        <section class="dr-bloque" aria-label="Cuerdas">
+                                            <h3 class="ks-titulo">Cuerdas</h3>
+                                            {opcionesJuego.map((id, k) => filtro(String(c.juego) === id, k + 5, id === "todos" || !porCuerdas ? null : Number(id), id === "todos" ? "todas" : nombreJuego(juegos[Number(id)], numStrings), "", cuantasCuerdas(id), () => setC({ juego: id })))}
+                                        </section>
+                                    )}
+                                </div>
+                            </div>
+                        </aside>
+
+                        <section class="ej-pag bi-pag dr-pag" ref={mesaRef} aria-label={`${nombreAcorde} · ${tipo.nombre}`}>
+                            <header class="ej-cab">
+                                <div class="ej-cab__texto dr-acorde">
+                                    <h2 class="ks-titulo"><span key={nombreAcorde}>{nombreAcorde}</span></h2>
+                                    <p key={tipo.id}>{tipo.nombre}. {FRASE_DROP[tipo.id]}</p>
+                                </div>
+                                <div class="ej-tempo dr-paso">
+                                    <button type="button" aria-label="Forma anterior" disabled={!lasDeAhora.length} onClick={() => pasar(-1)}>◀</button>
+                                    <b aria-live="polite"><span key={nAhora} style={{ "--d": 1 }}>{nAhora < 0 ? "–" : nAhora + 1}</span></b>
+                                    <button type="button" aria-label="Forma siguiente" disabled={!lasDeAhora.length} onClick={() => pasar(1)}>▶</button>
+                                    <small>de {lasDeAhora.length}</small>
+                                </div>
+                                <button type="button" class="ks-icono-boton k14-solo-movil" onClick={() => setHoja(true)} aria-label="Abrir la pedalera">
+                                    <Icono nombre="panel" tam={20} />
+                                </button>
+                                <button type="button" class="ej-play" onClick={oir} disabled={!lasDeAhora.length} aria-label="Oír la forma"><b>▶</b><span>oír</span></button>
+                            </header>
+
                             {acordesProg && (
-                                <div class="k18-acordes" role="tablist" aria-label={BC.progresion(c.prog).nombre}>
+                                <div class="dr-prog" role="group" aria-label={BC.progresion(c.prog).nombre}>
                                     {acordesProg.map((a, k) => (
-                                        <button key={k} type="button" role="tab" aria-selected={k === kProg} class={`k18-acordes__op${k === kProg ? " k18-acordes__op--on" : ""}`}
-                                                onClick={() => { setProgK(k); setHoverMapa(null); }}>
-                                            {NOTAS_DROP[a.raiz]}{(CALIDADES_DROP.find(q => q.id === (CALIDAD_DROP_DE_BANDA[a.calidad] || "maj7")) || {}).sufijo}<small>{a.grado}</small>
+                                        <button key={k} type="button" aria-pressed={k === kProg} style={{ "--k": k }} onClick={() => { setProgK(k); setHoverMapa(null); }}>
+                                            <b>{NOTAS_DROP[a.raiz]}{(CALIDADES_DROP.find(q => q.id === (CALIDAD_DROP_DE_BANDA[a.calidad] || "maj7")) || {}).sufijo}</b><small>{a.grado}</small>
                                         </button>
                                     ))}
                                 </div>
                             )}
-                            {esVarios ? (
-                                <p class="k15-sub">
-                                    {sel
-                                        ? `${INVERSIONES[sel.inversion]} · cuerdas ${nombreJuego(sel.cuerdas, numStrings)} · ${sel.desde ? `trastes ${sel.desde}–${sel.hastaT}` : "al aire"} · ${sel.pos.map(p => NOTAS_DROP[pcDe(p.midi)]).join(" ")}`
-                                        : `${c0.lista.length} ${c0.lista.length === 1 ? "mástil" : "mástiles"} · la pedalera cambia el resaltado · toca otro para editarlo`}
-                                </p>
-                            ) : esMapa ? (
-                                <p class="k15-sub">
-                                    {selM
-                                        ? `${INVERSIONES[selM.inversion]} · cuerdas ${nombreJuego(selM.cuerdas, numStrings)} · ${selM.desde ? `trastes ${selM.desde}–${selM.hastaT}` : "al aire"} · ${selM.pos.map(p => NOTAS_DROP[pcDe(p.midi)]).join(" ")}${anterior ? ` · ${movDrop(anterior, selM)} semitonos desde el acorde anterior` : ""}`
-                                        : "Con esta afinación no hay formas que quepan en la mano."}
-                                </p>
-                            ) : (
-                            <p class="k15-sub">
-                                {sel
-                                    ? `${INVERSIONES[sel.inversion]} · cuerdas ${nombreJuego(sel.cuerdas, numStrings)} · ${sel.desde ? `trastes ${sel.desde}–${sel.hastaT}` : "al aire"} · ${sel.pos.map(p => NOTAS_DROP[pcDe(p.midi)]).join(" ")}`
-                                    : `${formas.length} formas en ${juegosConFormas.length} ${juegosConFormas.length === 1 ? "juego" : "juegos"} de cuerdas · toca una nota para elegir su forma`}
+
+                            <p class="dr-dato" aria-live="polite">
+                                {deAhora ? <span key={deAhora.id}>{datosDe(deAhora)}{esMapa && anterior ? ` · se mueve ${movDrop(anterior, deAhora)} semitonos` : ""}</span>
+                                    : lasDeAhora.length ? `${lasDeAhora.length} formas. Toca una nota del mástil para elegir la suya.` : "Ninguna forma cabe en la mano con este filtro."}
                             </p>
-                            )}
-                            {(esMapa || esVarios) && (
-                                <div class="k15-leyenda" aria-label="Colores de las inversiones">
-                                    {INVERSIONES_CORTO.map((t, i) => <span key={i}><i style={{ background: COLORES_DROP[i] }} />{t} · {gradoDrop(cal, i)} en el bajo</span>)}
-                                    {anterior && <span><i class="k18-punto" />la más cercana a la anterior</span>}
-                                </div>
-                            )}
-                            {c.vista === "juntos" && juegosConFormas.length > 1 && (
-                                <div class="k15-leyenda" aria-label="Colores de los juegos de cuerdas">
-                                    {juegosConFormas.map(j => <span key={j.ji}><i style={{ background: COLORES_DROP[j.ji % COLORES_DROP.length] }} />Cuerdas {nombreJuego(j.cuerdas, numStrings)}</span>)}
-                                </div>
-                            )}
-                            {c.vista === "por-juego" && (
-                                <div class="k15-leyenda" aria-label="Colores de las inversiones">
-                                    {INVERSIONES_CORTO.map((t, i) => <span key={i}><i style={{ background: COLORES_DROP[i] }} />{t} ({gradoDrop(cal, i)})</span>)}
-                                </div>
-                            )}
-                        </header>
-                        {esMapa ? (
-                            <div class="k18-mapa" onMouseLeave={() => setHoverMapa(null)}>
-                                <div class="k18-mapa__fila">
-                                    <span class="k18-mapa__rot" />
-                                    <div class="k18-neck"><DiagramaKharo escena={escenaMapa(selM, hovM)} /></div>
-                                </div>
-                                {mapa.map(g => (
-                                    <div key={g.tipo.id} class={`k18-mapa__grupo${g.tipo.id === c.drop ? " k18-mapa__grupo--on" : ""}`}>
-                                        {g.juegos.some(j => j.formas.length) ? g.juegos.map((j, ji) => {
-                                            const { puestos, carriles } = empaquetar(j.formas);
-                                            const alto = carriles * CARRIL + 4;
-                                            return (
-                                                <div key={j.ji} class="k18-mapa__fila">
-                                                    <span class="k18-mapa__rot">{ji === 0 && <b>{g.tipo.nombre}</b>}cuerdas {nombreJuego(j.cuerdas, numStrings)}</span>
-                                                    <svg class="k18-mapa__svg" viewBox={`0 0 ${anchoMapa} ${alto}`} role="group" aria-label={`${g.tipo.nombre}, cuerdas ${nombreJuego(j.cuerdas, numStrings)}: ${j.formas.length} formas`}>
-                                                        <rect class="k18-mapa__franja" x={xMapa(0) - 12} y="0" width={xMapa(hasta) - xMapa(0) + 24} height={alto} rx="5" />
-                                                        {puestos.map(({ f, x1, x2, carril }) => {
-                                                            const y = 2 + carril * CARRIL + (CARRIL - PASTILLA) / 2;
-                                                            const on = selM && selM.clave === f.clave;
-                                                            return (
-                                                                <g key={f.clave} class={`k18-pastilla${on ? " k18-pastilla--on" : ""}`} role="button" tabIndex={0}
-                                                                   aria-label={`${INVERSIONES[f.inversion]}, trastes ${f.desde}–${f.hastaT}`}
-                                                                   onMouseEnter={() => setHoverMapa(f.clave)} onFocus={() => setHoverMapa(f.clave)}
-                                                                   onClick={() => elegirMapa(f)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegirMapa(f); } }}>
-                                                                    <title>{`${g.tipo.nombre} · ${INVERSIONES[f.inversion]} · trastes ${f.desde}–${f.hastaT}`}</title>
-                                                                    <rect x={x1} y={y - 3} width={x2 - x1} height={PASTILLA + 6} fill="transparent" />
-                                                                    <rect x={x1} y={y} width={x2 - x1} height={PASTILLA} rx={PASTILLA / 2} fill={COLORES_DROP[f.inversion]}
-                                                                          opacity={!pasaFiltro(f) ? 0.18 : selM && !on ? 0.6 : 1} class="k18-pastilla__cuerpo" />
-                                                                    {cercana && cercana.clave === f.clave && <circle cx={x1 - 7} cy={y + PASTILLA / 2} r="4" class="k18-punto-svg" />}
-                                                                </g>
-                                                            );
-                                                        })}
-                                                    </svg>
-                                                </div>
-                                            );
-                                        }) : (
-                                            <div class="k18-mapa__fila">
-                                                <span class="k18-mapa__rot"><b>{g.tipo.nombre}</b></span>
-                                                <p class="k18-mapa__nada">No cabe en la mano con esta afinación.</p>
+
+                            <div class={`dr-mesa dr-mesa--${c.vista}`}>
+                                {esMapa ? (
+                                    <div class="dr-mapa" onMouseLeave={() => setHoverMapa(null)}>
+                                        <div class="dr-mapa__fila dr-mapa__mastil">
+                                            <span class="dr-mapa__rot" />
+                                            <div class="dr-neck dr-neck--ancho" key={dibujo}><DiagramaKharo escena={escenaMapa(selM, hovM)} /></div>
+                                        </div>
+                                        {mapa.map(g => (
+                                            <div key={g.tipo.id} class={`dr-mapa__grupo${g.tipo.id === c.drop ? " dr-mapa__grupo--on" : ""}`}>
+                                                <h3 class="ks-titulo">{g.tipo.nombre}</h3>
+                                                {g.juegos.some(j => j.formas.length) ? g.juegos.map(j => {
+                                                    const { puestos, carriles } = empaquetar(j.formas);
+                                                    const alto = carriles * CARRIL + 4;
+                                                    return (
+                                                        <div key={j.ji} class="dr-mapa__fila">
+                                                            <span class="dr-mapa__rot">{nombreJuego(j.cuerdas, numStrings)}</span>
+                                                            <svg class="dr-mapa__svg" viewBox={`0 0 ${anchoMapa} ${alto}`} role="group" aria-label={`${g.tipo.nombre}, cuerdas ${nombreJuego(j.cuerdas, numStrings)}: ${j.formas.length} formas`}>
+                                                                <rect class="dr-mapa__franja" x={xMapa(0) - 12} y="0" width={xMapa(hasta) - xMapa(0) + 24} height={alto} />
+                                                                {puestos.map(({ f, x1, x2, carril }) => {
+                                                                    const y = 2 + carril * CARRIL + (CARRIL - PASTILLA) / 2;
+                                                                    const on = selM && selM.clave === f.clave;
+                                                                    return (
+                                                                        <g key={f.clave} class={`dr-pastilla${on ? " dr-pastilla--on" : ""}${suena === f.id && on ? " dr-pastilla--suena" : ""}${pasaFiltro(f) ? "" : " dr-pastilla--fuera"}`} role="button" tabIndex={0}
+                                                                           aria-label={`${INVERSIONES[f.inversion]}, trastes ${f.desde}–${f.hastaT}`}
+                                                                           onMouseEnter={() => setHoverMapa(f.clave)} onFocus={() => setHoverMapa(f.clave)}
+                                                                           onClick={() => elegirMapa(f)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegirMapa(f); } }}>
+                                                                            <title>{`${g.tipo.nombre} · ${INVERSIONES[f.inversion]} · trastes ${f.desde}–${f.hastaT}${cercana && cercana.clave === f.clave ? " · la más cercana al acorde anterior" : ""}`}</title>
+                                                                            <rect x={x1} y={y - 3} width={x2 - x1} height={PASTILLA + 6} fill="transparent" />
+                                                                            <rect class="dr-pastilla__cuerpo" x={x1} y={y} width={x2 - x1} height={PASTILLA} style={{ fill: COLORES_DROP[f.inversion] }} />
+                                                                            {cercana && cercana.clave === f.clave && <circle class="dr-cerca" cx={x1 - 7} cy={y + PASTILLA / 2} r="4" />}
+                                                                        </g>
+                                                                    );
+                                                                })}
+                                                            </svg>
+                                                        </div>
+                                                    );
+                                                }) : <p class="dr-nada">No cabe en la mano con esta afinación.</p>}
                                             </div>
-                                        )}
+                                        ))}
+                                        {cercana && <p class="dr-nada"><i class="dr-punto" />la forma más cercana al acorde anterior</p>}
                                     </div>
-                                ))}
-                            </div>
-                        ) : esVarios ? (
-                            <div class="k18-varios">
-                                {cartas.map(x => {
-                                    const on = x.i === c0.activo;
-                                    const filtro = [x.inversion === "todas" ? "" : INVERSIONES_CORTO[Number(x.inversion)], x.juego === "todos" || !x.juegos[Number(x.juego)] ? "" : `cuerdas ${nombreJuego(x.juegos[Number(x.juego)], numStrings)}`].filter(Boolean).join(" · ");
-                                    return (
-                                        <section key={x.i} class={`k18-carta${on ? " k18-carta--on" : ""}`} aria-label={`${NOTAS_DROP[x.raiz]}${x.cal.sufijo} · ${x.tipo.nombre}`}
-                                                 onClick={() => activar(x.i)}>
-                                            <header class="k18-carta__cab">
-                                                <span class="k18-carta__num">{x.i + 1}</span>
-                                                <b>{NOTAS_DROP[x.raiz]}{x.cal.sufijo}</b>
-                                                <span>{x.tipo.nombre}{filtro ? ` · ${filtro}` : ""} · {x.formas.length} formas</span>
-                                                {on && <span class="k18-carta__edita">La pedalera edita este</span>}
-                                                <span class="k18-hueco" />
-                                                {c0.lista.length > 1 && (
-                                                    <button type="button" class="k18-carta__quitar" aria-label={`Quitar el mástil ${x.i + 1}`} title="Quitar este mástil"
-                                                            onClick={(e) => { e.stopPropagation(); quitarMastil(x.i); }}>
-                                                        <Icono nombre="cerrar" tam={14} />
-                                                    </button>
-                                                )}
-                                            </header>
-                                            {x.formas.length ? (
-                                                <div class="k15-neck k18-carta__neck">
-                                                    <DiagramaKharo escena={escenaDe(x.formas, (f) => COLORES_DROP[f.inversion], on ? sel : null)} interaccion={on ? interaccion : undefined} />
-                                                </div>
-                                            ) : <p class="k15-vacio">No hay formas de {x.tipo.nombre.toLowerCase()} que quepan en la mano con este filtro.</p>}
-                                        </section>
-                                    );
-                                })}
-                                {c0.lista.length < MAX_VARIOS && (
-                                    <button type="button" class="k18-mas" onClick={anadirMastil} aria-label="Añadir otro drop" title="Añadir otro drop (copia el resaltado, una cuarta más arriba)">
-                                        <Icono nombre="sumar" tam={22} />
-                                    </button>
+                                ) : esVarios ? (
+                                    <div class="dr-varios">
+                                        {cartas.map(x => {
+                                            const on = x.i === c0.activo;
+                                            const detalle = [x.tipo.nombre.toLowerCase(), x.inversion === "todas" ? "" : INVERSIONES[Number(x.inversion)].toLowerCase(), x.juego === "todos" || !x.juegos[Number(x.juego)] ? "" : `cuerdas ${nombreJuego(x.juegos[Number(x.juego)], numStrings)}`].filter(Boolean).join(" · ");
+                                            return (
+                                                <section key={x.i} class={`dr-carta${on ? " dr-carta--on" : ""}`} style={{ "--k": x.i }} aria-label={`${NOTAS_DROP[x.raiz]}${x.cal.sufijo} · ${x.tipo.nombre}`} onClick={() => activar(x.i)}>
+                                                    <header>
+                                                        <button type="button" class="dr-carta__elige" aria-pressed={on} onClick={() => activar(x.i)}>
+                                                            <b>{NOTAS_DROP[x.raiz]}{x.cal.sufijo}</b><span>{detalle}</span>
+                                                        </button>
+                                                        {c0.lista.length > 1 && <BotonIcono icono="cerrar" etiqueta={`Quitar ${NOTAS_DROP[x.raiz]}${x.cal.sufijo}`} onClick={(e) => { e.stopPropagation(); quitarMastil(x.i); }} />}
+                                                    </header>
+                                                    {x.formas.length ? (
+                                                        <div class="dr-neck dr-neck--ancho" key={`${x.raiz}-${x.calidad}-${x.drop}`}>
+                                                            <DiagramaKharo escena={escenaDe(x.formas, (f) => COLORES_DROP[f.inversion], on ? sel : null)} interaccion={on ? interaccion : undefined} />
+                                                        </div>
+                                                    ) : <p class="dr-nada">Ninguna forma cabe en la mano con este filtro.</p>}
+                                                </section>
+                                            );
+                                        })}
+                                        {c0.lista.length < MAX_VARIOS && <KsBoton onClick={anadirMastil} title="Copia el elegido, una cuarta más arriba">añadir otro mástil</KsBoton>}
+                                    </div>
+                                ) : !formas.length ? (
+                                    <p class="dr-nada">Prueba otras cuerdas, otra inversión u otro drop.</p>
+                                ) : porCuerdas ? (
+                                    <div class="dr-neck" key={dibujo}><DiagramaKharo escena={escenaDe(formas, (f) => COLORES_DROP[f.juego % COLORES_DROP.length])} interaccion={interaccion} /></div>
+                                ) : (
+                                    juegosConFormas.map(j => (
+                                        <div key={`${dibujo}-${j.ji}`} class="dr-juego" style={{ "--k": j.ji }}>
+                                            <h3 class="ks-titulo">{nombreJuego(j.cuerdas, numStrings)}</h3>
+                                            <div class="dr-neck"><DiagramaKharo escena={escenaDe(j.formas, (f) => COLORES_DROP[f.inversion])} interaccion={interaccion} /></div>
+                                        </div>
+                                    ))
                                 )}
                             </div>
-                        ) : !formas.length ? (
-                            <p class="k15-vacio">Con esta afinación no hay formas de {tipo.nombre.toLowerCase()} que quepan en la mano. Prueba otro juego de cuerdas u otro drop.</p>
-                        ) : c.vista === "juntos" ? (
-                            <div class="k15-neck k15-neck--uno">
-                                <DiagramaKharo escena={escenaDe(formas, (f) => COLORES_DROP[f.juego % COLORES_DROP.length])} interaccion={interaccion} />
-                            </div>
-                        ) : (
-                            <div class="k15-pila">
-                                {juegosConFormas.map(j => (
-                                    <div key={j.ji} class="k15-neck">
-                                        <span class="k15-neck__rot">Cuerdas {nombreJuego(j.cuerdas, numStrings)}</span>
-                                        <DiagramaKharo escena={escenaDe(j.formas, (f) => COLORES_DROP[f.inversion])} interaccion={interaccion} />
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                        {/* La tira: cada forma en pequeño, de la más grave a la más aguda. */}
-                        {!esMapa && !esVarios && <div class="k15-tira" role="listbox" aria-label="Formas">
-                            {formas.map(f => (
-                                <button key={f.id} type="button" role="option" aria-selected={sel && sel.id === f.id}
-                                        class={`k15-ficha${sel && sel.id === f.id ? " k15-ficha--on" : ""}`}
-                                        style={{ "--k15-color": COLORES_DROP[(c.vista === "juntos" ? f.juego : f.inversion) % COLORES_DROP.length] }}
-                                        title={`${INVERSIONES[f.inversion]} · cuerdas ${nombreJuego(f.cuerdas, numStrings)}`}
-                                        onClick={() => (sel && sel.id === f.id ? setElegida(null) : elegir(f))}>
-                                    <DiagramaKharo escena={escenaDeForma(f, { afinacion, etiquetaDe, numStrings })} />
-                                    <span>{INVERSIONES_CORTO[f.inversion]} · {nombreJuego(f.cuerdas, numStrings)}</span>
-                                </button>
-                            ))}
-                        </div>}
-                    </section>
+
+                            {/* La tira: cada forma en pequeño, de la más grave a la más aguda. Solo con un
+                              * mástil: en «juegos» ya están separadas, y el sitio es para los mástiles. */}
+                            {porCuerdas && formas.length > 0 && (
+                                <div class="dr-formas" role="group" aria-label="Formas" ref={tiraRef} key={dibujo}>
+                                    {formas.map((f, k) => {
+                                        const on = !!sel && sel.id === f.id;
+                                        return (
+                                            <button key={f.id} type="button" aria-pressed={on} class={`dr-forma${suena === f.id ? " dr-forma--suena" : ""}`}
+                                                    style={{ "--f": COLORES_DROP[(porCuerdas ? f.juego : f.inversion) % COLORES_DROP.length], "--k": k }}
+                                                    aria-label={datosDe(f)} title={datosDe(f)} onClick={() => (on ? setElegida(null) : elegir(f))}>
+                                                <DiagramaKharo escena={escenaDeForma(f, { afinacion, etiquetaDe, numStrings })} />
+                                                <span>{INVERSIONES_CORTO[f.inversion].toLowerCase()}<small>{nombreJuego(f.cuerdas, numStrings)}</small></span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </section>
+                    </div>
                     {pedalera}
                     {hoja && <div class="k14-velo k14-solo-movil" onClick={() => setHoja(false)} aria-hidden="true" />}
                     {menuCalidad && (
