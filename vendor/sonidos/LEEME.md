@@ -78,3 +78,21 @@ Once piezas con dos tomas cada una (`…1.mp3`, `…2.mp3`), que el motor altern
 - **Qué se les hizo** (ffmpeg): mezcla a mono del micro cercano con el de ambiente (este al 80 %),
   recorte (de 0,6 s el hi-hat a 4 s el crash) con desvanecido al final, pico a −3 dBFS y mp3 a 112 kbps.
   El volumen relativo entre piezas lo pone el motor de Banda.
+
+## 0.24 · `banda/`: la banda, con varias fuerzas
+
+Añadidos el 2026-12-22 con permiso de Carlos (487 archivos originales, 139 MB, que no van en la app).
+Aquí quedan 373 mp3 y `indice.json` (13,6 MB): cada nota y cada pieza, grabada a dos o más fuerzas y con
+varias tomas. Sustituyen en Banda a `bateria/` y `piano/`, que ya no se cargan.
+
+| Archivos | Instrumento | De dónde | Licencia |
+|---|---|---|---|
+| `bateria-*` | Batería | [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) (Karoryfer) | CC0 |
+| `contrabajo-*` | Contrabajo, pulsado | [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass) (Karoryfer) | CC0 |
+| `electrica-*` | Guitarra eléctrica | [Black and Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) (Karoryfer) | CC0 |
+| `piano-*` | Piano de cola | [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano) (Akai) | Dominio público, según su README |
+| `rhodes-*` | Rhodes | samples are from (or based on) jRhodes3d - https://github.com/sfzinstruments/jlearman.jRhodes3d | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es): pide cita |
+
+- **Qué se les hizo** (ffmpeg): recorte del silencio y de la cola con desvanecido, energía igualada entre fuerzas
+  y mp3. `indice.json` guarda la afinación medida de cada nota (`m`), que el motor corrige al tocar.
+- El bajo eléctrico, la acústica y el nylon de Banda siguen siendo los de arriba.

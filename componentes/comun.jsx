@@ -560,10 +560,15 @@
                     {" (nylon, "}<a href="https://creativecommons.org/licenses/by/4.0/deed.es" {...ENLACE}>CC BY 4.0</a>{") y "}
                     <a href="https://shop.karoryfer.com/pages/free-samples" {...ENLACE}>Karoryfer Samples</a>
                     {corto ? " (eléctrica y bajo, CC0). Tocados con Tone.js." : " (eléctrica y bajo, CC0). Se tocan con Tone.js."}
-                    {/* 0.16: la banda trae piano y batería. */}
-                    {corto ? " Banda: piano de tonejs-instruments y batería " : " En Banda, el piano también viene de tonejs-instruments, y la batería es "}
-                    <a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums" {...ENLACE}>Big Rusty Drums</a>
-                    {" de Karoryfer (CC0)."}
+                    {/* 0.24: la banda, con grabaciones de varias fuerzas. */}
+                    {corto ? " Banda: " : " En Banda suenan "}
+                    <a href="https://github.com/sfzinstruments/karoryfer.big-rusty-drums" {...ENLACE}>Big Rusty Drums</a>{", "}
+                    <a href="https://github.com/sfzinstruments/karoryfer.meatbass" {...ENLACE}>Meatbass</a>{" y "}
+                    <a href="https://github.com/sfzinstruments/karoryfer.black-and-green-guitars" {...ENLACE}>Black and Green Guitars</a>
+                    {" de Karoryfer (CC0), "}<a href="https://github.com/sfzinstruments/SplendidGrandPiano" {...ENLACE}>Splendid Grand Piano</a>
+                    {" (dominio público) y un Rhodes hecho con muestras de "}
+                    <a href="https://github.com/sfzinstruments/jlearman.jRhodes3d" {...ENLACE}>jRhodes3d</a>{" ("}
+                    <a href="https://creativecommons.org/licenses/by/4.0/deed.es" {...ENLACE}>CC BY 4.0</a>{")."}
                 </p>
             );
         }
@@ -3054,35 +3059,33 @@
         }
 
 
-        /* --- LA BARRA DEL TALLER (0.7) --------------------------------------
-         * Sustituye al raíl de dos bandas (Lado A / Lado B). Una columna fina
-         * de iconos, como la caja de herramientas de Photoshop: cada sección
-         * tiene su color; al pasar el ratón se tiñe tenue y sale una barrita
-         * con el nombre; la activa es un cuadrado lleno de su color. Una raya
-         * separa los diagramas de los documentos y la Biblioteca va al pie.
-         * Desde 768 px; en el teléfono siguen las pestañas de la cabecera. */
+        /* --- EL MENÚ PRINCIPAL -------------------------------------------------
+         * 0.24: icono y nombre siempre a la vista, y un bloque del color de la
+         * sección que viaja hasta la que abres (barra.css). Es el único menú
+         * vertical: los de dentro van en fila. Desde 768 px; en el teléfono,
+         * `BarraMovilTaller`. */
         const RAIL_TALLER = [
             [
-                { id: "chord", label: "Acordes", icono: "acordes", color: "#7D96FF" },
-                { id: "scale", label: "Escalas", icono: "escalas", color: "#22C3D6" },
-                { id: "arpeggio", label: "Arpegios", icono: "arpegios", color: "#B57CF5" },
+                { id: "chord", label: "Acordes", icono: "acordes", color: "var(--seccion-acordes)" },
+                { id: "scale", label: "Escalas", icono: "escalas", color: "var(--seccion-escalas)" },
+                { id: "arpeggio", label: "Arpegios", icono: "arpegios", color: "var(--seccion-arpegios)" },
                 // 0.14: los drops de los acordes, a lo largo del mástil.
-                { id: "drops", label: "Drops", icono: "drops", color: "#2F9BFF" },
-                { id: "free", label: "Libre", icono: "libre", color: "#F06AA8" }
+                { id: "drops", label: "Drops", icono: "drops", color: "var(--seccion-drops)" },
+                { id: "free", label: "Libre", icono: "libre", color: "var(--seccion-libre)" }
             ],
             [
-                ...(CANCION_VISIBLE ? [{ id: "song", label: "Canción", icono: "cancion", color: "#ACEC00" }] : []),
-                { id: "exercise", label: "Ejercicios", icono: "ejercicios", color: "#F2C230" }
+                ...(CANCION_VISIBLE ? [{ id: "song", label: "Canción", icono: "cancion", color: "var(--seccion-cancion)" }] : []),
+                { id: "exercise", label: "Ejercicios", icono: "ejercicios", color: "var(--seccion-ejercicios)" }
             ]
         ];
-        const RAIL_BIBLIOTECA = { id: "biblioteca", label: "Biblioteca", icono: "biblioteca", color: "#C2B9A8" };
-        const RAIL_METRONOMO = { id: "metronomo", label: "Metrónomo", icono: "metronomo", color: "#E5654B" };
+        const RAIL_BIBLIOTECA = { id: "biblioteca", label: "Biblioteca", icono: "biblioteca", color: "var(--seccion-biblioteca)" };
+        const RAIL_METRONOMO = { id: "metronomo", label: "Metrónomo", icono: "metronomo", color: "var(--seccion-metronomo)" };
         // 0.13: el drone, encima del metrónomo.
-        const RAIL_DRONE = { id: "drone", label: "Drone", icono: "drone", color: "#3DBE8B" };
+        const RAIL_DRONE = { id: "drone", label: "Drone", icono: "drone", color: "var(--seccion-drone)" };
         // 0.14: Escucha, encima del drone. Hereda el naranja que era de Tablaturas.
-        const RAIL_ESCUCHA = { id: "escucha", label: "Escucha", icono: "escucha", color: "#FF9440" };
+        const RAIL_ESCUCHA = { id: "escucha", label: "Escucha", icono: "escucha", color: "var(--seccion-escucha)" };
         // 0.16: la banda, entre Escucha y el drone. Frambuesa.
-        const RAIL_BANDA = { id: "banda", label: "Banda", icono: "banda", color: "#E0446A" };
+        const RAIL_BANDA = { id: "banda", label: "Banda", icono: "banda", color: "var(--seccion-banda)" };
 
         // Los iconos propios de la barra (los del prototipo aprobado).
         const ICONOS_RAIL = {
@@ -3105,6 +3108,21 @@
          * está parado). Su botón late con él, para saber que sigue sonando
          * desde cualquier sección. */
         function RailTaller({ activo, onSelect, latido, drone, escucha, banda }) {
+            // El bloque de color viaja hasta la sección abierta.
+            const nav = useRef(null), marca = useRef(null);
+            const colorActivo = ([...RAIL_TALLER.flat(), RAIL_ESCUCHA, RAIL_BANDA, RAIL_DRONE, RAIL_METRONOMO, RAIL_BIBLIOTECA].find(x => x.id === activo) || {}).color;
+            React.useLayoutEffect(() => {
+                const colocar = () => {
+                    const on = nav.current.querySelector('[aria-current="page"]'), m = marca.current;
+                    m.style.opacity = on ? 1 : 0;
+                    if (on) { m.style.top = on.offsetTop + "px"; m.style.height = on.offsetHeight + "px"; }
+                };
+                colocar();
+                const ro = new ResizeObserver(colocar);
+                ro.observe(nav.current);
+                return () => ro.disconnect();
+            }, [activo]);
+            let orden = 0;
             const boton = (it, extra) => (
                 <button
                     key={it.id}
@@ -3113,9 +3131,9 @@
                     aria-label={it.label}
                     aria-current={activo === it.id ? "page" : undefined}
                     class={`k7-barra__boton ${activo === it.id ? "k7-barra__boton--activo" : ""} ${extra || ""}`}
-                    style={{ "--k7-color": it.color }}
+                    style={{ "--k7-color": it.color, "--k": orden++ }}
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+                    <svg data-ico={it.icono} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
                          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
                         {ICONOS_RAIL[it.icono]}
                     </svg>
@@ -3123,12 +3141,13 @@
                 </button>
             );
             return (
-                <nav class="k2-rail k7-barra" aria-label="Secciones del Taller">
+                <nav ref={nav} class="k2-rail k7-barra" aria-label="Secciones del Taller">
+                    <i ref={marca} class="k7-barra__marca" style={{ "--k7-color": colorActivo }} aria-hidden="true" />
                     {RAIL_TALLER.map((grupo, i) => (
                         <React.Fragment key={i}>
                             {i > 0 && <span class="k7-barra__raya" aria-hidden="true" />}
                             <div class="k7-barra__grupo" role="group" aria-label={i === 0 ? "Diagramas" : "Documentos"}>
-                                {grupo.map(boton)}
+                                {grupo.map(it => boton(it))}
                             </div>
                         </React.Fragment>
                     ))}
@@ -4110,6 +4129,7 @@
                             y1={paddingTop}
                             x2={width - paddingRight}
                             y2={paddingTop}
+                            strokeOpacity={maderaSkin ? 1 : 0.45}
                             stroke={maderaSkin ? "#C9CDD3" : gridStyleColor}
                             strokeWidth={maderaSkin ? Math.max(lineWidthStyle, 2.5) : lineWidthStyle}
                         />
@@ -4165,10 +4185,12 @@
                                 y2={y}
                                 stroke={maderaSkin ? "#C9CDD3" : gridStyleColor}
                                 strokeWidth={maderaSkin ? Math.max(lineWidthStyle, 2.5) : lineWidthStyle}
+                                strokeOpacity={maderaSkin ? 1 : 0.45}
                             />
                         );
                     })}
 
+                    {/* 0.24: las cuerdas mandan (iguales y algo más gruesas); los trastes, finos y suaves. */}
                     {Array.from({ length: numStrings }).map((_, idx) => {
                         const x = paddingLeft + idx * stringSpacing;
                         const grave = idx < numStrings / 2;
@@ -4180,7 +4202,7 @@
                                 x2={x}
                                 y2={fretYPositions[numFrets]}
                                 stroke={maderaSkin ? (grave ? "#C9A15A" : "#E4E7EB") : gridStyleColor}
-                                strokeWidth={maderaSkin ? 2.8 - 1.8 * idx / Math.max(1, numStrings - 1) : lineWidthStyle}
+                                strokeWidth={maderaSkin ? 2.8 - 1.8 * idx / Math.max(1, numStrings - 1) : lineWidthStyle * 1.5}
                             />
                         );
                     })}

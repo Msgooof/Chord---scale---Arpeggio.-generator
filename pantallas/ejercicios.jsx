@@ -202,10 +202,10 @@
             return (
                 <svg viewBox={`0 0 ${W} ${H}`} class="ej-mastil" role="img" aria-label={titulo}>
                     <g class="ej-mastil__lineas">
-                        {Array.from({ length: numStrings }, (_, s) => <line key={"s" + s} x1={X0} x2={W - M} y1={y(s)} y2={y(s)} />)}
                         {Array.from({ length: b - a + 1 }, (_, k) => a + k).map(f => (
-                            <line key={"f" + f} x1={x(f)} x2={x(f)} y1={y(numStrings - 1)} y2={y(0)} strokeWidth={f ? 1.4 : 6} />
+                            <line key={"f" + f} x1={x(f)} x2={x(f)} y1={y(numStrings - 1)} y2={y(0)} class={f ? "ej-mastil__fila" : "ej-mastil__cejuela"} />
                         ))}
+                        {Array.from({ length: numStrings }, (_, s) => <line class="ej-mastil__cuerda" key={"s" + s} x1={X0} x2={W - M} y1={y(s)} y2={y(s)} />)}
                     </g>
                     {Array.from({ length: b - a }, (_, k) => a + 1 + k).filter(f => [1, 3, 5, 7, 9, 12, 15].includes(f)).map(f => (
                         <text key={f} class="ej-mastil__traste" x={x(f) - dx / 2} y={y(0) + 27}>{f}</text>

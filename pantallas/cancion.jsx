@@ -1663,7 +1663,7 @@
                             key={`c-${s}`}
                             x1={x} y1={yCuerda(s)}
                             x2={x + ancho} y2={yCuerda(s)}
-                            stroke={est.gridColor} strokeWidth={0.8 * lw}
+                            stroke={est.gridColor} strokeWidth={1.2 * lw}
                         />
                     ))}
 
@@ -1674,7 +1674,7 @@
                             x1={xTraste(f)} y1={y}
                             x2={xTraste(f)} y2={y + alto}
                             stroke={est.gridColor}
-                            strokeWidth={(f === 0 ? 2.4 : 0.8) * lw}
+                            strokeWidth={(f === 0 ? 2.4 : 0.8) * lw} strokeOpacity={f === 0 ? 1 : 0.45}
                         />
                     ))}
 
@@ -4675,7 +4675,7 @@
 
                     {Array.from({ length: numStrings }).map((_, s) => (
                         <line key={`s-${s}`} x1={x(s)} y1={padTop} x2={x(s)} y2={padTop + numFrets * pasoTraste}
-                            stroke={est.gridColor} strokeWidth={1 * lw} opacity="0.55" />
+                            stroke={est.gridColor} strokeWidth={1.5 * lw} />
                     ))}
 
                     {/* Números de traste */}

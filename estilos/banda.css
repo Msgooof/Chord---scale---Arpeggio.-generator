@@ -1,118 +1,106 @@
 /* ==========================================================================
  * banda.css · lo propio de la Banda (0.24, quinta pantalla mudada).
  *
- * El atril llena la mesa: cada acorde, un bloque del color de su grado (--c,
- * con su tinta --ci; son los del diagrama: la obra). El lima es solo el acorde
- * que suena. Debajo, los cuatro músicos con lo que tocan de verdad, o la ayuda
- * para improvisar. Los mandos son piezas del sistema (Ks*).
- * La cabecera usa el tempo y la pegatina de ejercicios.css.
- * Solo tokens. Sustituye a casi todo ui-v17.css.
+ * El menú (tira, lista) y la hoja son los de ejercicios.css; aquí está lo que
+ * cambia: el mástil de cada acorde, la franja del porqué y la pedalera. El
+ * color de la familia abierta llega como --c desde banda.jsx. El lima es solo
+ * el acorde que suena. Los mandos son piezas del sistema (Ks*).
+ * Solo tokens.
  * ========================================================================== */
-.banda { --c: var(--seccion-banda); --sec: var(--seccion-banda); --banda-filete: color-mix(in srgb, var(--k-text) 16%, transparent); --banda-celda: color-mix(in srgb, var(--k-text) 9%, var(--k-surface)); }
-.banda .banda-mesa { align-items: stretch; justify-content: flex-start; gap: 12px; padding: 14px; }
+.banda.k14--pedalera { gap: 14px; padding: 14px; background: var(--k-bg); }
+.banda-ej { padding: 0; min-width: 0; grid-template-columns: 250px minmax(0, 1fr); }
 
-/* --- La cabecera ----------------------------------------------------------------- */
-.banda-cab { flex: none; display: flex; align-items: center; gap: 18px; min-height: 112px; padding: 10px 18px 10px 22px; background: var(--sec); color: var(--tinta); }
-.banda-cab__texto { flex: 1; min-width: 0; }
-.banda-cab .ks-titulo { margin: -.15em 0 8px; font-size: clamp(26px, 3vw, 40px); line-height: 1.05; color: inherit; overflow: hidden; }
-.banda-cab .ks-titulo > span { display: block; padding-top: .22em; animation: ks-sube 340ms var(--mv-panel); }
-.banda-cab p { margin: 0; font-size: 15px; line-height: 1.25; }
-.banda-cab .ks-icono-boton { color: var(--tinta); }
+/* --- El menú: los objetivos y cómo se practica el elegido --------------------------- */
+.bi-it { display: block; padding: 11px 10px 9px 14px; font-size: 16px; }
+/* Tres cosas, tres materiales: la lista va en el color de la familia; la
+ * práctica, en una hoja con sus números; la clave del mástil, en blanco, como
+ * los diagramas que explica. */
+.banda-ej .ej-lista__items { display: flex; flex-direction: column; }
+.banda-ej .ej-lista__items > * { flex: none; }
+.bi-como { margin-top: 14px; padding: 14px 12px 14px; animation: ej-casc 280ms var(--mv-panel) 90ms backwards; }
+.bi-clave { margin-top: 2px; animation-delay: 170ms; }
+.bi-como .ks-titulo { margin: 0 0 12px; padding: 0; color: inherit; font: 400 19px/1.05 var(--k-font-title); }
+.bi-como ol, .bi-como ul { margin: 0; padding: 0; list-style: none; display: grid; }
+.bi-como li { display: grid; animation: ej-paso 300ms var(--mv-rebote) calc(160ms + var(--k, 0) * 60ms) backwards; }
+.bi-practica { background: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); }
+.bi-practica ol { gap: 12px; font-size: 15px; line-height: 1.3; }
+.bi-practica li { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; }
+.bi-practica b { display: grid; place-items: center; width: 26px; height: 26px; background: var(--c); color: var(--tinta); font: 400 17px/1 var(--k-font-title); }
+.bi-practica li span { padding-top: 4px; }
+.bi-clave { background: var(--blanco); color: var(--tinta); }
+.bi-clave ul { gap: 8px; font-size: 14px; line-height: 1.2; }
+.bi-clave li { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: center; }
+.bi-clave svg { width: 26px; height: 26px; }
+.bi-llena { fill: var(--c); }
 
-/* --- El atril -------------------------------------------------------------------- */
-.banda-atril { flex: 3 1 0; min-height: 96px; overflow-y: auto; scrollbar-width: thin; display: grid; grid-auto-rows: minmax(84px, 1fr); gap: 2px; }
-.banda-linea { display: grid; gap: 2px; min-height: 0; }
-.banda-acorde {
-    position: relative; min-width: 0; min-height: 0; overflow: hidden; container-type: size;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 2px;
-    padding: 10px 12px 8px; border: 0; background: var(--c); color: var(--ci);
-    font-family: var(--k-font-ui); text-align: left; cursor: pointer;
-    transition: background-color 120ms, color 120ms;
-    animation: mp-pedal 340ms var(--mv-rebote) calc(var(--k) * 28ms) backwards;
+/* --- La hoja ------------------------------------------------------------------------- */
+.bi-pag { container: hoja / inline-size; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; }
+.bi-datos { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; line-height: 1.2; color: var(--k-text-muted); }
+.bi-datos span:first-child { font-weight: 600; color: var(--k-text); }
+.bi-rollo { overflow-x: hidden; }
+.bi-rollo--corre { scrollbar-gutter: stable; }
+.bi-rollo--fila { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--uno); grid-template-rows: var(--alto); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; }
+.bi-rollo--fila .bi-acorde { scroll-snap-align: start; }
+.bi-acorde { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr) 32px; padding: 0; border: 0; background: transparent; color: var(--k-text); font-family: var(--k-font-ui); text-align: left; cursor: pointer; }
+.bi-acorde::before { transition: height 200ms var(--mv-rebote), top 200ms var(--mv-rebote); }
+.bi-acorde .ej-comp__cab { padding: 3px 10px 4px; }
+.bi-acorde .ej-comp__cab b { font-size: 26px; }
+.bi-acorde .ej-pulsos { flex: 1; flex-wrap: wrap; }
+.bi-acorde small { font-weight: 600; }
+.bi-acorde--on .ej-comp__cab { color: var(--tinta); }
+.bi-acorde--on::before { top: 0; height: 46px; }
+.bi-acorde.ej-comp--suena::before { top: 0; height: 46px; background: var(--k-marker); }
+.bi-acorde .ej-obra { display: block; }
+.bi-pie { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; font-size: 14px; line-height: 1; white-space: nowrap; }
+.bi-pie > span { padding: 7px 10px 5px; }
+.bi-salida { background: var(--k-text); color: var(--k-surface); font-weight: 600; }
+.bi-salida--dentro { background: transparent; color: var(--k-text); }
+
+.bi-rollo--chato .bi-acorde { grid-template-rows: 40px minmax(0, 1fr) 26px; }
+.bi-rollo--chato .bi-acorde::before { top: 36px; }
+.bi-rollo--chato .bi-acorde--on::before, .bi-rollo--chato .ej-comp--suena::before { top: 0; height: 40px; }
+.bi-rollo--chato .ej-comp__cab b { font-size: 24px; }
+.bi-rollo--chato .bi-pie > span { padding: 5px 10px 3px; }
+
+.bi-mastil text { font-size: 12px; }
+.bi-mastil .ej-mastil__traste { font-size: 15px; }
+.bi-mastil .bi-cuerda { font-weight: 600; }
+.bi-anillo { fill: var(--blanco); stroke: var(--tinta); stroke-width: 2.5; }
+.bi-hueca { fill: var(--blanco); stroke: var(--tinta); stroke-width: 1.4; }
+.bi-fuera { fill: var(--tinta); }
+.bi-flecha { fill: none; stroke: var(--tinta); stroke-width: 2.6; }
+.bi-flecha__borde { stroke: var(--blanco); stroke-width: 9; }
+.bi-sombra circle { fill: var(--blanco); stroke: var(--tinta); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.bi-sombra text { fill: var(--tinta); font-size: 11px; }
+
+/* --- Por qué funciona ------------------------------------------------------------------- */
+.bi-porque { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; min-height: 148px; padding: 14px 0 2px; border-top: 2px solid var(--ej-filete); }
+.bi-porque__acorde { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.bi-porque__acorde .ks-titulo { font-size: 38px; text-transform: none; white-space: nowrap; animation: mp-lcd 220ms var(--mv-panel); }
+.bi-porque__texto { max-width: 74ch; animation: ks-funde 220ms; }
+.bi-porque h3 { margin: 0 0 4px; font: 600 14px/1.2 var(--k-font-ui); color: var(--k-text-muted); }
+.bi-porque p { margin: 0; font-size: 15px; line-height: 1.4; }
+.bi-porque .bi-porque__linea { margin-bottom: 6px; font-size: 18px; line-height: 1.25; font-weight: 600; }
+.bi-porque__mas { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0 0 -12px; }
+
+/* Con la hoja estrecha, el título ocupa su fila y los mandos van debajo. */
+@container hoja (max-width: 640px) {
+    .bi-pag .ej-cab { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 10px; padding: 10px 14px 6px 16px; min-height: 0; }
+    .bi-pag .ej-cab__texto { grid-column: 1 / 3; }
+    .bi-pag .ej-play { grid-column: 3; grid-row: 1 / 3; }
+    .bi-pag .ej-tempo { grid-row: 2; justify-self: start; }
+    .bi-pag .ej-cab .ks-titulo { font-size: 28px; margin-bottom: 4px; }
+    .bi-pag .ej-tempo { margin-right: auto; margin-left: -12px; }
+    .bi-pag .ej-play { width: 68px; height: 68px; }
+    .bi-porque { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 8px; }
+    .bi-porque__acorde { flex-direction: row; align-items: center; justify-content: space-between; }
+    .bi-porque__acorde .ks-titulo { font-size: 30px; }
 }
-.banda-acorde:focus-visible { outline: 3px solid var(--ci); outline-offset: -6px; }
-.banda-acorde--elegido { box-shadow: inset 0 0 0 4px var(--ci); }
-.banda-acorde__arriba { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.banda-acorde small { font-size: 16px; line-height: 1; font-weight: 600; white-space: nowrap; }
-.banda-acorde > b { margin-top: auto; font: 400 min(calc(180cqi / var(--letras)), 46cqh, 104px)/1.12 var(--k-font-title); white-space: nowrap; transform-origin: left bottom; animation: mp-lcd 220ms var(--mv-panel); transition: transform 220ms var(--mv-rebote); }
-.banda-acorde:hover > b { transform: translateY(-3px); }
-.banda-pulsos { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; padding: 2px; }
-.banda-pulsos i { width: 8px; height: 8px; background: currentColor; opacity: .3; transition: opacity 80ms, transform 160ms var(--mv-rebote); }
-.banda-pulsos i:nth-child(4n+5) { margin-left: 5px; }
-.banda-pulsos .ya { opacity: 1; }
-.banda-pulsos .es { transform: scale(1.6); }
-.banda-acorde--suena { background: var(--k-marker); color: var(--tinta); }
-.banda-acorde--suena > b { animation: banda-entra 260ms var(--mv-rebote); }
-@keyframes banda-entra { from { transform: scale(.78); } }
-/* El siguiente se asoma en el último pulso del que suena. */
-.banda-acorde--viene > b { animation: banda-asoma 300ms var(--mv-suave); }
-@keyframes banda-asoma { 50% { transform: translateY(-10px); } }
-.banda-avance { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--tinta); transform-origin: left; transition: transform var(--pulso) linear; animation: banda-avance var(--pulso) linear; }
-@keyframes banda-avance { from { transform: scaleX(0); } }
 
-/* Lo que la ayuda escribe en cada acorde: en blanco, como el diagrama. */
-.banda-atril--ayuda { grid-auto-rows: minmax(100px, 1fr); }
-.banda-atril--ayuda .banda-acorde > b { font-size: min(calc(180cqi / var(--letras)), 36cqh, 72px); }
-.banda-apunta { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0 -12px -8px; padding: 6px 12px 8px; background: var(--blanco); color: var(--tinta); font-size: 14px; line-height: 1; }
-.banda-apunta__esc { flex: 1 1 0; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
-/* Con el nombre de la escala no caben los rótulos; en los acordes cortos no cabe ni el nombre. */
-.banda-apunta__esc ~ .banda-apunta__rot { display: none; }
-@container (max-width: 130px) { .banda-apunta__rot, .banda-apunta__esc { display: none; } }
+/* --- El diagrama y el texto de «entender más» ---------------------------------------------- */
 .banda-ficha { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 1px 5px 0; border-radius: 12px; font: 700 12px/1 var(--k-font-ui); }
-
-.banda-frase { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; min-height: 36px; font-size: 14px; color: var(--k-text-muted); }
-.banda-frase > span:first-child { font-weight: 600; color: var(--k-text); }
-.banda-frase__der { margin-left: auto; display: flex; gap: 2px; }
-
-/* --- Los músicos ------------------------------------------------------------------- */
-.banda-musicos { position: relative; flex: 2 1 0; min-height: 150px; max-height: 300px; display: grid; grid-template-columns: 210px minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 2px; }
-.banda-musico { display: grid; grid-template-columns: 14px minmax(0, 1fr); align-content: center; align-items: center; gap: 1px 10px; padding: 2px 10px; border: 0; background: var(--k-text); color: var(--k-surface); font-family: var(--k-font-ui); text-align: left; cursor: pointer; transition: background-color 200ms, color 200ms, padding-left 180ms var(--mv-rebote); }
-.banda-musico:hover { padding-left: 16px; }
-.banda-musico:focus-visible { outline: 3px solid var(--sec); outline-offset: -4px; }
-.banda-musico .ks-led { width: 10px; height: 10px; border-radius: 0; background: var(--sec); transition: transform 220ms var(--mv-rebote); }
-.banda-musico b { font-size: 15px; line-height: 1.1; font-weight: 600; }
-.banda-musico small { grid-column: 2; font-size: 13px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.banda-musico[aria-pressed="false"] { background: var(--banda-celda); color: var(--k-text-muted); }
-.banda-musico[aria-pressed="false"] .ks-led { background: currentColor; transform: scale(.5); }
-/* Cuatro pulsos por compás: el 2 y el 4, un punto más oscuros. */
-.banda-carril { position: relative; overflow: hidden; background: var(--banda-celda); }
-.banda-carril::before, .banda-carril::after { content: ""; position: absolute; top: 0; bottom: 0; left: 25%; width: 25%; background: color-mix(in srgb, var(--k-text) 15%, var(--k-surface)); }
-.banda-carril::after { left: 75%; }
-.banda-golpe { z-index: 1; }
-.banda-golpe { position: absolute; bottom: 0; min-width: 5px; background: var(--k-text); opacity: .55; transform-origin: bottom; transition: opacity 90ms; animation: ks-escalon 300ms var(--mv-rebote) calc(var(--k) * 50ms + var(--g) * 14ms) backwards; }
-.banda-golpe.on { opacity: 1; animation: banda-golpe 180ms var(--mv-rebote); }
-@keyframes banda-golpe { from { transform: scaleY(1.35); } }
-.banda-raya-caja { position: absolute; left: 212px; right: 0; top: 0; bottom: 0; pointer-events: none; }
-.banda-raya { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--sec); opacity: 0; }
-
-/* --- ¿Cómo improviso? ---------------------------------------------------------------- */
-.banda-ayuda { flex: 2 1 0; min-height: 210px; max-height: 320px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; animation: ks-entra 300ms var(--mv-panel); }
-.banda-ayuda__mastil { min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-.banda-ayuda__texto { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; overflow-y: auto; }
-.banda-ayuda__texto > .ks-seg { align-self: stretch; flex: none; }
-.banda-ayuda__texto .ks-opcion { padding-left: 6px; padding-right: 6px; }
-.banda-ayuda__linea { margin: 0; font-size: 16px; line-height: 1.4; animation: ks-funde 220ms; }
-.banda-ayuda__linea .ks-titulo { display: block; margin: 0 0 4px; font-size: 26px; text-transform: none; }
-.banda-ayuda__nota { margin: 0; font-size: 14px; line-height: 1.3; color: var(--k-text-muted); }
 .banda-diagrama { width: 100%; background: var(--blanco); }
 .banda-diagrama svg { display: block; width: 100%; height: auto; max-height: 220px; }
-/* En la ayuda, el diagrama cabe entero en lo que deja la ventana del mástil. */
-.banda-ayuda .banda-diagrama { flex: 1 1 0; min-height: 0; display: grid; }
-.banda-ayuda .banda-diagrama > * { min-height: 0; height: 100%; }
-.banda-ayuda .banda-diagrama svg { height: 100% !important; max-height: none; }
-
-/* --- El globo de un acorde --------------------------------------------------------------- */
-.banda-globo { position: absolute; z-index: 30; width: min(380px, calc(100% - 24px)); padding: 14px 16px; background: var(--k-text); color: var(--k-surface); font-size: 15px; line-height: 1.4; animation: ks-entra 220ms var(--mv-panel); }
-.banda-globo__cabeza { display: flex; align-items: center; gap: 12px; }
-.banda-globo__cabeza .ks-titulo { margin: 0; font-size: 28px; color: inherit; text-transform: none; }
-.banda-globo__cabeza > span { flex: 1; font-weight: 600; line-height: 1.2; }
-.banda-globo .ks-icono-boton { color: inherit; margin-right: -8px; }
-.banda-globo p { margin: 6px 0 12px; }
-.banda-globo__botones { display: flex; flex-wrap: wrap; gap: 2px; }
-.banda-globo__botones .ks-boton, .banda-globo__botones .ks-boton:hover { background: var(--k-surface); color: var(--k-text); }
-.banda-globo__botones .ks-boton--fantasma, .banda-globo__botones .ks-boton--fantasma:hover { background: transparent; color: var(--k-surface); }
-.banda-globo.banda-globo--hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 130; width: auto; max-height: 80vh; overflow-y: auto; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-
 /* --- Entender más: el ensayo ---------------------------------------------------------------- */
 .banda-ensayo { display: flex; flex-direction: column; gap: 28px; font-size: 16px; line-height: 1.55; }
 .banda-ensayo__indice { display: flex; flex-wrap: wrap; gap: 2px; padding-bottom: 12px; border-bottom: 2px solid color-mix(in srgb, var(--k-text) 16%, transparent); }
@@ -127,6 +115,7 @@
 .banda-ensayo table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
 .banda-ensayo th { padding: 6px 8px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--k-text); }
 .banda-ensayo td { padding: 8px; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--k-text) 16%, transparent); }
+
 
 /* --- La pedalera --------------------------------------------------------------------------------- */
 .banda-pedalera { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
@@ -145,61 +134,52 @@
 .banda-figura__suena { height: 44px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; }
 .banda-figura__suena:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
 
-/* --- Pantallas bajas ------------------------------------------------------------------------------ */
+
+.banda-figura--sonido { grid-template-columns: 62px minmax(0, 1fr); }
+@media (min-width: 1000px) and (max-width: 1499px) {
+    .banda-ej { grid-template-columns: 204px minmax(0, 1fr); column-gap: 12px; }
+    .banda-ej .ej-lista__cab .ks-titulo { font-size: 20px; }
+    .bi-it { font-size: 15px; }
+    .banda .banda-pedalera { width: 300px; }
+    .banda-figura { grid-template-columns: 56px minmax(0, 1fr) 40px; gap: 6px; }
+    .banda-figura--sonido { grid-template-columns: 56px minmax(0, 1fr); }
+    .banda-figuras { padding-left: 10px; padding-right: 10px; }
+    .banda-figura .ks-lcd { font-size: 15px; }
+}
+
+/* --- Pantallas bajas ------------------------------------------------------------------------- */
 @media (max-height: 760px) and (min-width: 768px) {
-    .banda-cab { min-height: 84px; }
-    .banda-cab .ej-play { width: 70px; height: 70px; }
-    .banda .banda-mesa { gap: 8px; }
+    .bi-pag { gap: 8px; }
+    .bi-porque { min-height: 118px; padding-top: 10px; }
+    .bi-porque p { font-size: 14px; line-height: 1.3; }
+    .bi-porque .bi-porque__linea { font-size: 16px; margin-bottom: 3px; }
+    .bi-porque__mas { display: none; }
 }
 
-/* --- Ventana partida o tableta: la pedalera se queda con media pantalla ------------------------------ */
-@media (min-width: 768px) and (max-width: 1099px) and (min-height: 521px) {
-    .banda .banda-pedalera { width: 340px; }
-    .banda-cab { flex-wrap: wrap; gap: 8px 10px; padding: 12px 14px; }
-    .banda-cab__texto { flex: 1 0 100%; }
-    .banda-cab .ks-titulo { margin-bottom: 4px; }
-    .banda-cab .ej-tempo { margin-right: auto; margin-left: -12px; }
-    .banda-cab .ej-play { width: 70px; height: 70px; }
-    .banda-musicos { grid-template-columns: 118px minmax(0, 1fr); }
-    .banda-raya-caja { left: 120px; }
-    .banda-musico { padding: 2px 6px; gap: 1px 8px; }
-    .banda .banda-mesa:has(.banda-ayuda) { overflow-y: auto; }
-    .banda-mesa:has(.banda-ayuda) .banda-atril { flex: none; height: 300px; }
-    .banda-ayuda { flex: none; max-height: none; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .banda-ayuda .banda-diagrama { flex: none; height: 210px; }
-}
-
-/* --- El teléfono: la mesa corre entera, con la cabecera fija arriba ---------------------------------- */
-@media (max-width: 767px), (max-height: 520px) and (orientation: landscape) {
-    .banda .banda-mesa { overflow-y: auto; padding: 0 0 10px; gap: 8px; }
-    .banda-cab { position: sticky; top: 0; z-index: 5; min-height: 0; gap: 8px; padding: 8px 10px 8px 14px; }
-    .banda-cab .ks-titulo { font-size: 24px; margin-bottom: 4px; }
-    .banda-cab p { font-size: 14px; }
-    .banda-cab .ej-play { width: 64px; height: 64px; }
-    .banda-atril { flex: none; grid-auto-rows: 104px; overflow: visible; }
-    .banda-acorde { scroll-margin-top: 150px; scroll-margin-bottom: 12px; }
-    .banda-frase { padding: 0 10px; }
-    .banda-musicos { flex: none; height: 208px; grid-template-columns: 118px minmax(0, 1fr); }
-    .banda-raya-caja { left: 120px; }
-    .banda-musico { padding: 2px 6px; gap: 1px 8px; }
-    .banda-ayuda { flex: none; max-height: none; padding: 0 10px; }
-    .banda-ayuda .banda-diagrama { flex: none; height: 210px; }
-    .banda-globo { font-size: 16px; }
-}
-@media (max-width: 767px) {
-    .banda-cab { flex-wrap: wrap; }
-    .banda-cab__texto { flex: 1 0 100%; }
-    .banda-cab .ej-tempo { margin-right: auto; margin-left: -12px; }
-    .banda-ayuda { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .banda-ensayo th:nth-child(4), .banda-ensayo td:nth-child(4) { display: none; }
-    .banda .banda-pedalera { padding: 12px; background: var(--k-bg); }
-}
-@media (max-height: 520px) and (orientation: landscape) {
+/* --- Sin sitio para la pedalera al lado: sale como hoja desde abajo ----------------------------- */
+@media (max-width: 999px), (max-height: 520px) and (orientation: landscape) {
     .banda.k14--pedalera { grid-template-columns: minmax(0, 1fr); padding: 8px; }
     .banda .k14-solo-movil { display: grid !important; }
-    .banda .banda-pedalera { position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; width: auto; max-height: 92vh; padding: 12px; background: var(--k-bg); transform: translateY(105%); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
-    .banda .banda-pedalera.k14-pedalera--abierta { transform: none; }
+    .banda .banda-pedalera { position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; width: auto; max-height: 82vh; padding: 12px; background: var(--k-bg); transform: translateY(105%); visibility: hidden; transition: transform .25s cubic-bezier(.2, .8, .2, 1), visibility 0s .25s; }
+    .banda .banda-pedalera.k14-pedalera--abierta { transform: none; visibility: visible; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
     .banda .k14-velo { position: fixed; inset: 0; z-index: 110; background: var(--k-scrim); }
 }
-/* Sin movimiento, la raya no corre: quedan los colores. */
-@media (prefers-reduced-motion: reduce) { .banda-raya-caja { display: none; } }
+@media (min-width: 768px) and (max-width: 999px) {
+    .banda-ej { grid-template-columns: 204px minmax(0, 1fr); column-gap: 12px; }
+    .banda-pedales { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    .banda-pedales .ks-pedal { align-content: start; }
+}
+/* --- El teléfono: todo corre junto ----------------------------------------------------------------- */
+@media (max-width: 767px) {
+    .banda.k14--pedalera { padding: 0; }
+    .banda-ej { padding: 0 8px 12px; }
+    .bi-it { padding-top: 13px; padding-bottom: 11px; }
+    .bi-pag .ej-cab { position: sticky; top: 0; z-index: 5; }
+    .bi-pag .bi-rollo { min-height: 0; overflow-x: auto; overflow-y: hidden; }
+    .bi-porque { padding-left: 4px; padding-right: 4px; }
+    .banda-ensayo th:nth-child(4), .banda-ensayo td:nth-child(4) { display: none; }
+}
+@media (max-height: 520px) and (min-width: 768px) {
+    .banda-ej { grid-template-columns: minmax(0, 1fr); }
+    .bi-rollo { min-height: 236px; }
+}

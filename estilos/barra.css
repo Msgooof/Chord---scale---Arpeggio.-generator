@@ -1,0 +1,84 @@
+/* ==========================================================================
+ * barra.css · el menú principal del Taller (0.24).
+ *
+ * Es el único menú vertical de la app: icono y nombre siempre a la vista, y un
+ * bloque del color de la sección que viaja hasta la que abres. Los menús de
+ * dentro (Ejercicios, Banda) son cuadritos en fila encima de su lista: otra
+ * forma, para que nunca compitan con este.
+ * Cada icono tiene su gesto al pasar por encima. Solo tokens.
+ * ========================================================================== */
+.k2-rail { display: none; }
+.k7-barra__grupo { display: grid; }
+.k7-barra__raya { flex: none; height: 2px; margin: 8px 14px; background: color-mix(in srgb, var(--k-text) 16%, transparent); }
+.k7-barra__pie { margin-top: auto; display: grid; }
+.k7-barra__marca { position: absolute; z-index: 0; left: 0; right: -6px; background: var(--k7-color); pointer-events: none; transition: top 320ms var(--mv-rebote), height 320ms var(--mv-rebote), background-color 220ms; }
+.k7-barra__boton { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 5px; width: 100%; height: 56px; padding: 0; border: 0; background: transparent; color: var(--k-text); font: 600 12px/1 var(--k-font-ui); cursor: pointer; transition: color 180ms; animation: k7-entra 340ms var(--mv-panel) calc(var(--k) * 28ms) backwards; }
+@keyframes k7-entra { from { opacity: 0; transform: translateX(-100%); } }
+/* Al pasar por encima, el color asoma por el borde. */
+.k7-barra__boton::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 6px; background: var(--k7-color); transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--mv-rebote); }
+.k7-barra__boton:hover::before, .k7-barra__boton:focus-visible::before { transform: none; }
+.k7-barra__boton--activo { color: var(--tinta); }
+.k7-barra__boton--activo::before { display: none; }
+.k7-barra__boton:focus-visible { outline: 3px solid var(--k-text); outline-offset: -3px; }
+.k7-barra__boton--activo:focus-visible { outline-color: var(--tinta); }
+.k7-barra__boton svg { display: block; width: 24px; height: 24px; overflow: visible; transition: transform 240ms var(--mv-rebote); }
+.k7-barra__boton:hover svg { transform: scale(1.14); }
+.k7-barra__boton:active svg { transform: scale(.86); transition-duration: 80ms; }
+.k7-barra__boton--activo svg { animation: k7-llega 340ms var(--mv-rebote) 90ms backwards; }
+@keyframes k7-llega { from { transform: scale(.5) rotate(-14deg); } }
+/* Lo que sigue sonando en otra sección late: el nombre pasa a su color. */
+.k7-barra__boton:is(.k14-oye, .k16-toca, .k13-respira, .k10-late) { box-shadow: none; }
+.k7-barra__boton:is(.k14-oye, .k16-toca, .k13-respira, .k10-late)::before { transform: none; }
+.k7-barra__boton.k16-toca:not(:hover) svg { animation: k7-late 900ms var(--mv-suave) infinite; }
+.k7-barra__boton.k13-respira:not(:hover) svg { animation: k7-late 4s ease-in-out infinite; }
+.k7-barra__boton.k14-oye:not(:hover) svg { animation: k7-late 1600ms ease-in-out infinite; }
+.k7-barra__boton.k10-late--a svg { animation: k7-golpe-a 260ms var(--mv-suave); }
+.k7-barra__boton.k10-late--b svg { animation: k7-golpe-b 260ms var(--mv-suave); }
+@keyframes k7-late { 50% { transform: scale(1.16); } }
+@keyframes k7-golpe-a { from { transform: scale(1.24); } }
+@keyframes k7-golpe-b { from { transform: scale(1.24); } }
+
+/* --- El gesto de cada icono: hace lo que hace su sección ------------------------ */
+.k7-barra__boton svg * { transform-box: fill-box; transform-origin: center; }
+.k7-barra__boton:hover [data-ico="acordes"] circle, .k7-barra__boton:hover [data-ico="arpegios"] circle, .k7-barra__boton:hover [data-ico="ejercicios"] circle { animation: k7-brota 300ms var(--mv-rebote) backwards; }
+.k7-barra__boton:hover [data-ico] circle:nth-of-type(2) { animation-delay: 90ms; }
+.k7-barra__boton:hover [data-ico] circle:nth-of-type(3) { animation-delay: 180ms; }
+@keyframes k7-brota { from { transform: scale(0); } }
+.k7-barra__boton:hover [data-ico="escalas"] path { stroke-dasharray: 40; animation: k7-dibuja 460ms var(--mv-panel); }
+.k7-barra__boton:hover [data-ico="drone"] path:first-child { stroke-dasharray: 40; animation: k7-dibuja 500ms var(--mv-panel); }
+@keyframes k7-dibuja { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+.k7-barra__boton:hover [data-ico="drops"] circle:nth-of-type(4) { animation: k7-cae 380ms var(--mv-rebote); }
+@keyframes k7-cae { from { transform: translateY(-11px); } }
+.k7-barra__boton:hover [data-ico="libre"] path { transform-box: view-box; transform-origin: 4px 20px; animation: k7-escribe 420ms ease-in-out; }
+@keyframes k7-escribe { 25% { transform: rotate(-9deg); } 60% { transform: rotate(8deg); } }
+.k7-barra__boton:hover [data-ico="metronomo"] path:nth-of-type(2) { transform-box: view-box; transform-origin: 12px 15px; animation: k7-pendulo 480ms ease-in-out; }
+@keyframes k7-pendulo { 45% { transform: rotate(-62deg); } }
+.k7-barra__boton:hover [data-ico="banda"] path:nth-of-type(2) { animation: k7-baqueta 150ms ease-in 3 alternate; }
+@keyframes k7-baqueta { to { transform: translateY(3px); } }
+.k7-barra__boton:hover [data-ico="escucha"] path:first-child { animation: k7-enchufa 340ms var(--mv-rebote); }
+@keyframes k7-enchufa { from { transform: translateY(-5px); } }
+.k7-barra__boton:hover [data-ico="biblioteca"] path:nth-of-type(2) { transform-box: view-box; transform-origin: 21px 20px; animation: k7-libro 400ms var(--mv-rebote); }
+@keyframes k7-libro { from { transform: rotate(16deg); } }
+
+@media (min-width: 768px) {
+    .k2-rail { position: relative; z-index: 30; flex: none; display: flex; flex-direction: column; width: 76px; padding: 12px 0; background: var(--k-surface); }
+}
+/* Pantallas bajas: las once caben sin correr. */
+@media (min-width: 768px) and (max-height: 780px) {
+    .k2-rail { padding: 6px 0; }
+    .k7-barra__boton { height: 49px; gap: 4px; }
+    .k7-barra__boton svg { width: 21px; height: 21px; }
+    .k7-barra__raya { margin: 5px 14px; }
+}
+/* Muy bajas (portátil con zoom, teléfono acostado): solo iconos, y corre. */
+@media (min-width: 768px) and (max-height: 640px), (max-height: 520px) and (orientation: landscape) {
+    .k2-rail { position: relative; z-index: 30; flex: none; display: flex; flex-direction: column; width: 52px; padding: 4px 0; overflow: hidden auto; scrollbar-width: none; background: var(--k-surface); }
+    .k7-barra__marca { right: 0; }
+    .k7-barra__boton { height: 38px; flex: none; }
+    .k7-barra__nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* --- La barra de abajo del teléfono ------------------------------------------------ */
+.k12-barra-movil__boton--activo .k12-barra-movil__icono { color: var(--tinta); animation: k7-sube 300ms var(--mv-rebote); }
+.k12-barra-movil__boton:active .k12-barra-movil__icono { transform: scale(.88); }
+@keyframes k7-sube { from { transform: translateY(7px) scale(.8); } }

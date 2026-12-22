@@ -1,31 +1,37 @@
 /* ==========================================================================
  * ejercicios.css · la partitura (0.24, cuarta pantalla mudada).
  *
- * Tres columnas: la tira de objetivos (un icono y un color por objetivo), la
- * lista de la ruta y la hoja del ejercicio abierto. El color de la sección
+ * Dos columnas: los cuadritos de los objetivos (un icono y un color cada uno)
+ * sobre la lista de la ruta, y la hoja del ejercicio abierto. El color de la sección
  * abierta llega como --c desde ejercicios.jsx (planos del sistema).
  * El lima es solo el cursor: el compás que suena. El mástil de cada compás es
  * la obra: siempre en blanco, con el color de cada grado.
  * Solo tokens; ningún hex. Las curvas (--mv-*) son de kharo-movimiento.css.
  * El dictado de oído (.ko) tiene su propia hoja: oido.css.
  * ========================================================================== */
-.ej { --sec: var(--c); --ej-filete: color-mix(in srgb, var(--k-text) 16%, transparent); flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 72px 250px minmax(0, 1fr); padding: 14px; background: var(--k-bg); color: var(--k-text); }
+.ej { --sec: var(--c); --ej-filete: color-mix(in srgb, var(--k-text) 16%, transparent); flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 264px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 16px; padding: 14px; background: var(--k-bg); color: var(--k-text); }
 .ej button { font-family: var(--k-font-ui); }
 .ej .ks-titulo { margin: 0; line-height: 1.05; }
-.ej-ico { width: 28px; height: 28px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 220ms var(--mv-rebote); }
+.ej > .ej-tira { grid-area: 1 / 1; }
+.ej > .ej-lista { grid-area: 2 / 1; }
+.ej > .ej-pag, .ej > :last-child { grid-area: 1 / 2 / 3; }
+.ej-ico { width: 26px; height: 26px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 220ms var(--mv-rebote); }
 .ej-ico .ll { fill: currentColor; stroke: none; }
 
-/* --- La tira ------------------------------------------------------------------ */
-.ej-tira { display: flex; flex-direction: column; gap: 2px; min-height: 0; }
-.ej-tira button { flex: 1 1 0; min-height: 0; width: 60px; display: grid; place-items: center; padding: 0; border: 0; background: var(--c); color: var(--tinta); cursor: pointer; transition: width 260ms var(--mv-rebote), flex-grow 260ms var(--mv-rebote); animation: ej-tira 360ms var(--mv-panel) calc(var(--k) * 25ms) backwards; }
+/* --- La tira: los cuadritos de los objetivos ----------------------------------
+ * Van en fila encima de su lista. El único menú vertical es el de la app. */
+.ej-tira { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding-bottom: 2px; }
+.ej-tira button { height: 44px; min-width: 0; display: grid; place-items: center; padding: 0; border: 0; background: var(--c); color: var(--tinta); cursor: pointer; transition: background-color 180ms, color 180ms; animation: ej-tira 320ms var(--mv-rebote) calc(var(--k) * 28ms) backwards; }
 .ej-tira button:hover .ej-ico { transform: scale(1.2) rotate(-6deg); }
-.ej-tira button[aria-pressed="true"] { width: 72px; flex-grow: 1.5; }
-.ej-tira button[aria-pressed="true"] .ej-ico { transform: scale(1.3); }
+.ej-tira button:active .ej-ico { transform: scale(.85); transition-duration: 80ms; }
+/* El abierto se da la vuelta: su color está debajo, en el nombre y en la lista. */
+.ej-tira button[aria-pressed="true"] { background: var(--k-text); color: var(--k-bg); }
+.ej-tira button[aria-pressed="true"] .ej-ico { transform: scale(1.12); }
 .ej button:focus-visible { outline: 3px solid var(--k-text); outline-offset: -3px; }
-@keyframes ej-tira { from { transform: translateX(-72px); } }
+@keyframes ej-tira { from { transform: scale(0); } }
 
 /* --- La lista ------------------------------------------------------------------ */
-.ej-lista { display: flex; flex-direction: column; min-height: 0; padding-right: 16px; }
+.ej-lista { display: flex; flex-direction: column; min-height: 0; }
 .ej-lista__cab { flex: none; min-height: 56px; padding: 6px 12px 4px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: var(--c); color: var(--tinta); text-align: left; cursor: default; transition: background-color 200ms; }
 .ej-lista__cab .ks-titulo { font-size: 22px; overflow: hidden; color: inherit; }
 .ej-lista__cab .ks-titulo > span { display: block; padding-top: .22em; animation: ks-sube 340ms var(--mv-panel); }
@@ -97,7 +103,10 @@
 .ej-obra { position: relative; min-height: 0; overflow: hidden; background: var(--blanco); color: var(--tinta); }
 .ej-obra__falta { margin: 0; padding: 16px; font-size: 14px; }
 .ej-mastil { display: block; width: 100%; height: 100%; font: 700 14px var(--k-font-ui); text-anchor: middle; }
-.ej-mastil__lineas { stroke: var(--tinta); stroke-width: 1.2; }
+/* Las cuerdas mandan: en tinta y todas iguales; los trastes, finos, en gris y por detrás. */
+.ej-mastil__cuerda { stroke: var(--tinta); stroke-width: 2.25; }
+.ej-mastil__fila { stroke: color-mix(in srgb, var(--tinta) 45%, var(--blanco)); stroke-width: 1.4; }
+.ej-mastil__cejuela { stroke: var(--tinta); stroke-width: 6; }
 .ej-mastil__traste { fill: var(--tinta); }
 /* Tres capas de gesto por nota: el grupo se apaga con la ayuda; el de dentro se mueve. */
 .ej-nota { transition: opacity 350ms; }
@@ -166,9 +175,7 @@
     .ej-pasos { font-size: 14px; line-height: 1.2; }
 }
 @media (max-width: 1099px) and (min-width: 768px) {
-    .ej { grid-template-columns: 60px 200px minmax(0, 1fr); }
-    .ej-tira button { width: 48px; }
-    .ej-tira button[aria-pressed="true"] { width: 60px; }
+    .ej { grid-template-columns: 212px minmax(0, 1fr); column-gap: 12px; }
     .ej-pie { grid-template-columns: minmax(0, 1fr) 190px; gap: 16px; }
     .ej-pasos { font-size: 14px; gap: 12px; }
 }
@@ -176,11 +183,9 @@
 /* --- El teléfono: la tira arriba, la lista plegada y la hoja debajo ------------------ */
 @media (max-width: 767px) {
     .ej { display: block; overflow-y: auto; padding: 0 8px 12px; }
-    .ej-tira { flex-direction: row; height: 48px; align-items: flex-start; }
-    .ej-tira button, .ej-tira button[aria-pressed="true"] { width: auto; height: 40px; min-width: 0; }
-    .ej-tira button[aria-pressed="true"] { height: 48px; }
+    .ej-tira { display: flex; }
+    .ej-tira button { flex: 1 1 0; height: 44px; }
     .ej-ico { width: 22px; height: 22px; }
-    @keyframes ej-tira { from { transform: translateY(-48px); } }
     .ej-lista { padding: 0; }
     .ej-lista__cab { width: 100%; min-height: 44px; cursor: pointer; }
     .ej-lista__cab small::after { content: " ▾"; }
@@ -210,10 +215,10 @@
 
 /* --- El teléfono acostado: la tira a la izquierda, la lista plegada y la hoja corre ------ */
 @media (max-height: 520px) and (min-width: 768px) {
-    .ej { grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 8px 10px 0 6px; gap: 0; }
-    .ej-tira { grid-row: 1 / 3; }
-    .ej-tira button { width: 40px; }
-    .ej-tira button[aria-pressed="true"] { width: 52px; }
+    .ej { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding: 8px 10px 0; gap: 0; }
+    .ej > .ej-pag, .ej > :last-child { grid-area: 3 / 1; }
+    .ej-tira { display: flex; }
+    .ej-tira button { flex: 1 1 0; height: 34px; }
     .ej-ico { width: 20px; height: 20px; }
     .ej-lista { padding: 0; max-height: 60vh; }
     .ej-lista__cab { min-height: 40px; cursor: pointer; }
