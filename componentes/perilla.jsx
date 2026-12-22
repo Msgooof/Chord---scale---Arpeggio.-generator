@@ -93,6 +93,9 @@ function KsTonica({ etiqueta, valor, nombres, onCambio }) {
     const arrastre = React.useRef(null);
     const vivo = React.useRef({ valor, onCambio });
     vivo.current = { valor, onCambio };
+    // De Si a Do hay un paso, no once: el giro acumulado va por el lado corto.
+    const giro = React.useRef(valor * 30);
+    giro.current += ((valor * 30 - giro.current) % 360 + 540) % 360 - 180;
     const fijar = (v) => { const n = ((Math.round(v) % 12) + 12) % 12; if (n !== vivo.current.valor) vivo.current.onCambio(n); };
 
     React.useEffect(() => {
@@ -134,7 +137,7 @@ function KsTonica({ etiqueta, valor, nombres, onCambio }) {
                 aria-valuemax={11}
                 aria-valuenow={valor}
                 aria-valuetext={nombres[valor]}
-                style={{ "--giro": `${valor * 30}deg` }}
+                style={{ "--giro": `${giro.current}deg` }}
                 onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); arrastre.current = { y: e.clientY, v: valor }; }}
                 onPointerMove={(e) => { if (arrastre.current) fijar(arrastre.current.v + (arrastre.current.y - e.clientY) / 14); }}
                 onPointerUp={() => { arrastre.current = null; }}

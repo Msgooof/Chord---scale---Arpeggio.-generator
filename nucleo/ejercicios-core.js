@@ -312,7 +312,7 @@
     ];
 
     /* --- La biblioteca --------------------------------------------------------- */
-    const VOZ_CERCA = "Mira el acorde que viene (tenue): casi siempre basta con mover uno o dos dedos.";
+    const VOZ_CERCA = "Mira el compás que viene: casi siempre basta con mover uno o dos dedos.";
     const BIBLIOTECA = [
         // --- Drops
         { id: "drops-ii-v-i-agudas", familia: "drops", nivel: 1,
@@ -889,6 +889,7 @@
         { id: "mapa-mastil", nombre: "Mapa del mástil", sub: "Saber dónde está cada nota y cada grado, en cualquier zona" },
         { id: "doce-tonos", nombre: "Las doce tonalidades", sub: "Pensar en grados y formas, no en trastes memorizados" },
         { id: "oido-armonico", nombre: "Oído armónico", sub: "Reconocer funciones y calidades sin mirar" },
+        { id: "oido-melodico", nombre: "Oído melódico", sub: "Reconocer cada nota por su sitio en la tonalidad" },
         { id: "ritmo-groove", nombre: "Ritmo y groove", sub: "La mano derecha, el pulso y el sitio de cada golpe" },
         { id: "vocabulario-estilo", nombre: "Vocabulario de estilo", sub: "Lo que hace que suene a blues, a jazz, a bossa" },
         { id: "memoria", nombre: "Sin mirar", sub: "Que la forma esté en la mano y no en la pantalla" },

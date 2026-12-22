@@ -156,6 +156,9 @@
             const banda = useBanda();
             // 0.18: Ejercicios abre en la biblioteca; «Mis fichas» es el editor de siempre.
             const [ejPestana, setEjPestanaCruda] = useState(() => { try { return localStorage.getItem("kharo.ejercicios.pestana") === "fichas" ? "fichas" : "biblioteca"; } catch (e) { return "biblioteca"; } });
+            // «Entrenar el oído», desde el sitio, entra directo a su sección.
+            const [ejDestino, setEjDestino] = useState(null);
+            useEffect(() => { if (appView !== "exercise") setEjDestino(null); }, [appView]);
             const setEjPestana = (x) => { setEjPestanaCruda(x); try { localStorage.setItem("kharo.ejercicios.pestana", x); } catch (e) {} };
             // 0.14: la escucha usa el instrumento y la afinación del Taller (Drop D también).
             const escucha = useEscucha({
@@ -5775,6 +5778,8 @@
                     setInstrument(id.slice(5));
                     return;
                 }
+                // 0.24: Oído es una sección de Ejercicios.
+                if (id === "oido") { setEjPestana("biblioteca"); setEjDestino("oido"); selectMode("exercise"); return; }
                 setAppView(id);
                 setOpenPanel(null);
             };
@@ -5908,7 +5913,6 @@
                     {appView === "about" && <SobreElProyecto onIr={irA} />}
                     {appView === "como" && <ComoSeHizo onIr={irA} />}
                     {(appView === "foro" || appView === "tienda") && <PaginaEnObra id={appView} onIr={irA} />}
-                    {appView === "oido" && <Oido />}
 
                     {/* --- APARTADO CANCIÓN ---
                         Ocupa el sitio del lienzo: es otra tarea, no otra vista
@@ -5957,8 +5961,8 @@
                     {appView === "exercise" && (
                         <div class="k18-ej k20">
                         {ejPestana === "biblioteca" ? (
-                            <BibliotecaEjercicios bases={Array.from({ length: numStrings }, (_, s) => stringBaseMIDI(s))} afinacion={tuning.slice(0, numStrings)}
-                                                  instrumento={instrument} banda={banda} onAviso={showToast} onFichas={() => setEjPestana("fichas")} />
+                            <BibliotecaEjercicios bases={Array.from({ length: numStrings }, (_, s) => stringBaseMIDI(s))} 
+                                                  instrumento={instrument} banda={banda} destino={ejDestino} onAviso={showToast} onFichas={() => setEjPestana("fichas")} />
                         ) : (
                         <React.Fragment>
                         <div class="k-tabs k18-ej__pestanas" role="tablist" aria-label="Ejercicios">

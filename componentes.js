@@ -204,6 +204,9 @@ function KsTonica({
     valor,
     onCambio
   };
+  // De Si a Do hay un paso, no once: el giro acumulado va por el lado corto.
+  const giro = React.useRef(valor * 30);
+  giro.current += ((valor * 30 - giro.current) % 360 + 540) % 360 - 180;
   const fijar = v => {
     const n = (Math.round(v) % 12 + 12) % 12;
     if (n !== vivo.current.valor) vivo.current.onCambio(n);
@@ -259,7 +262,7 @@ function KsTonica({
     "aria-valuenow": valor,
     "aria-valuetext": nombres[valor],
     style: {
-      "--giro": `${valor * 30}deg`
+      "--giro": `${giro.current}deg`
     },
     onPointerDown: e => {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -308,6 +311,14 @@ function KsSegmentado({
   onCambio
 }) {
   const refs = React.useRef([]);
+  const caja = React.useRef(null);
+  // La marca que se desliza (kharo-movimiento.js). Sin él, la elegida se llena y ya.
+  React.useLayoutEffect(() => {
+    if (window.KharoMov) window.KharoMov.deslizar(caja.current);
+  }, []);
+  React.useLayoutEffect(() => {
+    if (caja.current._ksColocar) caja.current._ksColocar(true);
+  }, [valor, opciones.length]);
   const mover = (e, k) => {
     const d = {
       ArrowRight: 1,
@@ -322,7 +333,9 @@ function KsSegmentado({
     refs.current[j] && refs.current[j].focus();
   };
   return /*#__PURE__*/React.createElement("div", {
+    ref: caja,
     class: "ks-seg",
+    "data-desliza": "propio",
     role: "group",
     "aria-label": etiqueta
   }, opciones.map((o, k) => /*#__PURE__*/React.createElement("button", {
@@ -430,7 +443,10 @@ function KsPantalla({
     class: "ks-lcd__valor",
     title: titulo || (typeof valor === "string" ? valor : undefined),
     "aria-live": "polite"
-  }, children || valor), onSiguiente && /*#__PURE__*/React.createElement("button", {
+  }, children || /*#__PURE__*/React.createElement("span", {
+    class: "ks-lcd__cambia",
+    key: typeof valor === "string" ? valor : undefined
+  }, valor)), onSiguiente && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": `${etiqueta}: siguiente`,
     onClick: onSiguiente

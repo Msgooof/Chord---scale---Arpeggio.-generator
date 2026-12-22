@@ -1,0 +1,92 @@
+/* ==========================================================================
+ * movimiento-pantallas.css · cómo se mueven las pantallas ya mudadas (0.24):
+ * Drone, Metrónomo y la Pedalera. Las de Ejercicios van en ejercicios.css y
+ * oido.css, y los gestos de cada pieza en kharo-movimiento.css.
+ *
+ * Cada gesto dura un tiempo o menos. Lo que suena late con su pulso real
+ * (kharo-pulso.js); el Drone no tiene pulso: respira.
+ * Con prefers-reduced-motion no se mueve nada (lo apaga kharo-movimiento.css).
+ * Todo en `backwards`: al acabar no queda transform, que taparía los globos.
+ * ========================================================================== */
+
+/* --- La marca del segmentado: del color de la sección; en el pedal, de tinta ------------ */
+.ks-seg--deslizante .ks-opcion[aria-pressed="true"], .ks-seg--deslizante .ks-opcion[aria-pressed="true"]:hover { background: transparent; }
+.ks-pedal .ks-seg--deslizante:not(.ks-seg--pantalla) .ks-opcion[aria-pressed="true"] { background: transparent; }
+.ks-pedal .ks-seg__marca { background: var(--ks-tinta); }
+
+/* --- Los títulos suben por su máscara --------------------------------------------------- */
+@keyframes mp-titulo { from { transform: translateY(105%); clip-path: inset(0 0 105% 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
+.drone-mesa__cabeza .ks-titulo, .metro-mesa__cabeza .ks-titulo,
+.drone-pedalera__cabeza .ks-titulo, .metro-pedalera .ks-titulo, .taller-inspector__titulo .ks-titulo { animation: mp-titulo 350ms var(--mv-panel) backwards; }
+
+/* --- La pedalera entra pedal a pedal ------------------------------------------------------ */
+@keyframes mp-pedal { from { opacity: 0; transform: translateY(26px); } }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .ej-ajustes, .ko-pedales, .ko-pedales__suyos) > .ks-pedal { animation: mp-pedal 380ms var(--mv-rebote) calc(var(--n-pedal, 0) * 60ms) backwards; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .ej-ajustes, .ko-pedales, .ko-pedales__suyos) > :nth-child(2) { --n-pedal: 1; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .ko-pedales, .ko-pedales__suyos) > :nth-child(3) { --n-pedal: 2; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .ko-pedales__suyos) > :nth-child(4) { --n-pedal: 3; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales) > :nth-child(n+5) { --n-pedal: 4; }
+/* Al pisar, el pedal entero acusa el golpe y el LED destella. */
+.ks-pisador:active:not(:disabled) .ks-led { transform: scale(.8); }
+/* Lo que cambia en una pantalla entra rodando; lo que abre una palanca, cae. */
+.ks-lcd__cambia { display: inline-block; animation: mp-lcd 160ms var(--mv-panel); }
+@keyframes mp-lcd { from { transform: translateY(70%); opacity: 0; } }
+.ks-interruptor-fila__datos { animation: ks-aparece var(--mv-elegir) var(--mv-panel); }
+.ks-interruptor::after { transition: transform 220ms var(--mv-rebote), background-color 150ms; }
+/* La nota elegida de la rueda da un golpe. */
+.ks-tonica__nota[aria-checked="true"] { animation: mp-nota 240ms var(--mv-rebote); }
+@keyframes mp-nota { from { scale: 1.6; } }
+/* EQ de grados: las bandas suben al entrar y se asoman bajo el dedo. */
+.ks-banda-color__barra { transform-origin: bottom; transition: transform 220ms var(--mv-rebote); animation: ks-escalon 360ms var(--mv-rebote) backwards; }
+.ks-banda-color:nth-child(2) .ks-banda-color__barra { animation-delay: 40ms; }
+.ks-banda-color:nth-child(3) .ks-banda-color__barra { animation-delay: 80ms; }
+.ks-banda-color:nth-child(4) .ks-banda-color__barra { animation-delay: 120ms; }
+.ks-banda-color:nth-child(5) .ks-banda-color__barra { animation-delay: 160ms; }
+.ks-banda-color:nth-child(6) .ks-banda-color__barra { animation-delay: 200ms; }
+.ks-banda-color:nth-child(7) .ks-banda-color__barra { animation-delay: 240ms; }
+.ks-banda-color:hover .ks-banda-color__barra { transform: scaleY(1.08); }
+.ks-color__disco { transition: transform 220ms var(--mv-rebote); }
+.ks-color:hover .ks-color__disco { transform: scale(1.06); }
+
+/* --- Drone --------------------------------------------------------------------------------- */
+.drone-casilla { transform-origin: 260px 260px; animation: mp-casilla 320ms var(--mv-rebote) calc(var(--k, 0) * 22ms) backwards; }
+@keyframes mp-casilla { from { transform: scale(.72); opacity: 0; } }
+.drone-casilla--raiz text { transform-box: fill-box; transform-origin: center; animation: mp-nota 260ms var(--mv-rebote); }
+.drone-pegatina { transform-origin: 260px 260px; transition: transform 220ms var(--mv-rebote); }
+.drone-pegatina:hover { transform: scale(1.03); }
+.drone-pegatina:active { transform: scale(.95); transition-duration: 80ms; }
+.drone-pegatina__nombre { transform-box: fill-box; transform-origin: center; animation: mp-nota-suave 260ms var(--mv-rebote); }
+@keyframes mp-nota-suave { from { scale: .6; } }
+/* Mientras suena respira: la pegatina se hincha y los arcos del acorde van y vienen. */
+.drone-pegatina--on circle { transform-box: fill-box; transform-origin: center; animation: mp-respira 4s ease-in-out infinite; }
+@keyframes mp-respira { 50% { transform: scale(1.09); } }
+.drone-anillo--suena .drone-anillo__arco { animation: mp-arco 4s ease-in-out infinite; }
+@keyframes mp-arco { 50% { stroke-width: 9; } }
+.drone-rodillo__tira { transition: transform 300ms var(--mv-rebote); }
+.drone-rodillo-raiz { overflow: hidden; }
+.drone-rodillo-raiz > span { display: inline-block; animation: ks-sube 260ms var(--mv-panel); }
+.drone-cambio > span { display: inline-block; animation: mp-lcd 220ms var(--mv-panel); }
+
+/* --- Metrónomo -------------------------------------------------------------------------------- */
+.metro-tiempo { transform-origin: 235px 235px; animation: mp-casilla 320ms var(--mv-rebote) calc(var(--k, 0) * 35ms) backwards; }
+/* El tiempo que suena salta hacia fuera; el uno, un poco más. */
+/* En el trazo y no en el grupo: el grupo ya lleva la entrada, y la repetiría al dejar de sonar. */
+.metro-tiempo > :not(text) { transform-origin: 235px 235px; }
+.metro-tiempo--suena > :not(text) { animation: mp-golpe 260ms var(--mv-suave); }
+.metro-tiempo--suena:first-child > :not(text) { animation-name: mp-golpe-uno; }
+@keyframes mp-golpe { from { transform: scale(1.045); } }
+@keyframes mp-golpe-uno { from { transform: scale(1.075); } }
+/* Cambiar el peso de un tiempo: su número rebota. */
+.metro-tiempo text { transform-box: fill-box; transform-origin: center; }
+.metro-tiempo--fuerte text { animation: mp-peso-fuerte 240ms var(--mv-rebote); }
+.metro-tiempo--normal text { animation: mp-peso-normal 240ms var(--mv-rebote); }
+.metro-tiempo--suave text { animation: mp-peso-suave 240ms var(--mv-rebote); }
+.metro-tiempo--mudo text { animation: mp-peso-mudo 240ms var(--mv-rebote); }
+@keyframes mp-peso-fuerte { from { transform: scale(1.7); } }
+@keyframes mp-peso-normal { from { transform: scale(1.4); } }
+@keyframes mp-peso-suave { from { transform: scale(.7); } }
+@keyframes mp-peso-mudo { from { transform: scale(.4); } }
+.metro-pegatina { transform-origin: 235px 235px; transition: transform 220ms var(--mv-rebote); }
+.metro-pegatina:hover { transform: scale(1.03); }
+.metro-pegatina:active { transform: scale(.95); transition-duration: 80ms; }
+.metro-pegatina__compas { transform-box: fill-box; transform-origin: center; animation: mp-nota-suave 260ms var(--mv-rebote); }

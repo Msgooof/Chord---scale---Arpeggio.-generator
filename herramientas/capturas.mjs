@@ -7,6 +7,9 @@
 // Uso:  node herramientas/capturas.mjs <url-de-la-app> <carpeta-de-salida>
 // Ej.:  node herramientas/capturas.mjs http://localhost:8731/app/ ../orden/capturas/prime
 //
+// Más rápido: los tres modos a la vez, cada uno con su Chrome, añadiendo el modo
+// (escritorio, oscuro o acostado) como tercer dato.
+//
 // Luego:  python herramientas/comparar.py <carpeta-a> <carpeta-b>
 
 import { spawn } from "node:child_process";
@@ -14,7 +17,7 @@ import { mkdirSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const [url, salida] = process.argv.slice(2);
+const [url, salida, soloModo] = process.argv.slice(2);
 if (!url || !salida) {
     console.error("Uso: node capturas.mjs <url> <carpeta>");
     process.exit(1);
@@ -22,14 +25,14 @@ if (!url || !salida) {
 mkdirSync(salida, { recursive: true });
 
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const PUERTO = 9333;
+const PUERTO = 9333 + Math.max(0, ["escritorio", "oscuro", "acostado"].indexOf(soloModo));
 const perfil = mkdtempSync(join(tmpdir(), "kharo-capturas-"));
 
 const MODOS = [
     { id: "escritorio", ancho: 1440, alto: 900, movil: false, tema: "claro" },
     { id: "oscuro", ancho: 1440, alto: 900, movil: false, tema: "oscuro" },
     { id: "acostado", ancho: 844, alto: 390, movil: true, tema: "claro" },
-];
+].filter((m) => !soloModo || m.id === soloModo);
 
 // Quieto para poder comparar: sin animaciones, sin transiciones, sin cursor.
 const QUIETO = `*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}`;

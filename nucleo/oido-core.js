@@ -6,16 +6,21 @@
  * melodías con forma y contorno, dictado de acordes, «Mis errores», cantar con
  * micrófono, estadísticas por grado) es la misma; cambian tres cosas:
  *
- *   1. La piel: pestañas .k-tabs, pedalera de colores planos (.k11-pedalera),
- *      pantallas de cristal líquido y stickers. Los estilos, en ui-v19.css.
+ *   1. La piel: desde la 0.24, las piezas del sistema. Los estilos, en oido.css.
  *   2. Los colores de cada grado son los del músico (style.intervalColors), así
  *      que el 5 del Oído es el mismo azul que el 5 del mástil.
  *   3. Suena con las muestras de vendor/sonidos (sin CDN: Kharo funciona sin
  *      internet). Sin http no se pueden leer y suena el sintetizador.
  *
- * Script normal, sin JSX. Lo monta el componente <Oido> de index.html:
- *     const o = OidoKharo.montar(nodo, { colores });
- *     o.colores(nuevos); o.desmontar();
+ * 0.24: Oído vive dentro de Ejercicios. Cada ejercicio de oido-ejercicios.js
+ * es una receta (qué tipo de dictado, qué grados, qué progresiones) y la piel
+ * son las piezas .ks-* (estilos/oido.css).
+ *
+ * Script normal, sin JSX. Lo monta <PaginaOido> (pantallas/ejercicios.jsx):
+ *     const o = OidoKharo.montar(nodo, { colores, receta, alCambiar, alComprobar });
+ *     o.tocar(); o.ajustes(true); o.colores(nuevos); o.desmontar();
+ *   alCambiar({ sonando, puede, tipo })     para la pegatina de la cabecera
+ *   alComprobar({ ok, total, pct })         al corregir una ronda
  * Todo lo que guarda va en localStorage bajo kharo.oido.*.
  * ========================================================================== */
 (function () {
@@ -126,7 +131,7 @@ function choosePitch(prev, prevInt, chord, strong, cfg, M, penult, center, FOCUS
   const lo = cfg.motion==='step' ? -2 : -3, hi = cfg.motion==='step' ? 8 : 9;
   const W = INTW[cfg.motion], opts=[];
   for(let p=lo;p<=hi;p++){
-    const d=p-prev, ad=Math.abs(d); let w=W[ad]||0; if(!w) continue;
+    const d=p-prev, ad=Math.abs(d); let w=W[ad]||0; if(!w || !enPool(cfg,p)) continue;
     const ct = chord.includes(mod(p,7));
     w *= ct ? (strong?4:1.6) : (strong?.25:(ad===1?1.3:.12));
     w *= Math.exp(-((p-center)**2)/14);
@@ -138,11 +143,20 @@ function choosePitch(prev, prevInt, chord, strong, cfg, M, penult, center, FOCUS
     if(M.leading && mod(prev,7)===6) w *= d===1 ? 5 : .4;
     if(d===0 && prevInt===0) w*=.1;
     if(penult){ const dt=Math.min(Math.abs(p),Math.abs(p-7)); w *= dt===0 ? .2 : dt<=2 ? 3 : .3; }
-    opts.push([p,w]);
+    if(w>0) opts.push([p,w]);
   }
   return opts.length ? wpick(opts) : prev;
 }
+// Los grados que admite la receta (todos, si no dice nada).
+const enPool = (cfg,p) => !cfg.pool || cfg.pool.includes(mod(p,7));
 const recentSigs=[];
+let ultimaProg=null;
+/* Una progresión: de las de la receta (sin repetir la anterior) o inventada. */
+function progDe(cfg, bars, M, mode){
+  if(!cfg.progs) return buildProg(bars,M,mode);
+  const o = cfg.progs.length>1 ? cfg.progs.filter(x=>x!==ultimaProg) : cfg.progs;
+  ultimaProg = pick(o); return segsOf(ultimaProg);
+}
 function genMelody(cfg, M, mode, FOCUS){
   let first=null;
   for(let k=0;k<14;k++){
@@ -154,14 +168,14 @@ function genMelody(cfg, M, mode, FOCUS){
 }
 function goodMelody(notes,cfg){
   const ps=notes.map(n=>n.p), degs=new Set(ps.map(p=>mod(p,7)));
-  if(degs.size < Math.min(4, notes.length-1)) return false;
-  if(cfg.bars>=2 && Math.max(...ps)-Math.min(...ps) < 3) return false;
+  if(degs.size < Math.min(4, notes.length-1, cfg.pool?cfg.pool.length:7)) return false;
+  if(cfg.bars>=2 && !(cfg.pool && cfg.pool.length<4) && Math.max(...ps)-Math.min(...ps) < 3) return false;
   for(let i=2;i<ps.length;i++) if(ps[i]===ps[i-1] && ps[i-1]===ps[i-2]) return false;
   let sameDir=0; for(let i=2;i<ps.length;i++){ const a=ps[i-1]-ps[i-2], b=ps[i]-ps[i-1]; sameDir = (a&&b&&Math.sign(a)===Math.sign(b)) ? sameDir+1 : 0; if(sameDir>=5) return false; }
   return true;
 }
 function genOnce(cfg, M, mode, FOCUS){
-  const bars=cfg.bars, prog=buildProg(bars,M,mode), pool=RH[cfg.rhythm];
+  const bars=cfg.bars, prog=progDe(cfg,bars,M,mode), pool=RH[cfg.rhythm];
   const form=pick(FORMS[bars]), shape=CONTOURS[pick(Object.keys(CONTOURS))];
   const lo = cfg.motion==='step' ? -2 : -3, hi = cfg.motion==='step' ? 8 : 9, total=bars*8;
   const endPool = bars===1 ? pool.end.filter(r=>r.length>=3) : pool.end;
@@ -173,7 +187,7 @@ function genOnce(cfg, M, mode, FOCUS){
   const fits = ps => inRange(ps) && (prev===null || Math.abs(ps[0]-prev)<=4);
   const nearestTone = (from, degs) => {
     let best=null, bd=99;
-    for(let p=lo;p<=hi;p++) if(degs.includes(mod(p,7))){ const d=Math.abs(p-from)+Math.random()*.5; if(d<bd){ bd=d; best=p; } }
+    for(let p=lo;p<=hi;p++) if(degs.includes(mod(p,7)) && enPool(cfg,p)){ const d=Math.abs(p-from)+Math.random()*.5; if(d<bd){ bd=d; best=p; } }
     return best;
   };
   function shift(ps){
@@ -186,11 +200,11 @@ function genOnce(cfg, M, mode, FOCUS){
     rh.forEach((dur,k)=>{
       const chord=triad(chordAt(prog[b],pos)), strong=pos%4===0, start=b*8+pos;
       const last=k===rh.length-1, penult=k===rh.length-2, center=shape(start/total);
-      let p = fixed && fixed[k]!=null ? fixed[k] : null;
+      let p = fixed && fixed[k]!=null && enPool(cfg,fixed[k]) ? fixed[k] : null;
       if(p===null){
-        if(prev===null){ const c=[-3,0,2,4,7].filter(x=>x>=lo&&x<=hi); p=wpick(c.map(x=>[x,Math.exp(-((x-center)**2)/6)+(x===0?.3:0)])); }
+        if(prev===null){ const c=[-3,0,2,4,7].filter(x=>x>=lo&&x<=hi&&enPool(cfg,x)); p=wpick(c.map(x=>[x,Math.exp(-((x-center)**2)/6)+(x===0?.3:0)])); }
         else if(opt.final && last) p = Math.abs(prev) <= Math.abs(prev-7) ? 0 : 7;
-        else if(opt.half && last) p = nearestTone(prev, triad(chordAt(prog[b],pos)));
+        else if(opt.half && last) p = nearestTone(prev, triad(chordAt(prog[b],pos))) ?? prev;
         else p = choosePitch(prev,prevInt,chord,strong,cfg,M,opt.final&&penult,center,FOCUS);
       }
       notes.push({p,dur,start,bar:b,answer:null,revealed:false});
@@ -237,25 +251,25 @@ const PRESETS = {
 const LIVE = ['tempo','timbre','context','accomp','contour','echo'];
 /* Los ajustes, repartidos en pedales. Cada pedal tiene su color plano. */
 const PEDALES = [
-  { id:'tono', nombre:'Tono', sub:'Tonalidad y modo', color:'var(--k11-azul)', campos:[
+  { id:'tono', nombre:'Tono', sub:'Tonalidad y modo', color:'var(--plano-azul)', campos:[
     {id:'key',label:'Tonalidad',type:'select',options:[['rand','Al azar'],...KEY_LABELS.map((n,i)=>[String(i),n])]},
     {id:'mode',label:'Modo',type:'seg',options:[['major','Mayor'],['minor','Menor'],['minorH','Armónica'],['rand','Azar']]}
   ]},
-  { id:'frase', nombre:'Frase', sub:'Lo que vas a oír', color:'var(--k11-morado)', campos:[
+  { id:'frase', nombre:'Frase', sub:'Lo que vas a oír', color:'var(--plano-morado)', campos:[
     {id:'bars',label:'Compases',type:'seg',options:[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[6,'6'],[8,'8']]},
     {id:'motion',label:'Movimiento',type:'seg',options:[['step','Por grados'],['mixed','Mixto'],['leap','Saltos']]},
     {id:'rhythm',label:'Ritmo',type:'seg',options:[['simple','Sencillo'],['varied','Variado']]},
     {id:'reveal',label:'Notas que te damos',type:'seg',options:[[0,'0'],[.25,'¼'],[.5,'½'],[.75,'¾']]},
     {id:'listens',label:'Escuchas',type:'seg',options:[[1,'1'],[2,'2'],[3,'3'],[5,'5'],[0,'∞']]}
   ]},
-  { id:'sonido', nombre:'Sonido', sub:'Cómo suena', color:'var(--k11-naranja)', campos:[
+  { id:'sonido', nombre:'Sonido', sub:'Cómo suena', color:'var(--plano-naranja)', campos:[
     {id:'tempo',label:'Tempo',type:'seg',options:[[70,'Lento'],[92,'Medio'],[116,'Ágil']]},
     {id:'timbre',label:'Melodía',type:'seg',options:[['piano','Piano'],['guitar','Guitarra'],['synth','Synth']]},
     {id:'accomp',label:'Acordes debajo',type:'toggle'},
     {id:'context',label:'ii–V–I y escala al empezar',type:'toggle'},
     {id:'echo',label:'Oír la nota que escribes',type:'toggle'}
   ]},
-  { id:'ayuda', nombre:'Ayuda', sub:'Muletas', color:'var(--k11-cian)', campos:[
+  { id:'ayuda', nombre:'Ayuda', sub:'Muletas', color:'var(--plano-cian)', campos:[
     {id:'contour',label:'Ver el contorno antes',type:'toggle'},
     {id:'focus',label:'Insistir en mis grados flojos',type:'toggle'}
   ]}
@@ -273,7 +287,8 @@ const FUNCS = {
 const ROMAN=['I','II','III','IV','V','VI','VII'];
 const WORDS = {mel:{thing:'melodía',unit:'nota',units:'notas'}, drill:{thing:'ejercicio',unit:'nota',units:'notas'}, chords:{thing:'progresión',unit:'acorde',units:'acordes'}, sing:{thing:'grado',unit:'nota',units:'notas'}};
 const cap = t => t[0].toUpperCase()+t.slice(1);
-const TABS = [['mel','Melodía'],['drill','Mis errores'],['chords','Acordes'],['sing','Cantar']];
+/* Lo que cada cual ajusta a su gusto en un ejercicio con receta. */
+const PERSONALES = ['key','tempo','timbre','echo','context'];
 
 /* ---------- sonido: muestras locales ----------
  * Los mismos juegos que usa el Taller (tonejs-instruments, CC BY 3.0). */
@@ -321,111 +336,97 @@ function loadSample(key){
 
 /* Tinta legible sobre un color: la que más contraste dé (WCAG). */
 function tintaPara(hex){
-  const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||'').trim()); if(!m) return '#16181D';
+  const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||'').trim()); if(!m) return 'var(--tinta)';
   const v=parseInt(m[1],16), ch=[v>>16&255,v>>8&255,v&255].map(c=>{ c/=255; return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4); });
   const L=.2126*ch[0]+.7152*ch[1]+.0722*ch[2];
-  return (L+.05)/(.0101+.05) >= 1.05/(L+.05) ? '#16181D' : '#FFFFFF';
+  return (L+.05)/(.0101+.05) >= 1.05/(L+.05) ? 'var(--tinta)' : 'var(--blanco)';
 }
 
 const PLAY_ICON='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z"/></svg>';
 const STOP_ICON='<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1"/></svg>';
 const PIANO_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 4v16M15.5 4v16" stroke="currentColor" stroke-width="1.6"/><rect x="6.6" y="4" width="3.8" height="9" rx="1" fill="currentColor"/><rect x="13.6" y="4" width="3.8" height="9" rx="1" fill="currentColor"/></svg>';
-const PEDAL_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>';
 
-function marcado(){
+function marcado(libre){
   return `
-<section class="ko-mesa" aria-label="Ejercicio">
-  <div class="ko-cabeza">
-    <div class="k-tabs ko-tabs" role="tablist" aria-label="Tipo de ejercicio">
-      ${TABS.map(([k,l])=>`<button type="button" role="tab" class="k-tab" data-kind="${k}">${l}</button>`).join('')}
-    </div>
-    <div class="ko-cabeza__der">
-      <button type="button" class="k-btn k-btn--outline ko-hbtn" data-id="pianoFab" aria-expanded="false" title="Pianito para probar los grados">${PIANO_ICON}<span>Pianito</span></button>
-      <button type="button" class="k-btn k-btn--outline ko-hbtn ko-solo-movil" data-id="setBtn" aria-expanded="false" title="Ajustes y estadísticas">${PEDAL_ICON}<span>Pedalera</span></button>
-    </div>
-  </div>
-  <div class="ko-tono">
-    <h1 class="ko-tono__nombre" data-id="keyName">Do mayor</h1>
-    <span class="ko-tono__meta" data-id="meta"></span>
-    <span class="ko-escuchas" data-id="listens"><span class="ko-puntos" data-id="dots"></span></span>
-  </div>
-
-  <div class="ko-dictado" data-id="dictUI">
-    <div class="ko-transporte">
-      <button type="button" class="k-btn k-btn--primary ko-btn-grande" data-id="playBtn"></button>
-      <button type="button" class="k-btn k-btn--outline" data-id="fromBtn" title="Suena desde la casilla elegida">Desde aquí</button>
-      <button type="button" class="k-btn k-btn--outline" data-id="refBtn" title="ii–V–I y la escala">Contexto</button>
-      <span class="ko-visor" data-id="status" aria-live="polite"></span>
-    </div>
-    <p class="ko-aviso" data-id="audioWarn" role="alert" hidden>El navegador no deja sonar el audio. Mira que la pestaña no esté silenciada y el volumen del equipo; en iPhone, quita el modo silencio. Luego vuelve a pulsar Escuchar.</p>
-    <div class="ko-trabajo" data-id="work">
-      <div class="ko-contexto" data-id="ctxVis" hidden aria-hidden="true">
-        <div class="ko-contexto__acordes" data-id="cvChords"></div>
-        <div class="ko-contexto__escala" data-id="cvScale"></div>
+<div class="ko-ajustes" data-id="side" role="region" aria-label="Ajustes y tu oído" hidden>
+  <div class="ko-pedales">
+    ${libre?`<section class="ks-pedal" style="--p:var(--plano-amarillo)" data-id="nivel">
+      <div class="ks-pedal__cabeza"><div><span class="ks-pedal__nombre">Nivel</span><span class="ks-pedal__sub">un toque y listo</span></div></div>
+      <div class="ks-fila-pedal"><div class="ks-seg" role="group" aria-label="Nivel">
+        <button type="button" class="ks-opcion" data-preset="easy">fácil</button><button type="button" class="ks-opcion" data-preset="mid">medio</button><button type="button" class="ks-opcion" data-preset="hard">difícil</button>
+      </div></div>
+    </section>`:''}
+    <div data-id="settings" class="ko-pedales__suyos"></div>
+    <section class="ks-pedal ko-tuoido" style="--p:var(--plano-claro)">
+      <div class="ks-pedal__cabeza"><div><span class="ks-pedal__nombre" data-id="statTitle">Tu oído</span><span class="ks-pedal__sub" data-id="degTitle">acierto por grado</span></div></div>
+      <div class="ko-kpis">
+        <div><b data-id="kRounds">0</b><small>rondas</small></div>
+        <div><b data-id="kAcc">–</b><small>acierto</small></div>
+        <div><b data-id="streakNow">0</b><small>racha</small></div>
       </div>
-      <div class="ko-partitura" data-id="score" aria-live="polite"></div>
-      <div class="ko-resultado" data-id="result" hidden></div>
-    </div>
-    <div class="ko-teclado" data-id="pad" aria-label="Grados"></div>
-    <div class="ko-acciones">
-      <button type="button" class="k-btn k-btn--ghost" data-id="clearBtn">Borrar</button>
-      <span class="ko-pendiente" data-id="pending" hidden>Los ajustes nuevos entran en la próxima</span>
-      <span class="ko-acciones__der">
-        <button type="button" class="k-btn k-btn--outline" data-id="newBtn">Nueva</button>
-        <button type="button" class="k-btn k-btn--primary" data-id="checkBtn">Comprobar</button>
-      </span>
-    </div>
-  </div>
-
-  <div class="ko-cantar" data-id="singUI" hidden>
-    <div class="ko-cantar__main">
-      <div class="ko-cantar__meta"><span class="kp-eyebrow">Canta</span><div class="ko-cantar__chip" data-id="singChip"></div><span class="ko-cantar__nombre" data-id="singName"></span></div>
-      <div class="ko-cantar__medidor">
-        <div class="ko-cantar__tira" data-id="singStrip"></div>
-        <div class="ko-cantar__cents"><i class="ko-aguja" data-id="singNeedle"></i><span>−50¢</span><span>0</span><span>+50¢</span></div>
-        <p class="ko-cantar__lectura" data-id="singRead"></p>
-        <div class="ko-sosten" aria-hidden="true"><i data-id="singHold"></i></div>
-      </div>
-    </div>
-    <div class="ko-transporte">
-      <button type="button" class="k-btn k-btn--primary ko-btn-grande" data-id="micBtn">Micrófono</button>
-      <button type="button" class="k-btn k-btn--outline" data-id="singTonic">Tónica</button>
-      <button type="button" class="k-btn k-btn--outline" data-id="singHint">Oír la nota</button>
-      <button type="button" class="k-btn k-btn--outline" data-id="singNext">Otro</button>
-    </div>
-    <div class="ko-autoeval" data-id="selfEval" hidden><span>¿Te salió igual?</span><button type="button" class="k-btn k-btn--outline" data-id="seYes">Sí</button><button type="button" class="k-btn k-btn--outline" data-id="seNo">No</button></div>
-    <p class="ko-nota" data-id="micNote" hidden></p>
-    <div class="ko-cantar__cuenta"><span>Aciertos <b data-id="sgOk">0</b></span><span>Racha <b data-id="sgStreak">0</b></span><span>Intentos <b data-id="sgTries">0</b></span></div>
-  </div>
-</section>
-
-<aside class="ko-pedalera k11-pedalera" data-id="side" aria-label="Ajustes y estadísticas">
-  <div class="ko-pedalera__cabeza"><b>Pedalera</b><button type="button" class="k-btn k-btn--ghost k-btn--icon" data-id="sideClose" aria-label="Cerrar la pedalera">×</button></div>
-  <section class="k6-pedal ko-pedal" style="--p:var(--k11-amarillo)">
-    <div class="k6-pedal__cabeza"><div><h2 class="k6-pedal__nombre">Nivel</h2><p class="k6-pedal__sub">Un toque y listo</p></div><span class="k6-led k6-led--on"></span></div>
-    <div class="ko-seg ko-seg--ancho">
-      <button type="button" data-preset="easy">Fácil</button><button type="button" data-preset="mid">Medio</button><button type="button" data-preset="hard">Difícil</button>
-    </div>
-  </section>
-  <div data-id="settings" class="ko-pedales"></div>
-  <section class="k6-pedal ko-pedal ko-pedal--oido" style="--p:var(--k11-claro)">
-    <div class="k6-pedal__cabeza"><div><h2 class="k6-pedal__nombre" data-id="statTitle">Tu oído</h2><p class="k6-pedal__sub" data-id="degTitle">Acierto por grado</p></div><button type="button" class="ko-borrar" data-id="resetStats">Borrar historial</button></div>
-    <div class="ko-lcd ko-kpis">
-      <div><small>Rondas</small><b data-id="kRounds">0</b></div>
-      <div><small>Acierto</small><b data-id="kAcc">–</b></div>
-      <div><small>Racha</small><b data-id="streakNow">0</b></div>
-    </div>
-    <div class="ko-eq" data-id="degbars"></div>
-    <div>
-      <span class="k6-rotulo ko-rotulo-izq">Lo que más confundes</span>
+      <div class="ko-eq" data-id="degbars"></div>
       <ul class="ko-confusiones" data-id="conf"></ul>
-    </div>
-  </section>
-</aside>
-<div class="ko-velo" data-id="scrim" hidden></div>
+      <button type="button" class="ko-borrar" data-id="resetStats">borrar historial</button>
+    </section>
+  </div>
+</div>
 
-<div class="ko-pianito k-panel" data-id="miniPiano" role="dialog" aria-label="Pianito para probar los grados" hidden>
-  <div class="ko-pianito__cabeza"><div><b>Pianito</b><span data-id="mpKey"></span></div><button type="button" class="k-btn k-btn--ghost k-btn--icon" data-id="mpClose" aria-label="Cerrar el pianito">×</button></div>
+<div class="ko-barra">
+  <h2 class="ko-tono__nombre" data-id="keyName">Do mayor</h2>
+  <span class="ko-tono__meta" data-id="meta"></span>
+  <span class="ko-escuchas" data-id="listens"><span class="ko-puntos" data-id="dots"></span></span>
+  <span class="ko-visor" data-id="status" aria-live="polite"></span>
+  <span class="ko-barra__der">
+    <button type="button" class="ks-boton ks-boton--fantasma" data-id="refBtn" title="ii–V–I y la escala">contexto</button>
+    <button type="button" class="ks-boton ks-boton--fantasma" data-id="fromBtn" title="Suena desde la casilla elegida">desde aquí</button>
+    <button type="button" class="ks-boton ks-boton--fantasma" data-id="pianoFab" aria-expanded="false" title="Un piano pequeño para probar los grados">${PIANO_ICON}<span>pianito</span></button>
+  </span>
+</div>
+
+<div class="ko-dictado" data-id="dictUI">
+  <p class="ko-aviso" data-id="audioWarn" role="alert" hidden>El navegador no deja sonar el audio. Mira que la pestaña no esté silenciada y el volumen del equipo; en iPhone, quita el modo silencio. Luego vuelve a pulsar escuchar.</p>
+  <div class="ko-trabajo" data-id="work">
+    <div class="ko-contexto" data-id="ctxVis" hidden aria-hidden="true">
+      <div class="ko-contexto__acordes" data-id="cvChords"></div>
+      <div class="ko-contexto__escala" data-id="cvScale"></div>
+    </div>
+    <div class="ko-partitura" data-id="score" aria-live="polite"></div>
+  </div>
+  <div class="ko-teclado" data-id="pad" aria-label="Grados"></div>
+  <div class="ko-acciones">
+    <button type="button" class="ks-boton ks-boton--fantasma" data-id="clearBtn">borrar</button>
+    <span class="ko-pendiente" data-id="pending" hidden>Los ajustes nuevos entran en la próxima</span>
+    <span class="ko-acciones__der">
+      <button type="button" class="ks-boton" data-id="newBtn">nueva</button>
+      <button type="button" class="ks-boton ks-boton--principal" data-id="checkBtn">comprobar</button>
+    </span>
+  </div>
+  <div class="ko-resultado" data-id="result" hidden></div>
+</div>
+
+<div class="ko-cantar" data-id="singUI" hidden>
+  <div class="ko-cantar__main">
+    <div class="ko-cantar__meta"><div class="ko-cantar__chip" data-id="singChip"></div><span class="ko-cantar__nombre" data-id="singName"></span></div>
+    <div class="ko-cantar__medidor">
+      <div class="ko-cantar__tira" data-id="singStrip"></div>
+      <div class="ko-cantar__cents"><i class="ko-aguja" data-id="singNeedle"></i><span>−50¢</span><span>0</span><span>+50¢</span></div>
+      <p class="ko-cantar__lectura" data-id="singRead"></p>
+      <div class="ko-sosten" aria-hidden="true"><i data-id="singHold"></i></div>
+    </div>
+  </div>
+  <div class="ko-acciones">
+    <button type="button" class="ks-boton ks-boton--principal" data-id="micBtn">micrófono</button>
+    <button type="button" class="ks-boton" data-id="singTonic">tónica</button>
+    <button type="button" class="ks-boton" data-id="singHint">oír la nota</button>
+    <button type="button" class="ks-boton" data-id="singNext">otro</button>
+  </div>
+  <div class="ko-autoeval" data-id="selfEval" hidden><span>¿Te salió igual?</span><button type="button" class="ks-boton" data-id="seYes">sí</button><button type="button" class="ks-boton" data-id="seNo">no</button></div>
+  <p class="ko-nota" data-id="micNote" hidden></p>
+  <div class="ko-cantar__cuenta"><span>aciertos <b data-id="sgOk">0</b></span><span>racha <b data-id="sgStreak">0</b></span><span>intentos <b data-id="sgTries">0</b></span></div>
+</div>
+
+<div class="ko-pianito" data-id="miniPiano" role="dialog" aria-label="Pianito para probar los grados" hidden>
+  <div class="ko-pianito__cabeza"><div><b>Pianito</b><span data-id="mpKey"></span></div><button type="button" class="ks-icono-boton" data-id="mpClose" aria-label="Cerrar el pianito">×</button></div>
   <div class="ko-pianito__teclas" data-id="mpKeys"></div>
 </div>`;
 }
@@ -434,7 +435,9 @@ function marcado(){
 function montar(raiz, opciones){
   opciones = opciones || {};
   raiz.classList.add('ko');
-  raiz.innerHTML = marcado();
+  const receta = opciones.receta || { tipo:'mel', libre:true };
+  const libre = !!receta.libre;
+  raiz.innerHTML = marcado(libre && receta.tipo!=='sing');
   const $ = id => raiz.querySelector(`[data-id="${id}"]`);
   const $$ = s => raiz.querySelectorAll(s);
   let vivo = true;
@@ -451,12 +454,14 @@ function montar(raiz, opciones){
   const cv = d => `--c:var(--d${d+1});--ci:var(--d${d+1}i)`;
   const setC = (el,d) => { el.style.setProperty('--c',`var(--d${d+1})`); el.style.setProperty('--ci',`var(--d${d+1}i)`); };
 
-  let cfg = Object.assign({}, DEFAULTS, store.get('cfg',{}));
+  // Libre: los ajustes de siempre. Con receta: manda ella y lo personal se recuerda aparte.
+  let cfg = libre ? Object.assign({}, DEFAULTS, store.get('cfg',{}))
+                  : Object.assign({}, DEFAULTS, store.get('personal',{}), receta.cfg||{});
   if(!['piano','guitar','synth'].includes(cfg.timbre)) cfg.timbre='piano';
   let stats = Object.assign(emptyStats(), store.get('stats',{}));
   let statsCh = Object.assign(emptyStats(), store.get('stats-ch',{}));
   let singStats = Object.assign({ok:0,tries:0,streak:0}, store.get('cantar',{}));
-  let kind = store.get('tipo','mel'); if(!['mel','drill','chords','sing'].includes(kind)) kind='mel';
+  const kind = ['mel','drill','chords','sing'].includes(receta.tipo) ? receta.tipo : 'mel';
   let drillRun = {n:0, ok:0, tot:0};
   const S = () => kind==='chords' ? statsCh : stats;
   const saveS = () => kind==='chords' ? store.set('stats-ch',statsCh) : store.set('stats',stats);
@@ -498,7 +503,7 @@ function montar(raiz, opciones){
   }
   function genChords(M, mode){
     const bars=Math.max(2,cfg.bars);
-    const prog = Math.random()<.55 ? buildProg(bars,M,mode) : markovProg(bars,M);
+    const prog = cfg.progs ? progDe(cfg,bars,M,mode) : Math.random()<.55 ? buildProg(bars,M,mode) : markovProg(bars,M);
     const notes=[];
     prog.forEach((segs,b)=>segs.forEach((sg,k)=>{ const z=k+1<segs.length?segs[k+1].at:8; notes.push({p:sg.root,dur:z-sg.at,start:b*8+sg.at,bar:b,answer:null,revealed:false}); }));
     return {notes, prog};
@@ -507,7 +512,7 @@ function montar(raiz, opciones){
   /* ---------- estado ---------- */
   function newRound(){
     stopSession();
-    const mode = cfg.mode==='rand' ? wpick([['major',.45],['minor',.33],['minorH',.22]]) : cfg.mode;
+    const mode = Array.isArray(cfg.mode) ? pick(cfg.mode) : cfg.mode==='rand' ? wpick([['major',.45],['minor',.33],['minorH',.22]]) : cfg.mode;
     const pc = cfg.key==='rand' ? Math.floor(Math.random()*12) : Number(cfg.key);
     const M = MODES[mode], tonic = 60+pc-(pc>=7?12:0);
     if(kind==='sing'){
@@ -535,13 +540,6 @@ function montar(raiz, opciones){
     renderAll();
     if(ctx) prepare(planMelody(true), true);
   }
-  function setKind(k){
-    if(k===kind) return;
-    if(kind==='sing') stopMic();
-    kind=k; store.set('tipo',k);
-    newRound(); renderStats();
-    if(k==='sing') playTonicCue();
-  }
   const isOpen = n => !n.revealed;
   function nextOpen(from, wantEmpty=true){
     const N=st.notes;
@@ -553,7 +551,6 @@ function montar(raiz, opciones){
 
   /* ---------- pintar ---------- */
   function renderAll(){
-    $$('.ko-tabs [data-kind]').forEach(b=>{ const on=b.dataset.kind===kind; b.setAttribute('aria-selected',String(on)); b.classList.toggle('k-tab--active',on); b.tabIndex=on?0:-1; });
     const singing = kind==='sing';
     $('dictUI').hidden=singing; $('singUI').hidden=!singing;
     renderHead(); renderMiniPiano();
@@ -600,7 +597,7 @@ function montar(raiz, opciones){
   function toggleMiniPiano(open){
     const mp=$('miniPiano'), fab=$('pianoFab');
     const show = open===undefined ? mp.hidden : open;
-    mp.hidden=!show; fab.setAttribute('aria-expanded',String(show)); fab.classList.toggle('ko-hbtn--on',show);
+    mp.hidden=!show; fab.setAttribute('aria-expanded',String(show)); fab.setAttribute('aria-pressed',String(show));
   }
   function renderHead(){
     $('keyName').textContent = `${keyName(st.pc,st.mode)} ${st.M.name}`;
@@ -614,11 +611,14 @@ function montar(raiz, opciones){
     for(let i=0;i<cfg.listens;i++){ const e=document.createElement('i'); if(i<st.listensLeft) e.className='on'; d.append(e); }
   }
   function renderScore(){
-    const sc=$('score'); sc.innerHTML=''; sc.classList.toggle('ko-partitura--acordes',isCh());
+    const sc=$('score'); sc.innerHTML='';
+    // Las animaciones de entrada y de corrección, solo la primera vez que se pintan.
+    const nueva=!st.pintada, corregida=st.checked && !st.corregida; st.pintada=true; st.corregida=st.checked;
+    sc.classList.toggle('is-nueva',nueva); $('pad').classList.toggle('is-nueva',nueva); sc.classList.toggle('is-corregida',corregida); sc.classList.toggle('ko-partitura--acordes',isCh());
     const ps=st.notes.map(n=>n.p), lo=Math.min(...ps), hi=Math.max(...ps);
     const showContour = (cfg.contour || st.checked) && !isCh();
     for(let b=0;b<st.bars;b++){
-      const bar=document.createElement('div'); bar.className='ko-compas'+(b===st.bars-1?' ko-compas--final':'');
+      const bar=document.createElement('div'); bar.className='ko-compas'+(b===st.bars-1?' ko-compas--final':''); bar.style.setProperty('--i',b);
       const chords = st.checked && st.kind==='mel' ? st.prog[b].map(s=>st.M.chords[s.root]).join(' → ') : '';
       bar.innerHTML=`<div class="ko-compas__cabeza"><button type="button" class="ko-compas__oir" title="Oír el compás ${b+1}" aria-label="Oír el compás ${b+1}">${PLAY_ICON}${b+1}</button><span class="ko-compas__acordes">${chords}</span></div>`;
       bar.querySelector('.ko-compas__oir').addEventListener('click',()=>playBar(b));
@@ -626,7 +626,8 @@ function montar(raiz, opciones){
       st.notes.forEach((n,i)=>{
         if(n.bar!==b) return;
         const deg=mod(n.p,7);
-        const btn=document.createElement('button'); btn.type='button'; btn.className='ko-casilla'; btn.dataset.i=i;
+        const btn=document.createElement('button'); btn.type='button'; btn.className='ko-casilla'; btn.dataset.i=i; btn.style.setProperty('--k',i);
+        if(i===st.recien) btn.classList.add('is-recien');
         btn.style.flexGrow=n.dur;
         let shown=null, meta='';
         if(n.revealed){ btn.classList.add('is-dada'); shown=deg; btn.disabled = !st.checked && !isCh(); }
@@ -655,7 +656,10 @@ function montar(raiz, opciones){
   }
   function renderPad(){
     const pad=$('pad'); pad.innerHTML=''; pad.classList.toggle('ko-teclado--acordes',isCh());
+    const caben=L().map((_,i)=>i).filter(i=>enPool(cfg,i));
+    pad.style.setProperty('--n',caben.length);
     L().forEach((l,i)=>{
+      if(!caben.includes(i)) return;
       const b=document.createElement('button'); b.type='button'; b.className='ko-grado'; setC(b,i);
       b.innerHTML=`<kbd>${i+1}</kbd><b>${l}</b><small>${INTS()[i]}</small>`; b.title=INTS()[i];
       b.disabled = st.checked || st.sel===null;
@@ -670,25 +674,27 @@ function montar(raiz, opciones){
     let t='';
     if(session) t='♪ '+(session.phase||'…');
     else if(st.checked) t='';
-    else if(!st.heard) t='Pulsa Escuchar';
+    else if(!st.heard) t='Dale a escuchar';
     else if(missing>0) t=`Faltan ${missing}`;
     else t='Listo para comprobar';
     el.textContent=t; el.classList.toggle('is-vivo',!!session);
   }
+  const puedeTocar = () => !!st && (st.kind==='sing' || st.checked || st.unlimited || st.listensLeft>0);
+  const sonandoMel = () => !!(session && session.kind==='melody');
+  let ultimoAviso='';
+  function avisar(){
+    if(!opciones.alCambiar || !st) return;
+    const e={ sonando:sonandoMel(), puede:sonandoMel()||puedeTocar(), tipo:st.kind }, k=JSON.stringify(e);
+    if(k!==ultimoAviso){ ultimoAviso=k; opciones.alCambiar(e); }
+  }
   function renderButtons(){
-    renderGuide();
-    const pb=$('playBtn');
-    const melPlaying = session && session.kind==='melody';
-    const can = st.checked || st.unlimited || st.listensLeft>0;
-    pb.disabled = !melPlaying && !can;
+    renderGuide(); avisar();
     if(st.kind==='sing') return;
-    pb.innerHTML = melPlaying ? `${STOP_ICON} Parar` : can ? `${PLAY_ICON} Escuchar` : 'Sin escuchas';
-    $('fromBtn').innerHTML = `${PLAY_ICON} Desde aquí`;
-    $('newBtn').textContent = st.kind==='drill' && drillRun.n<10 ? 'Siguiente' : 'Nueva';
+    $('newBtn').textContent = st.kind==='drill' && drillRun.n<10 ? 'siguiente' : st.checked ? 'otra' : 'nueva';
     $('clearBtn').disabled = st.checked || !st.notes.some(n=>isOpen(n)&&n.answer!==null);
     const cb=$('checkBtn'); cb.hidden = st.checked;
     cb.disabled = !st.notes.some(n=>isOpen(n));
-    $('newBtn').className = 'k-btn ' + (st.checked?'k-btn--primary':'k-btn--outline');
+    $('newBtn').className = 'ks-boton' + (st.checked?' ks-boton--principal':'');
     $('pending').hidden = !st.pending;
   }
   function renderResult(){
@@ -700,16 +706,16 @@ function montar(raiz, opciones){
     const chip=(d,cls='')=>`<span class="ko-ficha ${cls}" style="${cv(d)}">${L()[d]}</span>`;
     let html=`<div class="ko-resultado__cabeza"><span class="ko-resultado__nota">${ok}/${scored.length}</span><span class="ko-resultado__pct">${pct} %</span>`;
     if(st.kind==='drill'){ const pc2=drillRun.tot?Math.round(drillRun.ok/drillRun.tot*100):0; html+=`<span class="ko-resultado__pct">· serie ${drillRun.n}/10 · ${pc2} %</span>`; }
-    if(!bad.length) html+=`<span class="kp-marker ko-resultado__remate">Limpio. Otra.</span>`;
+    if(!bad.length) html+=`<span class="ko-resultado__remate">Limpio. Otra.</span>`;
     html+='</div>';
     if(bad.length){
       html+='<ol class="ko-errores">';
       bad.forEach(({n,i})=>{
         const deg=mod(n.p,7);
-        html+=`<li><span class="ko-errores__donde">c.${n.bar+1}</span>`+
+        html+=`<li style="--i:${bad.findIndex(x=>x.i===i)}"><span class="ko-errores__donde">c.${n.bar+1}</span>`+
           `<span class="ko-errores__par">${n.answer===null?'<span class="ko-ficha ko-ficha--vacia">–</span>':chip(n.answer,'ko-ficha--mal')}<span class="ko-errores__flecha">→</span><span class="ko-sticker ko-sticker--suelto" style="${cv(deg)}"><small>era</small>${L()[deg]}</span></span>`+
           `<span class="ko-errores__nombre">${n.answer===null?'':NM(n.answer)+' → '}${NM(deg)}</span>`+
-          `<button type="button" class="k-btn k-btn--outline ko-errores__oir" data-cmp="${i}" aria-label="Comparar lo que pusiste con lo que era">${PLAY_ICON}</button></li>`;
+          `<button type="button" class="ks-icono-boton ko-errores__oir" data-cmp="${i}" aria-label="Comparar lo que pusiste con lo que era">${PLAY_ICON}</button></li>`;
       });
       html+='</ol>';
     }
@@ -718,8 +724,8 @@ function montar(raiz, opciones){
   }
   function renderStats(){
     const sts=S(), ch=kind==='chords', lab = i => ch ? ROMAN[i] : i+1;
-    $('statTitle').textContent = ch ? 'Tu oído · acordes' : 'Tu oído';
-    $('degTitle').textContent = ch ? 'Acierto por acorde' : 'Acierto por grado';
+    $('statTitle').textContent = 'Tu oído';
+    $('degTitle').textContent = ch ? 'acierto por acorde' : 'acierto por grado';
     $('streakNow').textContent=sts.streak;
     $('kRounds').textContent=sts.rounds;
     $('kAcc').textContent = sts.notes ? Math.round(sts.correct/sts.notes*100)+'%' : '–';
@@ -737,34 +743,46 @@ function montar(raiz, opciones){
     top.forEach(([k,v])=>{ const [t,a]=k.split('>'); const li=document.createElement('li');
       li.innerHTML=`<span>Suena <b>${lab(+t)}</b>, escribes <b>${lab(+a)}</b></span><span>${v} ${v===1?'vez':'veces'}</span>`; c.append(li); });
   }
+  /* Con receta solo se tocan el tono, el sonido y el contorno: lo demás es el ejercicio. */
+  function pedalesVisibles(){
+    const quita = kind==='sing' ? ['bars','motion','rhythm','reveal','listens','accomp','context','echo','contour','tempo']
+      : kind==='chords' ? ['motion','rhythm','accomp','contour','focus'] : kind==='drill' ? ['bars','motion','rhythm','reveal','listens','accomp','context'] : [];
+    const deja = libre ? null : ['key','tempo','timbre','accomp','context','echo','contour'];
+    return PEDALES.map(p=>({...p, campos:p.campos.filter(c=>!quita.includes(c.id) && (!deja || deja.includes(c.id)))})).filter(p=>p.campos.length);
+  }
   function renderSettings(){
     const box=$('settings'); box.innerHTML='';
-    PEDALES.forEach(p=>{
-      const ped=document.createElement('section'); ped.className='k6-pedal ko-pedal'; ped.style.setProperty('--p',p.color);
-      ped.innerHTML=`<div class="k6-pedal__cabeza"><div><h2 class="k6-pedal__nombre">${p.nombre}</h2><p class="k6-pedal__sub">${p.sub}</p></div><span class="k6-led k6-led--on"></span></div>`;
-      const panel=document.createElement('div'); panel.className='ko-pedal__panel';
+    pedalesVisibles().forEach(p=>{
+      const ped=document.createElement('section'); ped.className='ks-pedal'; ped.style.setProperty('--p',p.color);
+      ped.innerHTML=`<div class="ks-pedal__cabeza"><div><span class="ks-pedal__nombre">${p.nombre}</span><span class="ks-pedal__sub">${p.sub.toLowerCase()}</span></div></div>`;
       p.campos.forEach(s=>{
         const f=document.createElement('div'); f.className='ko-campo';
         if(s.type==='select'){
-          f.innerHTML=`<label class="k6-rotulo ko-rotulo-izq" for="ko-${s.id}">${s.label}</label><select class="ko-lcd ko-select" id="ko-${s.id}">${s.options.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
+          f.innerHTML=`<label class="ks-rot" for="ko-${s.id}">${s.label.toLowerCase()}</label><select class="ks-campo ko-select" id="ko-${s.id}">${s.options.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
           const sel=f.querySelector('select'); sel.value=String(cfg[s.id]); sel.addEventListener('change',()=>setCfg(s.id,sel.value));
         } else if(s.type==='seg'){
-          f.innerHTML=`<span class="k6-rotulo ko-rotulo-izq">${s.label}</span><div class="ko-seg" role="radiogroup" aria-label="${s.label}">`+
-            s.options.map(([v,l])=>`<button type="button" role="radio" aria-checked="${String(cfg[s.id])===String(v)}" data-v="${v}">${l}</button>`).join('')+`</div>`;
-          f.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ setCfg(s.id,b.dataset.v); f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b))); }));
+          f.innerHTML=`<span class="ks-rot">${s.label.toLowerCase()}</span><div class="ks-seg" role="group" aria-label="${s.label}">`+
+            s.options.map(([v,l])=>`<button type="button" class="ks-opcion" aria-pressed="${String(cfg[s.id])===String(v)}" data-v="${v}">${l.toLowerCase()}</button>`).join('')+`</div>`;
+          f.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ setCfg(s.id,b.dataset.v); f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); }));
         } else {
-          f.innerHTML=`<label class="ko-palanca"><span>${s.label}</span><input type="checkbox"${cfg[s.id]?' checked':''}><i aria-hidden="true"></i></label>`;
-          const inp=f.querySelector('input'); inp.addEventListener('change',()=>setCfg(s.id,inp.checked));
+          f.className='ks-interruptor-fila';
+          f.innerHTML=`<button type="button" role="switch" aria-checked="${!!cfg[s.id]}" class="ks-interruptor-fila__boton"><span>${s.id==='context'&&kind!=='sing'?s.label:s.label.toLowerCase()}</span><span class="ks-interruptor" aria-hidden="true"></span></button>`;
+          const bt=f.querySelector('button'); bt.addEventListener('click',()=>{ setCfg(s.id,!cfg[s.id]); bt.setAttribute('aria-checked',String(!!cfg[s.id])); });
         }
-        panel.append(f);
+        ped.append(f);
       });
-      ped.append(panel); box.append(ped);
+      box.append(ped);
     });
+    if(window.KharoMov) box.querySelectorAll('.ks-seg').forEach(window.KharoMov.deslizar);
+  }
+  function guardarCfg(id){
+    if(libre){ store.set('cfg',cfg); return; }
+    if(id && PERSONALES.includes(id)) store.set('personal',Object.assign(store.get('personal',{}),{[id]:cfg[id]}));
   }
   function setCfg(id,v){
     const d=DEFAULTS[id];
     cfg[id] = typeof d==='number' ? Number(v) : typeof d==='boolean' ? !!v : v;
-    store.set('cfg',cfg);
+    guardarCfg(id);
     if(!LIVE.includes(id)) st.pending=true;
     if(kind==='sing'){ renderAll(); return; }
     if(id==='tempo') renderHead();
@@ -779,12 +797,12 @@ function montar(raiz, opciones){
     st.sel=i; renderScore(); renderPad();
   }
   function answer(deg){
-    if(st.checked || st.sel===null) return;
+    if(st.checked || st.sel===null || !enPool(cfg,deg)) return;
     const n=st.notes[st.sel]; if(n.revealed) return;
-    n.answer=deg;
+    n.answer=deg; st.recien=st.sel;
     if(cfg.echo){ playFree(isCh() ? deg : n.p-mod(n.p,7)+deg, isCh()); }
     const nx=nextOpen(st.sel,true); if(nx!==null) st.sel=nx;
-    renderScore(); renderPad(); renderButtons();
+    renderScore(); renderPad(); renderButtons(); st.recien=null;
   }
   function clearAnswers(){ st.notes.forEach(n=>{ if(isOpen(n)) n.answer=null; }); st.sel=nextOpen(-1); renderAll(); }
   function check(){
@@ -804,7 +822,8 @@ function montar(raiz, opciones){
     }
     if(st.kind==='drill'){ drillRun.n++; drillRun.ok+=ok; drillRun.tot+=scored.length; }
     renderAll(); renderStats();
-    const r=$('result'); if(r && !r.hidden) requestAnimationFrame(()=>{ const w=$('work'); w.scrollTo({top:Math.max(0,r.offsetTop-8),behavior:'smooth'}); });
+    if(opciones.alComprobar && scored.length) opciones.alComprobar({ ok, total:scored.length, pct:Math.round(ok/scored.length*100), serie: st.kind==='drill' ? {...drillRun} : null });
+    const r=$('result'); if(r && !r.hidden) requestAnimationFrame(()=>{ if(vivo) r.scrollIntoView({block:'nearest',behavior:'smooth'}); });
   }
 
   /* ---------- audio ---------- */
@@ -1102,6 +1121,7 @@ function montar(raiz, opciones){
     singStats.tries++;
     if(ok){ singStats.ok++; singStats.streak++; } else singStats.streak=0;
     store.set('cantar',singStats);
+    if(ok && singStats.streak && singStats.streak%10===0 && opciones.alComprobar) opciones.alComprobar({ ok:10, total:10, pct:100, serie:{ n:10, ok:10, tot:10 } });
   }
   function singSuccess(){
     sing.done=true; singResult(true); renderSing();
@@ -1120,8 +1140,8 @@ function montar(raiz, opciones){
       st.M.labels.forEach((l,d)=>{ const sp=document.createElement('span'); sp.textContent=l; setC(sp,d); strip.append(sp); });
     }
     [...strip.children].forEach((sp,d)=>sp.classList.toggle('is-meta',d===t));
-    const mb=$('micBtn'); mb.textContent = mic ? 'Apagar el micro' : micBlocked ? 'Sin micrófono' : 'Micrófono'; mb.disabled = micBlocked && !mic;
-    mb.className = 'k-btn ko-btn-grande ' + (mic||micBlocked ? 'k-btn--outline' : 'k-btn--primary');
+    const mb=$('micBtn'); mb.textContent = mic ? 'apagar el micro' : micBlocked ? 'sin micrófono' : 'micrófono'; mb.disabled = micBlocked && !mic;
+    mb.className = 'ks-boton' + (mic||micBlocked ? '' : ' ks-boton--principal'); avisar();
     if(!mic){ $('singRead').textContent = micBlocked ? 'Canta y pulsa «Oír la nota» para comparar' : 'Enciende el micrófono o canta y compara'; $('singNeedle').classList.remove('is-on'); [...strip.children].forEach(sp=>sp.classList.remove('is-ahora')); $('singHold').style.width='0'; }
     $('selfEval').hidden = !( !mic && sing.hinted && !sing.done );
     $('sgOk').textContent=singStats.ok; $('sgStreak').textContent=singStats.streak; $('sgTries').textContent=singStats.tries;
@@ -1182,20 +1202,10 @@ function montar(raiz, opciones){
   function micFail(msg){ micBlocked=true; const n=$('micNote'); n.hidden=false; n.textContent=msg; renderSing(); }
 
   /* ---------- eventos ---------- */
-  $$('.ko-tabs [data-kind]').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.kind)));
-  raiz.querySelector('.ko-tabs').addEventListener('keydown',e=>{
-    if(e.key!=='ArrowRight' && e.key!=='ArrowLeft') return;
-    const ks=TABS.map(t=>t[0]), i=ks.indexOf(kind), nk=ks[(i+(e.key==='ArrowRight'?1:3))%4];
-    e.preventDefault(); e.stopPropagation(); setKind(nk); raiz.querySelector(`.ko-tabs [data-kind="${nk}"]`).focus();
-  });
   function toggleSide(open){
-    const side=$('side'), show = open===undefined ? !side.classList.contains('is-abierta') : open;
-    side.classList.toggle('is-abierta',show); $('scrim').hidden=!show; $('setBtn').setAttribute('aria-expanded',String(show));
-    if(show) $('sideClose').focus();
+    const side=$('side'), show = open===undefined ? side.hidden : open;
+    side.hidden=!show; return show;
   }
-  $('setBtn').addEventListener('click',()=>toggleSide());
-  $('sideClose').addEventListener('click',()=>{ toggleSide(false); $('setBtn').focus(); });
-  $('scrim').addEventListener('click',()=>toggleSide(false));
   $('micBtn').addEventListener('click',startMic);
   $('singTonic').addEventListener('click',playTonicCue);
   $('singHint').addEventListener('click',playSingTarget);
@@ -1203,7 +1213,6 @@ function montar(raiz, opciones){
   const autoeval = ok => { if(sing.done) return; sing.done=true; singResult(ok); renderSing(); clearTimeout(sing.timer); sing.timer=later(()=>newSingTarget(true),500); };
   $('seYes').addEventListener('click',()=>autoeval(true));
   $('seNo').addEventListener('click',()=>autoeval(false));
-  $('playBtn').addEventListener('click',playMelody);
   $('pianoFab').addEventListener('click',()=>toggleMiniPiano());
   $('mpClose').addEventListener('click',()=>{ toggleMiniPiano(false); $('pianoFab').focus(); });
   $('refBtn').addEventListener('click',playReference);
@@ -1212,13 +1221,14 @@ function montar(raiz, opciones){
   $('checkBtn').addEventListener('click',check);
   $('newBtn').addEventListener('click',newRound);
   $$('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
-    Object.assign(cfg,PRESETS[b.dataset.preset]); store.set('cfg',cfg); renderSettings(); newRound();
+    Object.assign(cfg,PRESETS[b.dataset.preset]); guardarCfg();
+    $$('[data-preset]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); renderSettings(); newRound();
   }));
   let armed=null;
   $('resetStats').addEventListener('click',e=>{
     const b=e.currentTarget;
-    if(!armed){ b.textContent='Pulsa otra vez'; b.classList.add('is-armado'); armed=later(()=>{ armed=null; b.textContent='Borrar historial'; b.classList.remove('is-armado'); },3000); return; }
-    clearTimeout(armed); armed=null; b.textContent='Borrar historial'; b.classList.remove('is-armado');
+    if(!armed){ b.textContent='pulsa otra vez'; b.classList.add('is-armado'); armed=later(()=>{ armed=null; b.textContent='borrar historial'; b.classList.remove('is-armado'); },3000); return; }
+    clearTimeout(armed); armed=null; b.textContent='borrar historial'; b.classList.remove('is-armado');
     if(kind==='chords'){ statsCh=emptyStats(); store.set('stats-ch',statsCh); }
     else if(kind==='sing'){ singStats={ok:0,tries:0,streak:0}; store.set('cantar',singStats); renderSing(); }
     else { stats=emptyStats(); store.set('stats',stats); }
@@ -1233,7 +1243,6 @@ function montar(raiz, opciones){
     if(tag==='SELECT'||tag==='INPUT'||tag==='TEXTAREA'||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey) return;
     // Un diálogo de la app por encima (atajos, exportar…) manda él.
     if(document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-    if(e.key==='Escape' && $('side').classList.contains('is-abierta')){ toggleSide(false); $('setBtn').focus(); return; }
     if(e.key==='Escape' && !$('miniPiano').hidden){ toggleMiniPiano(false); $('pianoFab').focus(); return; }
     if(!$('miniPiano').hidden){
       const i=mpIndex(e);
@@ -1245,7 +1254,7 @@ function montar(raiz, opciones){
       return;
     }
     if(e.key>='1' && e.key<='7'){ e.preventDefault(); answer(+e.key-1); return; }
-    if(e.key===' '){ e.preventDefault(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); if(!$('playBtn').disabled) playMelody(); return; }
+    if(e.key===' '){ e.preventDefault(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); if(sonandoMel()||puedeTocar()) playMelody(); return; }
     if(e.key==='Enter'){ if(tag==='BUTTON') return; e.preventDefault(); st.checked ? newRound() : check(); return; }
     if(st.checked || st.sel===null) return;
     if(e.key==='ArrowRight'){ e.preventDefault(); st.sel=nextOpen(st.sel,false); renderScore(); }
@@ -1266,6 +1275,8 @@ function montar(raiz, opciones){
 
   return {
     colores,
+    tocar(){ kind==='sing' ? playTonicCue() : playMelody(); },
+    ajustes: toggleSide,
     desmontar(){
       vivo=false;
       stopSession(); stopMic();

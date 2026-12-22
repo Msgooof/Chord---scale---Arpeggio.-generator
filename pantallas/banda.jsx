@@ -82,6 +82,16 @@
                 this.turno = {};            // qué toma de cada pieza toca (se alternan)
                 this.stats = { programados: 0, tarde: 0, peorAtraso: 0 };
             }
+            /* 0.24 · Los pulsos que vienen, para que la interfaz lata con la banda
+             * (kharo-pulso.js los lee igual que los del metrónomo). */
+            get eventos() {
+                if (!this.sonando || !this.ctx || this.inicio === undefined) return [];
+                const dur = 60 / this.tempo, k0 = Math.floor((this.ctx.currentTime - this.inicio) / dur);
+                return [0, 1, 2, 3].map(j => {
+                    const k = k0 + j;
+                    return { t: Math.round((this.inicio + k * dur) * 1000) / 1000, tiempo: ((k % 4) + 4) % 4, compas: Math.floor(k / 4), mudo: false, dur };
+                });
+            }
             asegurar() {
                 if (!this.ctx) {
                     const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });

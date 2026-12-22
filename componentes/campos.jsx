@@ -53,7 +53,7 @@ function KsPantalla({ etiqueta, valor, titulo, onAnterior, onSiguiente, onMenu, 
         <div class="ks-lcd" role="group" aria-label={etiqueta} title={etiqueta}
              onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.currentTarget.getBoundingClientRect()); } : undefined}>
             {onAnterior && <button type="button" aria-label={`${etiqueta}: anterior`} onClick={onAnterior}>◀</button>}
-            <span class="ks-lcd__valor" title={titulo || (typeof valor === "string" ? valor : undefined)} aria-live="polite">{children || valor}</span>
+            <span class="ks-lcd__valor" title={titulo || (typeof valor === "string" ? valor : undefined)} aria-live="polite">{children || <span class="ks-lcd__cambia" key={typeof valor === "string" ? valor : undefined}>{valor}</span>}</span>
             {onSiguiente && <button type="button" aria-label={`${etiqueta}: siguiente`} onClick={onSiguiente}>▶</button>}
         </div>
     );

@@ -10,6 +10,10 @@
  * ========================================================================== */
 function KsSegmentado({ etiqueta, opciones, valor, onCambio }) {
     const refs = React.useRef([]);
+    const caja = React.useRef(null);
+    // La marca que se desliza (kharo-movimiento.js). Sin él, la elegida se llena y ya.
+    React.useLayoutEffect(() => { if (window.KharoMov) window.KharoMov.deslizar(caja.current); }, []);
+    React.useLayoutEffect(() => { if (caja.current._ksColocar) caja.current._ksColocar(true); }, [valor, opciones.length]);
     const mover = (e, k) => {
         const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
         if (!d) return;
@@ -19,7 +23,7 @@ function KsSegmentado({ etiqueta, opciones, valor, onCambio }) {
         refs.current[j] && refs.current[j].focus();
     };
     return (
-        <div class="ks-seg" role="group" aria-label={etiqueta}>
+        <div ref={caja} class="ks-seg" data-desliza="propio" role="group" aria-label={etiqueta}>
             {opciones.map((o, k) => (
                 <button
                     key={o.id}

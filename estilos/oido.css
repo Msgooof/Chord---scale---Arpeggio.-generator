@@ -1,0 +1,189 @@
+/* ==========================================================================
+ * oido.css · el dictado de oído, dentro de la hoja de Ejercicios (0.24).
+ *
+ * El marcado lo escribe oido-core.js. Cada grado lleva su color (--c) y su
+ * tinta (--ci), los mismos del mástil: es la obra. El lima es lo que suena:
+ * la casilla o el acorde del contexto. Solo tokens.
+ * Sustituye a ui-v19.css.
+ * ========================================================================== */
+.ko { min-height: 0; display: flex; flex-direction: column; gap: 10px; grid-row: 2 / 4; }
+.ko [hidden] { display: none !important; }
+.ko button { font-family: var(--k-font-ui); }
+.ko-barra { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; min-height: 44px; }
+.ko-tono__nombre { margin: 0; font: 400 26px/1 var(--k-font-title); text-transform: uppercase; }
+.ko-tono__meta, .ko-visor { font-size: 14px; color: var(--k-text-muted); }
+.ko-visor { font-weight: 600; color: var(--k-text); }
+.ko-visor:empty { display: none; }
+.ko-puntos { display: flex; gap: 4px; }
+.ko-puntos i { width: 12px; height: 12px; border-radius: 50%; background: var(--ej-filete); transition: background-color 200ms; }
+.ko-puntos .on { background: var(--k-text); }
+.ko-barra__der { margin-left: auto; display: flex; }
+.ko-barra__der .ks-boton { padding-left: 10px; padding-right: 10px; }
+.ko-barra__der svg { width: 18px; height: 18px; }
+.ko-barra__der .ks-boton[aria-pressed="true"] { background: var(--c); color: var(--tinta); }
+.ko-aviso { margin: 0; padding: 10px 14px; background: var(--aviso); color: var(--tinta); font-size: 14px; }
+
+.ko-dictado { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.ko-trabajo { position: relative; flex: 1 1 auto; min-height: 96px; overflow: auto; scrollbar-width: thin; }
+.ko-partitura { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; padding: 2px 2px 14px; }
+.ko-compas { min-width: 0; }
+.is-nueva .ko-compas { animation: ej-entra 300ms var(--mv-panel) calc(var(--i) * 45ms) backwards; }
+.ko-compas__cabeza { display: flex; align-items: center; justify-content: space-between; min-height: 32px; border-bottom: 4px solid var(--c); margin-bottom: 8px; }
+.ko-compas__oir { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 3px 10px 0 2px; border: 0; background: transparent; color: var(--k-text); font: 400 20px/1 var(--k-font-title); cursor: pointer; }
+.ko-compas__oir svg { width: 10px; height: 10px; fill: currentColor; }
+.ko-compas__acordes { font: 400 16px/1 var(--k-font-title); color: var(--k-text-muted); }
+.ko-casillas { display: flex; gap: 2px; }
+.ko-casilla { flex: 1 1 0; min-width: 28px; display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: transparent; color: var(--k-text); text-align: center; cursor: pointer; }
+.ko-casilla:disabled { cursor: default; }
+.ko-contorno { position: relative; height: 30px; }
+.ko-contorno i { position: absolute; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--k-text-faint); }
+.ko-casilla.is-vista .ko-contorno i, .ko-casilla.is-dada .ko-contorno i { background: var(--c); }
+.ko-celda { position: relative; height: 72px; display: grid; place-items: center; background: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); transition: background-color 150ms, transform 160ms var(--mv-rebote); }
+.ko-celda__lab { font: 400 30px/1 var(--k-font-title); }
+.ko-casilla:is(.is-llena, .is-dada, .is-vista) .ko-celda { background: var(--c); color: var(--ci); }
+.ko-casilla.is-dada .ko-celda__lab { font-size: 22px; }
+.ko-casilla.is-dada .ko-casilla__meta::before { content: "dada"; }
+.ko-casilla.is-elegida .ko-celda { box-shadow: inset 0 0 0 3px var(--k-text); }
+.ko-casilla.is-recien .ko-celda { animation: ko-cae 260ms var(--mv-rebote); }
+@keyframes ko-cae { from { transform: translateY(26px) scale(.5); } }
+.ko-casilla.is-mal .ko-celda { background: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); color: var(--k-text-muted); }
+.ko-casilla.is-mal .ko-celda__lab { transform: translateY(-10px); text-decoration: line-through; text-decoration-thickness: 3px; }
+.is-corregida .is-bien .ko-celda { animation: ks-salta 360ms var(--mv-rebote) calc(var(--k) * 40ms); }
+.is-corregida .is-mal .ko-celda { animation: ks-vaiven 380ms ease-out calc(var(--k) * 40ms); }
+.is-corregida .ko-casilla .ko-sticker { animation: ks-encaja 380ms var(--mv-rebote) calc(200ms + var(--k) * 40ms) backwards; }
+.ko-casilla.is-bien .ko-casilla__meta::before { content: "✓"; }
+.ko-casilla.is-suena .ko-celda { background: var(--k-marker); color: var(--tinta); transform: translateY(-4px); }
+.ko-casilla__meta { min-height: 16px; font-size: 12px; line-height: 16px; color: var(--k-text-muted); white-space: nowrap; overflow: hidden; }
+.ko-sticker { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 2px 2px; background: var(--c); color: var(--ci); font: 400 18px/1 var(--k-font-title); white-space: nowrap; }
+.ko-sticker small { font: 600 12px/1 var(--k-font-ui); margin-right: 4px; }
+.ko-sticker--suelto { position: static; padding: 6px 10px 4px; }
+
+/* El contexto, encima de las casillas mientras suena. */
+.ko-contexto { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; gap: 14px; overflow: auto; background: var(--k-bg); }
+.ko-contexto__acordes { display: flex; gap: 2px; }
+.ko-cv-flecha { display: none; }
+.ko-cv-acorde { flex: 1; display: grid; justify-items: center; gap: 4px; padding: 14px 8px 10px; background: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); transition: background-color 120ms, transform 180ms var(--mv-rebote); }
+.ko-cv-acorde b { font: 400 40px/1 var(--k-font-title); }
+.ko-cv-acorde small, .ko-cv-acorde i { font: 400 14px/1.2 var(--k-font-ui); }
+.ko-cv-acorde.is-paso { opacity: .6; }
+.ko-cv-acorde.is-on { background: var(--k-marker); color: var(--tinta); transform: translateY(-4px); opacity: 1; }
+.ko-contexto__escala { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.ko-cv-nota { display: grid; place-items: center; height: 44px; background: var(--c); color: var(--ci); font: 400 20px/1 var(--k-font-title); transition: transform 160ms var(--mv-rebote); }
+.ko-cv-nota.is-on { background: var(--k-marker); color: var(--tinta); transform: translateY(-6px); }
+
+/* Los grados para contestar. */
+.ko-teclado { flex: none; display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: 2px; }
+.ko-grado { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 76px; padding: 8px 4px 6px; border: 0; background: var(--c); color: var(--ci); cursor: pointer; transition: transform 220ms var(--mv-rebote), opacity 150ms; }
+.is-nueva .ko-grado { animation: ej-paso 300ms var(--mv-rebote) backwards; }
+.is-nueva .ko-grado:nth-child(2) { animation-delay: 30ms; } .is-nueva .ko-grado:nth-child(3) { animation-delay: 60ms; } .is-nueva .ko-grado:nth-child(4) { animation-delay: 90ms; }
+.is-nueva .ko-grado:nth-child(5) { animation-delay: 120ms; } .is-nueva .ko-grado:nth-child(6) { animation-delay: 150ms; } .is-nueva .ko-grado:nth-child(7) { animation-delay: 180ms; }
+.ko-grado:hover:not(:disabled) { transform: translateY(-3px); }
+.ko-grado:active:not(:disabled) { transform: scale(.94); transition-duration: 80ms; }
+.ko-grado:disabled { opacity: .35; cursor: not-allowed; }
+.ko-grado b { font: 400 32px/1 var(--k-font-title); }
+.ko-grado small { font-size: 12px; line-height: 1.1; text-align: center; }
+.ko-grado kbd { position: absolute; top: 6px; right: 8px; font: 600 12px/1 var(--k-font-ui); }
+.ko-acciones { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ko-acciones__der { margin-left: auto; display: flex; gap: 2px; }
+.ko-pendiente, .ko-nota { margin: 0; font-size: 14px; color: var(--k-text-muted); }
+
+/* La corrección. */
+.ko-resultado { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 24px; align-items: center; padding: 10px 0 0; border-top: 2px solid var(--ej-filete); animation: ks-entra 300ms var(--mv-panel); }
+.ko-resultado__cabeza { display: flex; align-items: baseline; gap: 10px; }
+.ko-resultado__nota { font: 400 44px/1 var(--k-font-title); }
+.ko-resultado__pct, .ko-resultado__remate { font-weight: 600; font-size: 14px; }
+.ko-errores { display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: thin; }
+.ko-errores li { flex: none; display: flex; align-items: center; gap: 8px; animation: ej-paso 300ms var(--mv-rebote) calc(120ms + var(--i) * 60ms) backwards; }
+.ko-errores__donde { font-size: 14px; color: var(--k-text-muted); }
+.ko-errores__par { display: inline-flex; align-items: center; gap: 6px; }
+.ko-errores__nombre { display: none; }
+.ko-errores__oir svg { width: 14px; height: 14px; }
+.ko-ficha { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 2px 6px 0; font: 400 16px/1 var(--k-font-title); background: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); }
+.ko-ficha--mal { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* Cantar. */
+.ko-cantar { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+.ko-cantar__main { flex: 1; min-height: 200px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; }
+.ko-cantar__meta { display: grid; grid-template-rows: 1fr auto; gap: 6px; font-size: 14px; text-align: center; }
+.ko-cantar__chip { display: grid; place-items: center; background: var(--c); color: var(--ci); font: 400 120px/1 var(--k-font-title); }
+.ko-cantar__chip.is-bien { animation: ks-salta 360ms var(--mv-rebote); }
+.ko-cantar__medidor { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.ko-cantar__tira { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.ko-cantar__tira span { display: grid; place-items: center; height: 60px; background: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); font: 400 24px/1 var(--k-font-title); transition: transform 120ms; }
+.ko-cantar__tira .is-meta { box-shadow: inset 0 0 0 3px var(--k-text); }
+.ko-cantar__tira .is-ahora { background: var(--c); color: var(--ci); transform: translateY(-4px); }
+.ko-cantar__cents { position: relative; display: flex; justify-content: space-between; padding-top: 18px; border-top: 2px solid var(--ej-filete); font-size: 14px; }
+.ko-aguja { position: absolute; top: 0; left: 50%; width: 6px; height: 14px; margin-left: -3px; background: var(--k-text); opacity: 0; transition: left 80ms; }
+.ko-aguja.is-on { opacity: 1; }
+.ko-cantar__lectura { margin: 0; min-height: 24px; font-size: 16px; font-weight: 600; }
+.ko-sosten { height: 10px; background: var(--ej-filete); }
+.ko-sosten i { display: block; height: 100%; width: 0; background: var(--k-marker); transition: width 60ms; }
+.ko-autoeval { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.ko-cantar__cuenta { display: flex; gap: 24px; font-size: 14px; }
+.ko-cantar__cuenta b { font: 400 24px/1 var(--k-font-title); margin-left: 4px; }
+
+/* Los ajustes: pedales del sistema. */
+.ko-ajustes { top: 112px; width: 660px; }
+.ko-pedales, .ko-pedales__suyos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.ko-pedales__suyos, .ko-pedales > .ko-tuoido:nth-child(3), .ko-pedales > [data-id="nivel"] { grid-column: 1 / -1; }
+.ko-tuoido { grid-column: 1 / -1; }
+.ko-pedales .ks-pedal { width: auto; }
+.ko-campo { display: grid; gap: 6px; padding: 8px 14px; }
+.ko-select { width: 100%; color: var(--tinta); border-bottom-color: var(--tinta); }
+.ko-select option { background: var(--papel); color: var(--tinta); }
+.ko-ajustes .ks-pedal > .ks-interruptor-fila { padding-left: 14px; padding-right: 14px; }
+.ko-kpis { display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 14px; text-align: center; }
+.ko-kpis b { display: block; font: 400 32px/1.1 var(--k-font-title); }
+.ko-kpis small { font-size: 14px; }
+.ko-eq { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 8px 14px; }
+.ko-eq__banda { display: grid; justify-items: center; gap: 4px; font-size: 14px; }
+.ko-eq__riel { position: relative; width: 100%; height: 72px; background: color-mix(in srgb, var(--tinta) 10%, transparent); }
+.ko-eq__riel i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); transform-origin: bottom; animation: ks-escalon 420ms var(--mv-rebote) backwards; }
+.ko-eq__chip { font: 400 16px/1 var(--k-font-title); }
+.ko-confusiones { margin: 0; padding: 4px 14px; list-style: none; font-size: 14px; }
+.ko-confusiones li { display: flex; justify-content: space-between; gap: 8px; }
+.ko-borrar { margin: 4px 14px 12px; padding: 6px 0; border: 0; background: transparent; color: var(--tinta); font: 600 14px/1 var(--k-font-ui); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; justify-self: start; }
+.ko-borrar.is-armado { background: var(--aviso); padding: 6px 10px; }
+
+/* El pianito. */
+.ko-pianito { position: absolute; z-index: 21; right: 0; bottom: 0; width: min(560px, 100%); padding: 14px; background: var(--k-surface); border-top: 4px solid var(--c); animation: ks-entra 300ms var(--mv-panel); }
+.ko-pianito__cabeza { display: flex; justify-content: space-between; align-items: flex-start; }
+.ko-pianito__cabeza b { display: block; font: 400 22px/1 var(--k-font-title); text-transform: uppercase; }
+.ko-pianito__cabeza span, .ko-pianito__fila-rotulo { font-size: 14px; color: var(--k-text-muted); }
+.ko-pianito__cabeza .ks-icono-boton { font-size: 24px; }
+.ko-pianito__fila-rotulo { display: flex; gap: 8px; margin: 8px 0 4px; }
+.ko-pianito__fila { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; transition: opacity 120ms; }
+.ko-pianito__teclas.shift .lo { opacity: .4; }
+.ko-tecla { display: grid; justify-items: center; align-content: space-between; height: 84px; padding: 8px 0 6px; border: 0; background: var(--c); color: var(--ci); cursor: pointer; touch-action: manipulation; user-select: none; }
+.ko-tecla b { font: 400 24px/1 var(--k-font-title); }
+.ko-tecla kbd, .ko-tecla__nota { font: 600 12px/1 var(--k-font-ui); }
+.ko-tecla.ko-golpe { animation: ko-golpe 280ms var(--mv-rebote); }
+@keyframes ko-golpe { from { transform: translateY(6px) scale(.94); } }
+
+@media (max-height: 820px) {
+    .ko-grado { min-height: 56px; }
+    .ko-grado small { display: none; }
+    .ko-celda { height: 54px; }
+    .ko-contorno { height: 22px; }
+}
+@media (max-height: 760px) and (min-width: 768px) { .ko-ajustes { top: 88px; } }
+@media (max-width: 767px) {
+    .ej .ko-ajustes { position: static; max-height: none; width: auto; }
+    .ko-pedales, .ko-pedales__suyos { grid-template-columns: minmax(0, 1fr); }
+    .ko-trabajo { overflow: visible; }
+    .ko-partitura { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+    .ko-casilla { min-width: 0; }
+    .ko-celda__lab { font-size: 22px; }
+    .ko-sticker { font-size: 14px; }
+    .ko-sticker small { display: none; }
+    .ko-sticker--suelto small { display: inline; }
+    .ko-barra__der { width: 100%; margin: 0 -10px; }
+    .ko-grado kbd, .ko-grado small, .ko-tecla kbd { display: none; }
+    .ko-resultado { grid-template-columns: minmax(0, 1fr); }
+    .ko-cantar__main { grid-template-columns: minmax(0, 1fr); }
+    .ko-cantar__chip { min-height: 140px; }
+    .ko-pianito { position: fixed; left: 0; right: 0; bottom: 0; width: auto; z-index: 120; }
+}
+
+/* Con pedales impares, el último ocupa la fila entera. */
+.ko-pedales__suyos > .ks-pedal:last-child:nth-child(odd) { grid-column: 1 / -1; }

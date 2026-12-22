@@ -588,14 +588,14 @@
             }, [c.raiz, c.intervalos.join()]);
 
             return (
-                <svg class="drone-anillo" viewBox="0 0 520 520" role="group" aria-label="Las doce notas. Toca una para hacerla raíz">
+                <svg class={`drone-anillo${sonando ? " drone-anillo--suena" : ""}`} viewBox="0 0 520 520" role="group" aria-label="Las doce notas. Toca una para hacerla raíz">
                     {NOTAS_SIMBOLO.map((n, pc) => {
                         const [x1, y1] = pt(RB, ang(pc) - 15), [x2, y2] = pt(RB, ang(pc) + 15), [x3, y3] = pt(RA, ang(pc) + 15), [x4, y4] = pt(RA, ang(pc) - 15);
                         const [tx, ty] = pt((RA + RB) / 2, ang(pc));
                         const enAcorde = acorde.includes(pc);
                         return (
                             <g key={n} class={`drone-casilla${pc === c.raiz ? " drone-casilla--raiz" : enAcorde ? " drone-casilla--acorde" : ""}`}
-                               role="button" tabIndex={-1} aria-label={`Raíz ${NOTAS_ES[pc]}`} onClick={() => onRaiz(pc)}>
+                               style={{ "--k": pc }} role="button" tabIndex={-1} aria-label={`Raíz ${NOTAS_ES[pc]}`} onClick={() => onRaiz(pc)}>
                                 <title>{NOTAS_ES[pc]}</title>
                                 <path d={`M${x1},${y1} A${RB},${RB} 0 0 1 ${x2},${y2} L${x3},${y3} A${RA},${RA} 0 0 0 ${x4},${y4} Z`} />
                                 <text x={tx} y={ty + 7} textAnchor="middle">{n}</text>
@@ -608,7 +608,7 @@
                        aria-label={sonando ? "Parar el drone (Espacio)" : "Hacer sonar el drone (Espacio)"}
                        onClick={onSonar} onKeyDown={(e) => { if (e.key === "Enter") onSonar(); }}>
                         <circle cx={C} cy={C} r={RP} />
-                        <text x={C} y={C + 6} textAnchor="middle" class={`drone-pegatina__nombre${simbolo.length > 5 ? " drone-pegatina__nombre--largo" : ""}`}>{simbolo}</text>
+                        <text key={simbolo} x={C} y={C + 6} textAnchor="middle" class={`drone-pegatina__nombre${simbolo.length > 5 ? " drone-pegatina__nombre--largo" : ""}`}>{simbolo}</text>
                         <text x={C} y={C + 32} textAnchor="middle" class="drone-pegatina__accion">{sonando ? "■ PARAR" : "▶ SONAR"}</text>
                     </g>
                 </svg>
@@ -635,7 +635,7 @@
             return (
                 <div class={`drone-rodillo-caja${sonando ? " drone-rodillo-caja--suena" : ""}`}>
                     <span class="ks-rot">Raíz · toca el anillo</span>
-                    <span class="drone-rodillo-raiz" aria-live="polite">{NOTAS_ES[c.raiz]}</span>
+                    <span class="drone-rodillo-raiz" aria-live="polite"><span key={c.raiz}>{NOTAS_ES[c.raiz]}</span></span>
                     <div ref={ref} class="drone-rodillo" tabIndex={0} role="listbox" aria-label="Naturaleza del acorde (↑ ↓)"
                          style={{ "--drone-pos": pos < 0 ? -1 : pos }}
                          onPointerDown={(e) => { y0.current = e.clientY; }}
@@ -793,7 +793,7 @@
                             <RodilloDrone c={c} simbolo={simbolo} avanzado={!!c.avanzado} sonando={d.sonando} onPaso={pasoTipo} onTipo={(id) => d.ponerTipo(id)} />
                             <div class="drone-anillo-caja">
                                 <AnilloDrone c={c} sonando={d.sonando} simbolo={simbolo} onRaiz={(pc) => setConfig({ raiz: pc })} onSonar={d.alternar} />
-                                <p class="drone-cambio" aria-live="polite">{frase || " "}</p>
+                                <p class="drone-cambio" aria-live="polite"><span key={frase}>{frase || " "}</span></p>
                             </div>
                         </div>
                     </section>

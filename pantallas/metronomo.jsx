@@ -316,6 +316,8 @@
             const motorRef = useRef(null);
             if (!motorRef.current) {
                 motorRef.current = new MotorMetronomo();
+                // 0.24: la interfaz late con sus golpes (data-pulso="metronomo").
+                if (window.KharoPulso) window.KharoPulso.registrar("metronomo", motorRef.current);
                 window.__kharoMetronomo = motorRef.current;
             }
             const motor = motorRef.current;
@@ -671,7 +673,7 @@
                             ? `M${C} ${C - R1} A${R1} ${R1} 0 1 1 ${C - 0.01} ${C - R1}Z M${C} ${C - R0} A${R0} ${R0} 0 1 0 ${C + 0.01} ${C - R0}Z`
                             : `M${x0} ${y0} A${R1} ${R1} 0 ${la} 1 ${x1} ${y1} L${x2} ${y2} A${R0} ${R0} 0 ${la} 0 ${x3} ${y3}Z`;
                         return (
-                            <g key={i} class={`metro-tiempo metro-tiempo--${e}${suena ? " metro-tiempo--suena" : ""}${i > 0 && inicios.has(i) && c.den === 8 ? " metro-tiempo--grupo" : ""}`}
+                            <g key={`${N}-${i}`} style={{ "--k": i }} class={`metro-tiempo metro-tiempo--${e}${suena ? " metro-tiempo--suena" : ""}${i > 0 && inicios.has(i) && c.den === 8 ? " metro-tiempo--grupo" : ""}`}
                                role="button" tabIndex={0} aria-label={`Tiempo ${i + 1}, ${nombre}${c.figuras[i] ? `, ${figuraMetro(c.figuras[i]).nombre.toLowerCase()}` : ""}`}
                                onClick={() => onTiempo(i)}
                                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); onTiempo(i); } }}
@@ -682,12 +684,12 @@
                             </g>
                         );
                     })}
-                    <g class={`metro-pegatina${sonando ? " metro-pegatina--on" : ""}`} role="button" tabIndex={0}
+                    <g class={`metro-pegatina${sonando ? " metro-pegatina--on" : ""}`} data-pulso={sonando ? "metronomo" : undefined} role="button" tabIndex={0}
                        aria-label={sonando ? "Parar (Espacio)" : "Arrancar (Espacio)"}
                        onClick={onSonar}
                        onKeyDown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); onSonar(); } }}>
                         <circle cx={C} cy={C} r="104" />
-                        <text class="metro-pegatina__compas" x={C} y={C + 6} text-anchor="middle">{c.num}/{c.den}</text>
+                        <text key={`${c.num}/${c.den}`} class="metro-pegatina__compas" x={C} y={C + 6} text-anchor="middle">{c.num}/{c.den}</text>
                         <text class="metro-pegatina__accion" x={C} y={C + 42} text-anchor="middle">{sonando ? "■ PARAR" : "▶ SONAR"}</text>
                     </g>
                 </svg>

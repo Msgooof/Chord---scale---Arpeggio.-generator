@@ -1232,9 +1232,7 @@
          * página que cuenta qué serán, con un sticker que lo dice. Los textos
          * siguen la guía de voz de Kharo (voz-kharo).
          * ------------------------------------------------------------------ */
-        /* 0.19: «oido» va con el sitio y no con la app: es una parte de Kharo
-         * al lado del Taller, no una sección más del raíl. */
-        const VISTAS_SITIO = ["welcome", "about", "como", "foro", "tienda", "oido"];
+        const VISTAS_SITIO = ["welcome", "about", "como", "foro", "tienda"];
 
         const SECCIONES_SITIO = [
             {
@@ -1324,28 +1322,6 @@
          * todavía no existe. */
         function Sticker({ texto, tono }) {
             return <span class={`kp-sticker ${tono === "b" ? "kp-sticker--b" : ""}`}>{texto}</span>;
-        }
-
-        /* 0.19 · OÍDO. El ejercicio entero vive en oido-core.js (script normal,
-         * sin JSX ni React): aquí sólo se le da un nodo y los colores de los
-         * grados, que son los del mástil del músico. Al salir de la vista se
-         * desmonta: para el sonido, apaga el micro y suelta las teclas. */
-        function Oido() {
-            const estilo = useDiagramStyle();
-            const nodoRef = React.useRef(null);
-            const oidoRef = React.useRef(null);
-            React.useEffect(() => {
-                if (!window.OidoKharo || !nodoRef.current) return;
-                oidoRef.current = window.OidoKharo.montar(nodoRef.current, { colores: estilo.intervalColors });
-                return () => { if (oidoRef.current) oidoRef.current.desmontar(); oidoRef.current = null; };
-            }, []);
-            React.useEffect(() => {
-                if (oidoRef.current) oidoRef.current.colores(estilo.intervalColors);
-            }, [estilo.intervalColors]);
-            if (!window.OidoKharo) {
-                return <div class="flex-1 grid place-items-center p-8 k-text-md" style={{ color: 'var(--k-text-muted)' }}>Falta oido-core.js: sin él no hay ejercicio.</div>;
-            }
-            return <div ref={nodoRef} class="ko" />;
         }
 
         function PaginaEnObra({ id, onIr }) {
