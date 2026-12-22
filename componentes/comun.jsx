@@ -1625,7 +1625,7 @@
                 ]
             },
             scale: {
-                carrusel: "12 escalas en cualquier tónica, por todo el mástil.",
+                carrusel: "Mayor, menores, penta, blues y los 21 modos, en cualquier tónica.",
                 titular: ["Todo el mástil,", "en el orden en que se toca"],
                 clave: "Doce escalas en cualquier tónica.",
                 texto: "Marca en qué orden se tocan las notas, con tope por cuerda para que salga tocable. Debajo están las tríadas que salen de la tonalidad y de dónde viene cada una.",
@@ -1639,7 +1639,7 @@
                 ]
             },
             arpeggio: {
-                carrusel: "9 arpegios, por juegos de cuerdas o por posiciones.",
+                carrusel: "12 arpegios: tríadas, suspendidas y séptimas, con sus grados.",
                 titular: ["Un acorde sin prisa"],
                 clave: "Un arpegio suelta las notas del acorde de una en una.",
                 texto: "Aquí hay nueve, agrupados como se practican: por juegos de cuerdas, con sus inversiones y su tapping, o por posiciones a lo largo del mástil. Con sweep, las flechas siguen la púa.",
