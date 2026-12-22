@@ -81,7 +81,7 @@
             // es una columna y recuerda si la dejaste abierta; por debajo es un
             // cajón o una hoja que empieza cerrada.
             const [pestanaInspector, setPestanaInspector] = useState("tocar");
-            /* 0.21 · La pedalera de Drops, Banda, Escucha y Drone también se
+            /* 0.21 · La pedalera de Drops, Banda, Afinador y Drone también se
              * oculta desde la cabecera (en el escritorio). Va aparte de
              * `inspectorAbierto`, que arranca cerrado por debajo de 1280 px. */
             const [pedaleraSeccion, setPedaleraSeccion] = useState(() => {
@@ -143,7 +143,7 @@
             // 0.17: con Canción escondida, ningún camino lleva a su vista.
             const setAppView = (v) => setAppViewCrudo(prev => {
                 const sig = typeof v === "function" ? v(prev) : v;
-                return !CANCION_VISIBLE && sig === "song" ? "studio" : sig;
+                return (!CANCION_VISIBLE && sig === "song") || (!BIBLIOTECA_VISIBLE && sig === "biblioteca") ? "studio" : sig;
             }); // 'welcome' | 'studio' | 'song' | 'exercise' | 'about' (prueba)
 
             /* 0.10: el metrónomo. Aquí y no en su vista, para que siga sonando
@@ -160,11 +160,6 @@
             const [ejDestino, setEjDestino] = useState(null);
             useEffect(() => { if (appView !== "exercise") setEjDestino(null); }, [appView]);
             const setEjPestana = (x) => { setEjPestanaCruda(x); try { localStorage.setItem("kharo.ejercicios.pestana", x); } catch (e) {} };
-            // 0.14: la escucha usa el instrumento y la afinación del Taller (Drop D también).
-            const escucha = useEscucha({
-                bases: Array.from({ length: numStrings }, (_, s) => stringBaseMIDI(s)),
-                maxTraste: Math.min(MAX_FRET, (MASTILES[instrument] || MASTILES.guitar6).trastes)
-            });
             const [ventanaMetro, setVentanaMetro] = useState(null);
             const desacoplarMetro = async () => {
                 const w = await abrirVentanaMetro();
@@ -374,6 +369,7 @@
             /* Las tríadas de la tonalidad, dibujadas sobre la escala. `null`
              * en `gradoTriada` = ninguna señalada, y entonces se ven las siete
              * a la vez: el punto es ver cómo se solapan. */
+            const [letraForma, setLetraForma] = useState(null);     // Acordes: la letra abierta en la columna
             const [scaleTriads, setScaleTriads] = useState(false);
             /* Dos estados y no uno: `gradoTriada` es lo que se está viendo
              * AHORA —cambia con el ratón por encima— y `gradoFijado` es lo que
@@ -511,30 +507,6 @@
                     { transform: "none", opacity: 1 }
                 ], { duration: 520, easing: "cubic-bezier(.2, .8, .2, 1)" });
             }, [diagramaHorizontal]);
-            const [gradosMovil, setGradosMovil] = useState(false);   // el submenú de grados del teléfono
-            const [columnaH, setColumnaH] = useState({ largo: 0, lupa: 0 });
-            useLayoutEffect(() => {
-                const col = columnaRef.current;
-                if (!diagramaHorizontal || !col || typeof ResizeObserver === "undefined") return;
-                const geo7 = computeDiagramGeometry({ numStrings, numFrets: 7, startingFret: 1, dotRadius: dotRadiusStyle });
-                const m7 = medidasHorizontal(geo7, fretNumPosition, dotRadiusStyle);
-                const medir = () => {
-                    const svg = col.querySelector(".k-lienzo svg");
-                    const lupa = col.querySelector(".k9-lupa");
-                    const fila = col.parentElement;
-                    if (!svg) return;
-                    const escala = svg.getBoundingClientRect().height / m7.alto;
-                    const tope = fila ? fila.clientWidth - 90 : Infinity;
-                    const largo = Math.round(Math.max(160, Math.min(tope, m7.ancho * escala)));
-                    const alto = lupa ? Math.round(lupa.getBoundingClientRect().height) : 0;
-                    setColumnaH(prev => (Math.abs(prev.largo - largo) > 1 || Math.abs(prev.lupa - alto) > 1) ? { largo, lupa: alto } : prev);
-                };
-                const ro = new ResizeObserver(medir);
-                ro.observe(col);
-                if (col.parentElement) ro.observe(col.parentElement);
-                medir();
-                return () => ro.disconnect();
-            }, [diagramaHorizontal, numStrings, dotRadiusStyle, fretNumPosition]);
             // Prueba: la piel «madera» del diapasón (ver render-core-prueba.js).
             const maderaSkin = style.fretboardSkin === "madera";
 
@@ -936,7 +908,7 @@
              * Volver a un modo de dibujo reactiva el título automático: el
              * nombre que había describía lo que se miraba antes. */
             const selectMode = (id) => {
-                if (id === "song" || id === "exercise" || id === "biblioteca" || id === "metronomo" || id === "drone" || id === "escucha" || id === "drops" || id === "banda") {
+                if (id === "song" || id === "exercise" || id === "biblioteca" || id === "metronomo" || id === "drone" || id === "afinador" || id === "drops" || id === "banda") {
                     setAppView(id);
                     setOpenPanel(null);
                     return;
@@ -2823,7 +2795,7 @@
                 setExercise(prev => ({ ...prev, pasos: [...prev.pasos, paso] }));
                 setGradoTriada(null);
                 setGradoFijado(null);
-                setAppView("exercise");
+                setEjPestana("fichas"); setAppView("exercise");
                 setOpenPanel(null);
                 showToast(`«${paso.nombre}» añadido al ejercicio · ${paso.path.length} notas`);
             };
@@ -2841,7 +2813,7 @@
                 setExercise(prev => ({ ...prev, pasos: [...prev.pasos, ...pasos] }));
                 setGradoTriada(null);
                 setGradoFijado(null);
-                setAppView("exercise");
+                setEjPestana("fichas"); setAppView("exercise");
                 setOpenPanel(null);
                 showToast(`${pasos.length} ${pasos.length === 1 ? "agrupación añadida" : "agrupaciones añadidas"} al ejercicio`);
             };
@@ -3736,7 +3708,7 @@
                 });
 
                 setExercise(prev => ({ ...prev, pasos: [...prev.pasos, paso] }));
-                setAppView("exercise");
+                setEjPestana("fichas"); setAppView("exercise");
                 setOpenPanel(null);
                 showToast(`«${paso.nombre}» añadido al ejercicio`);
             };
@@ -3926,116 +3898,6 @@
                 return items;
             };
 
-            // Tira horizontal para móvil: el mismo dato en una fila que se
-            // desliza, en vez de una columna que roba alto al diagrama.
-            /* 0.11: en el teléfono la tira ocupaba una fila entera y se cortaba;
-             * ahora es un botón «Grados» que despliega la lista. Entre 768 y
-             * 1279 px sigue la tira. */
-            const renderLegendStrip = () => {
-                if (appMode === "chord" || appMode === "free" || !showLegend) return null;
-                const chip = (item, idx) => (
-                    <span key={idx} class="k-chip shrink-0" title={item.degreeName}>
-                        <span
-                            class="k9-grado__bola k9-grado__bola--chica"
-                            style={{ backgroundColor: item.color, color: tintaLegibleSobre(item.color) }}
-                        >
-                            {item.noteName}
-                        </span>
-                        {item.degreeCorto}
-                    </span>
-                );
-                return (
-                    <React.Fragment>
-                        <div class="k-strip hidden md:flex xl:hidden w-full shrink-0 gap-1.5 pb-1">
-                            {getLegendItems().map(chip)}
-                        </div>
-                        <div class="k12-grados md:hidden">
-                            <button
-                                type="button"
-                                class={`k-chip k12-grados__boton${gradosMovil ? " k12-grados__boton--abierto" : ""}`}
-                                aria-expanded={gradosMovil}
-                                aria-haspopup="true"
-                                onClick={() => setGradosMovil(v => !v)}
-                            >
-                                <Icono nombre="estilo" tam={14} />
-                                Grados
-                                <span aria-hidden="true">▾</span>
-                            </button>
-                            {gradosMovil && (
-                                <React.Fragment>
-                                    <div class="fixed inset-0 z-40" onClick={() => setGradosMovil(false)} aria-hidden="true" />
-                                    <div class="k12-grados__lista" role="list" aria-label="Grados de la escala">
-                                        {getLegendItems().map((item, idx) => (
-                                            <span key={idx} role="listitem" class="k12-grados__item">
-                                                <span
-                                                    class="k9-grado__bola k9-grado__bola--chica"
-                                                    style={{ backgroundColor: item.color, color: tintaLegibleSobre(item.color) }}
-                                                >
-                                                    {item.noteName}
-                                                </span>
-                                                <span>{item.degreeName || item.degreeCorto}</span>
-                                            </span>
-                                        ))}
-                                    </div>
-                                </React.Fragment>
-                            )}
-                        </div>
-                    </React.Fragment>
-                );
-            };
-
-            /* 0.10: los grados, en un círculo del tamaño del diagrama: las doce
-             * notas como un reloj con la tónica arriba; las de la escala con su
-             * bola (la nota dentro) y su función fuera del aro. (La escalera de la
-             * 0.10 se probó y se quitó.) */
-            const renderIntervalLegend = () => {
-                if (appMode === "chord" || appMode === "free" || !showLegend) return null;
-                const items = getLegendItems();
-
-                return (
-                    <div class="k9-grados k10-grados-circulo hidden xl:block k-fill-90 border k-stroke rounded-2xl p-3 shrink-0 shadow-lg self-auto transition-all">
-                        <h4 class="k9-grados__titulo">
-                            <span>Grados</span>
-                            <BotonCerrar onClick={() => setShowLegend(false)} title="Ocultar los grados" />
-                        </h4>
-                        {(() => {
-                            /* El círculo: las doce notas a partir de la tónica, como un
-                             * reloj. Las de la escala con su bola y su función fuera
-                             * del aro; las demás, un punto. El polígono que las une es
-                             * la forma de la escala. */
-                            const activos = new Map(items.map(it => [it.semis, it]));
-                            const C = 108, R = 62, RT = 90;
-                            const pos = (iv, r) => {
-                                const a = iv / 12 * 2 * Math.PI;
-                                return [C + r * Math.sin(a), C - r * Math.cos(a)];
-                            };
-                            const forma = items.map(it => pos(it.semis, R).join(",")).join(" ");
-                            return (
-                                <svg class="k10-circulo" viewBox="-24 -6 264 228" width="100%" role="img"
-                                     aria-label={`Grados: ${items.map(it => `${it.noteName} ${it.degreeName}`).join(", ")}`}>
-                                    <circle cx={C} cy={C} r={R} fill="none" class="k10-circulo__aro" />
-                                    {items.length > 2 && <polygon points={forma} class="k10-circulo__forma" />}
-                                    {Array.from({ length: 12 }, (_, iv) => {
-                                        const it = activos.get(iv);
-                                        const [x, y] = pos(iv, R);
-                                        if (!it) return <circle key={iv} cx={x} cy={y} r="3" class="k10-circulo__punto" />;
-                                        const [lx, ly] = pos(iv, RT);
-                                        return (
-                                            <g key={iv}>
-                                                <title>{it.degreeName}</title>
-                                                <circle cx={x} cy={y} r="14" fill={it.color} />
-                                                <text x={x} y={y + 4.5} textAnchor="middle" class="k10-circulo__nota" fill={tintaLegibleSobre(it.color)}>{it.noteName}</text>
-                                                <text x={lx} y={ly + 3.5} textAnchor="middle" class="k10-circulo__funcion">{it.degreeCorto}</text>
-                                            </g>
-                                        );
-                                    })}
-                                </svg>
-                            );
-                        })()}
-                    </div>
-                );
-            };
-
             // --- GEOMETRÍA DEL DIAGRAMA (calculada en render-core.js) ---
             const {
                 width, height,
@@ -4149,120 +4011,6 @@
 
             /* Las envolventes (`renderEnvolventesDeTriadas`) también viven ya
              * en `DiagramaKharo`: la escena las trae en `envolventes`. */
-
-            /* La tira de grados, pegada al mástil. Es el control PRIMARIO y no
-             * un adorno: las envolventes son tenues y en un teléfono no existe
-             * «pasar el ratón por encima», así que la única forma fiable de
-             * aislar una tríada en cualquier pantalla es tocar su ficha.
-             *
-             * TRES GESTOS, TRES COSAS DISTINTAS:
-             *
-             *   pasar por encima   la enseña mientras el ratón esté ahí
-             *   clic               la FIJA, y se queda puesta al apartarse
-             *   clic derecho       abre el menú: verla como arpegio o mandarla
-             *                      a practicar
-             *
-             * Antes el clic saltaba directamente a Arpegios, y eso hacía que
-             * mirar una tríada con calma —que es para lo que sirve esto— fuera
-             * imposible con el dedo: el primer toque la enseñaba y el segundo
-             * te sacaba de la pantalla. Fijar y actuar son cosas distintas y
-             * ahora son gestos distintos.
-             */
-            /* 0.10: desde 768 px las tríadas van en COLUMNA a la izquierda del
-             * diagrama, como botones rectangulares (`lateral`); en el teléfono
-             * siguen en la tira de arriba, porque al lado le quitarían ancho al
-             * mástil. Mismo comportamiento en las dos: pasar = señalar, clic =
-             * fijar, clic derecho o pulsación larga = el menú de la tríada. */
-            const piezaTriadas = (lateral) => {
-                if (appMode !== "scale" || !scaleTriads || triadasVisibles.length === 0) return null;
-
-                return (
-                    <div class={lateral ? "k10-triadas hidden md:flex" : "w-full shrink-0 k-strip md:hidden"}>
-                        <div
-                            class={lateral ? "k10-triadas__col" : "flex items-center gap-1.5 px-1 py-1"}
-                            // Al salir se vuelve a la que esté FIJADA, no a nada:
-                            // si no, fijar una y apartar el ratón la apagaría.
-                            onMouseLeave={() => setGradoTriada(gradoFijado)}
-                        >
-                            {lateral && <span class="k10-triadas__rot" id="k10-elige-triada">Tríadas</span>}
-                            <div role="radiogroup" {...(lateral ? { "aria-labelledby": "k10-elige-triada" } : { "aria-label": "Tríadas de la escala" })} class={lateral ? "k10-triadas__lista" : "flex items-center gap-1.5"}>
-                            {/* En el teléfono no va «Todas»: tocar la tríada fijada la suelta. */}
-                            {lateral && <button
-                                type="button"
-                                role="radio"
-                                aria-checked={gradoFijado === null}
-                                onMouseEnter={() => setGradoTriada(null)}
-                                onClick={() => { setGradoFijado(null); setGradoTriada(null); }}
-                                class={lateral ? "k10-triada" : "k-chip shrink-0"}
-                                style={{
-                                    cursor: 'pointer',
-                                    border: '1.5px solid var(--k-border)',
-                                    backgroundColor: gradoFijado === null ? 'var(--k-text)' : 'transparent',
-                                    color: gradoFijado === null ? 'var(--k-bg)' : 'inherit'
-                                }}
-                                title="Ver las siete a la vez, flojas"
-                            >
-                                Todas
-                            </button>}
-                            {triadasVisibles.map((g, gi) => {
-                                const color = DEFAULT_STYLE.triadRingColors[gi % DEFAULT_STYLE.triadRingColors.length];
-                                const senalada = gradoTriada === g.grado;
-                                const fijada = gradoFijado === g.grado;
-                                return (
-                                    <button
-                                        key={g.grado}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={fijada}
-                                        onMouseEnter={() => setGradoTriada(g.grado)}
-                                        onFocus={() => setGradoTriada(g.grado)}
-                                        onClick={() => {
-                                            // En el teléfono no hay «Todas»: tocar la fijada la suelta.
-                                            const soltar = !lateral && gradoFijado === g.grado;
-                                            setGradoFijado(soltar ? null : g.grado);
-                                            setGradoTriada(soltar ? null : g.grado);
-                                        }}
-                                        onContextMenu={(e) => {
-                                            e.preventDefault();
-                                            setGradoTriada(g.grado);
-                                            setMenuTriada({ grado: g.grado, x: e.clientX, y: e.clientY });
-                                        }}
-                                        {...crearPulsacionLarga(pulsoLargoRef, (x, y) => { setGradoTriada(g.grado); setMenuTriada({ grado: g.grado, x, y }); })}
-                                        class={lateral ? "k10-triada" : "k-chip shrink-0"}
-                                        style={{
-                                            cursor: 'pointer',
-                                            border: `1.5px solid ${color}`,
-                                            outline: fijada ? `2px solid ${color}` : 'none',
-                                            outlineOffset: '1px',
-                                            backgroundColor: senalada ? color : 'transparent',
-                                            color: senalada ? '#ffffff' : 'inherit'
-                                        }}
-                                        title={`${g.romano} · ${g.triada}. Clic derecho o mantenla pulsada para abrirla en Arpegios o mandarla a Ejercicios`}
-                                    >
-                                        <strong>{g.romano}</strong>
-                                        <span class={lateral ? "k10-triada__nombre" : "ml-1 opacity-70"}>{g.triada}</span>
-                                    </button>
-                                );
-                            })}
-                            </div>
-
-                            {/* El mismo menú, para quien no tiene clic derecho.
-                                En un teléfono, sin esto las dos acciones no
-                                existirían. Sale sólo en la ficha fijada, para no
-                                repetir siete veces el mismo botón. */}
-                            {gradoFijado !== null && (
-                                <button
-                                    onClick={(e) => setMenuTriada({ grado: gradoFijado, x: e.clientX, y: e.clientY })}
-                                    class={lateral ? "k10-triada k10-triada--mandar" : "k-btn k-btn--outline k-btn--touch shrink-0 k-text-sm px-2.5 py-1.5"}
-                                    title="Abrirla en Arpegios o mandarla a Ejercicios"
-                                >
-                                    Mandar…
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                );
-            };
 
             /* --- LA ESCENA DEL ESTUDIO (0.2, cuarta vuelta) ------------------
              * Lo que hay en el mástil, como datos: lo dibuja `DiagramaKharo`
@@ -4910,7 +4658,7 @@
                 }
                 if (appMode === "scale" && scaleTriads) {
                     return gradoFijado === null
-                        ? "Elige una tríada en la tira de arriba para verla dentro de la escala."
+                        ? "Elige una tríada de la lista para verla dentro de la escala."
                         : "Las notas apagadas son el resto de la escala: adonde puedes ir desde la tríada.";
                 }
                 if (notasDelMapa().length === 0) {
@@ -4924,7 +4672,7 @@
                         ? "Clic derecho o pulsación larga sobre una nota o una flecha para más opciones."
                         : "Clic derecho o pulsación larga sobre una flecha para cambiar el recorrido.";
                 }
-                return "Toca una nota para escuchar cómo suena.";
+                return "Toca una nota para oírla.";
             };
 
             /* --- «A MANO», FUERA DEL CAJÓN -----------------------------------
@@ -5217,23 +4965,6 @@
             const [menuVolumen, setMenuVolumen] = useState(null);
             const pulsoVolumenRef = useRef({ t: null, x: 0, y: 0 });
             const abrirMenuVolumen = (x, y) => setMenuVolumen({ x, y });
-            const [menuVelocidad, setMenuVelocidad] = useState(false);
-            const pulsoVelocidadRef = useRef({ t: null, x: 0, y: 0 });
-            const abrirMenuVelocidad = () => setMenuVelocidad(true);
-            const velocidadesRef = useRef(null);
-            // Al abrir, el foco va a la velocidad elegida; Esc cierra.
-            useEffect(() => {
-                if (!menuVelocidad) return;
-                const caja = velocidadesRef.current;
-                const elegido = caja && caja.querySelector('[aria-checked="true"]');
-                if (elegido) elegido.focus();
-                const tecla = (e) => { if (e.key === "Escape") { e.stopPropagation(); setMenuVelocidad(false); } };
-                window.addEventListener("keydown", tecla, true);
-                return () => window.removeEventListener("keydown", tecla, true);
-            }, [menuVelocidad]);
-            // En Acordes se dice qué se oye; en lo demás, el bpm.
-            const pistaVelocidad = (v) => `${v.termino} · ${appMode === "chord" ? v.ayuda : `${v.bpm} bpm`}`;
-
             const mismaDigitacion = (a, b) => a.instrument === b.instrument
                 && JSON.stringify(chordVoicingToMidi(a)) === JSON.stringify(chordVoicingToMidi(b));
 
@@ -5305,7 +5036,7 @@
                     if (m.ir && destino) { stopExercise(); setExercise(destino); }
                 }
                 if (m.ir) {
-                    setAppView("exercise");
+                    setEjPestana("fichas"); setAppView("exercise");
                     setOpenPanel(null);
                     showToast(`«${paso.nombre}» añadido a «${titulo}»`);
                 } else {
@@ -5544,26 +5275,6 @@
                                         onMenu={(r) => setMenuTipoTocar({ x: r.left, y: r.bottom + 4 })}
                                     />
                                 </div>
-                                {esEscala && (
-                                    <div class="ks-fila-pedal taller-escala">
-                                        <KsSegmentado etiqueta="Nivel" valor={nivelEscala} onCambio={cambiarNivel}
-                                                      opciones={[{ id: "basico", label: "básico", ayuda: "Mayor, menores, pentatónicas y blues" },
-                                                                 { id: "avanzado", label: "avanzado", ayuda: "Los modos de la mayor, la melódica y la armónica" }]} />
-                                        {!avanzado && (
-                                            <KsSegmentado etiqueta="Familia" valor={familiaActual ? familiaActual.id : null}
-                                                          onCambio={(id) => setScaleType(FAMILIAS_ESCALA.find(f => f.id === id).variantes[0][0])}
-                                                          opciones={FAMILIAS_ESCALA.map(f => ({ id: f.id, label: f.label.toLowerCase(), ayuda: f.ayuda }))} />
-                                        )}
-                                        {!avanzado && familiaActual && familiaActual.variantes.length > 1 && (
-                                            <KsSegmentado etiqueta={`${familiaActual.ayuda || familiaActual.label}: cuál`} valor={scaleType} onCambio={setScaleType}
-                                                          opciones={familiaActual.variantes.map(([id, label]) => ({ id, label: label.toLowerCase() }))} />
-                                        )}
-                                        {avanzado && (
-                                            <KsSegmentado etiqueta="Escala madre" valor={madreActual.id} onCambio={cambiarMadre}
-                                                          opciones={MADRES_ESCALA.map(m => ({ id: m.id, label: m.nombre.toLowerCase(), ayuda: m.id === "mayor" ? "Los modos griegos" : `Los modos de la menor ${m.nombre.toLowerCase()}` }))} />
-                                        )}
-                                    </div>
-                                )}
                             </KsPedal>
                         )}
 
@@ -5715,22 +5426,118 @@
                 setGradoFijado(v ? 1 : null);
                 setMenuTriada(null);
             };
-            const botonTriadas = (clase) => appMode === "scale" && (
-                <button
-                    type="button"
-                    onClick={() => activarTriadas(!scaleTriads)}
-                    disabled={!hayTriadasEnLaEscala}
-                    aria-pressed={scaleTriads}
-                    class={`k2-vaciar k2-triadas ${clase || ""}`}
-                    aria-label="Tríadas de la escala"
-                    title={hayTriadasEnLaEscala
-                        ? "Los siete acordes que salen de la escala: elige uno para verlo dentro de ella"
-                        : "Esta escala no llega a siete notas: no hay terceras que apilar"}
-                >
-                    <Icono nombre="triadas" />
-                    <span>Tríadas</span>
-                </button>
-            );
+            /* --- 0.24: LA COLUMNA DEL ESTUDIO ---------------------------------
+             * Los datos de `ColumnaEstudio` (estudio.jsx) para cada modo. */
+            const conColor = (it) => ({ ...it, tinta: tintaLegibleSobre(it.color) });
+            const formasCaben = numStrings === 6 && instrument.startsWith("guitar")
+                && [40, 45, 50, 55, 59, 64].every((m, s) => stringBaseMIDI(s) === m);
+            const formaPuesta = appMode !== "chord" ? null : Object.keys(FORMAS_ACORDE).find(id => {
+                const f = formaAlMastil(id), clave = (l) => l.map(d => `${d.s}-${d.f}`).sort().join();
+                return startingFret === 1 && clave(f.dots) === clave(dots) && f.barres.length === barres.length
+                    && f.barres.every((b, i) => b.fret === barres[i].fret && b.fromString === barres[i].fromString && b.toString === barres[i].toString)
+                    && f.stringStates.every((e, s) => (e === "none" ? stringStates[s] !== "muted" || dots.some(d => d.s === s) : e === stringStates[s]));
+            }) || null;
+            const ponerForma = (id) => {
+                const f = formaAlMastil(id);
+                setDots(f.dots); setBarres(f.barres); setStringStates(f.stringStates);
+                setStartingFret(1);
+                if (numFrets < 5) setNumFrets(5);
+                setAutoUpdateTitle(true);
+            };
+            const notasDelAcorde = () => Array.from({ length: numStrings }, (_, s) => {
+                const cuerda = `${numStrings - s}.ª cuerda`;
+                const dot = dots.find(d => d.s === s), barre = barres.find(b => s >= b.fromString && s <= b.toString);
+                const pisado = dot && barre ? Math.max(dot.f, barre.fret) : dot ? dot.f : barre ? barre.fret : null;
+                if (stringStates[s] === "muted" || (pisado === null && stringStates[s] !== "open")) return { titulo: `${cuerda}: no suena` };
+                const pc = (parseNoteToSemi(tuning[s]) + startingFret - 1 + (pisado || 0)) % 12;
+                const grado = Number.isInteger(detectedRootSemi) ? INTERVAL_DEGREES[(pc - detectedRootSemi + 12) % 12] : null;
+                const color = grado ? getIntervalColor(grado) : null;
+                return { nota: NOTE_NAMES[pc], grado, color, tinta: color ? tintaLegibleSobre(color) : null, titulo: cuerda };
+            });
+            const notasDeLibre = () => [...new Set(notasDelMapa().map(n => n.midi).sort((a, b) => a - b).map(m => m % 12))]
+                .map(pc => ({ nota: NOTE_NAMES[pc], titulo: NOTE_NAMES[pc] }));
+            const FAMILIAS_ARPEGIO = [
+                { id: "triadas", nombre: "Tríadas", intervalos: [0, 4, 7], ids: ["major", "minor", "dim", "aug"] },
+                { id: "sus", nombre: "Suspendidas", corto: "sus", intervalos: [0, 5, 7], ids: ["sus2", "sus4", "7sus4"] },
+                { id: "septimas", nombre: "Séptimas", intervalos: [0, 4, 7, 11], ids: ["maj7", "dom7", "min7", "m7b5", "dim7"] }
+            ];
+            const cortoArpegio = (p) => { const m = p.name.match(/^(.*?)\s*\(([^)]+)\)$/); return m ? { nombre: m[1], dato: m[2] } : { nombre: p.name.replace(/^Tríada\s+/, ""), dato: "" }; };
+            const formula = (iv) => iv.map(i => INTERVAL_DEGREES[i]).join(" ");
+            const intervalosDe = (id) => SCALE_PRESETS.find(p => p.id === id).intervals;
+            const triadasDeLaLista = hayTriadasEnLaEscala
+                ? window.KharoTheory.diatonicChords(scaleRoot, getActiveScaleIntervals().map((on, i) => (on ? i : -1)).filter(i => i >= 0)) : [];
+            const columnaDelEstudio = () => {
+                if (appMode === "chord") {
+                    const letra = letraForma || (formaPuesta ? formaPuesta[0] : "C");
+                    return {
+                        titulo: formasCaben ? `${letra} para empezar` : "Acordes",
+                        cuadros: formasCaben ? LETRAS_FORMA.map(l => ({ id: l, nombre: l })) : null,
+                        cuadro: letra, onCuadro: setLetraForma,
+                        secciones: formasCaben ? [{ items: TIPOS_FORMA.map(t => ({ id: letra + t.id, nombre: t.nombre, dato: letra + t.id })) }] : [],
+                        elegido: formaPuesta, onElegir: ponerForma,
+                        ayuda: formasCaben ? "Pon una y cámbiale los dedos en el mástil." : "Las formas para empezar son de guitarra en afinación estándar. Aquí pon los dedos tú.",
+                        notas: notasDelAcorde()
+                    };
+                }
+                if (appMode === "scale") {
+                    const cuadro = avanzado ? "modos" : familiaActual ? familiaActual.id : null;
+                    return {
+                        titulo: avanzado ? "Modos" : familiaActual ? (familiaActual.ayuda || familiaActual.label) : "Escalas",
+                        cuadros: [...FAMILIAS_ESCALA.map(f => ({ id: f.id, nombre: f.ayuda || f.label, corto: f.label.toLowerCase(), intervalos: intervalosDe(f.variantes[0][0]) })),
+                                  { id: "modos", nombre: "Modos", corto: "modos", intervalos: intervalosDe("dorian") }],
+                        cuadro,
+                        onCuadro: (id) => {
+                            if (id === "modos") { cambiarNivel("avanzado"); return; }
+                            setNivelEscala("basico"); setScaleType(FAMILIAS_ESCALA.find(f => f.id === id).variantes[0][0]);
+                        },
+                        secciones: avanzado
+                            ? MADRES_ESCALA.map(m => ({ nombre: m.id === "mayor" ? "De la mayor" : `De la menor ${m.nombre.toLowerCase()}`, items: m.modos.map(([id, corto], i) => ({ id, nombre: corto, dato: ROMANOS[i] })) }))
+                            : [{ items: (familiaActual ? familiaActual.variantes : []).map(([id, label]) => ({ id, nombre: label, dato: `${intervalosDe(id).length} notas` })) }],
+                        elegido: scaleType, onElegir: setScaleType,
+                        grados: showLegend ? getLegendItems().map(conColor) : null,
+                        triadas: triadasDeLaLista.length ? {
+                            lista: triadasDeLaLista.map((g, i) => conColor({ ...g, color: DEFAULT_STYLE.triadRingColors[i % DEFAULT_STYLE.triadRingColors.length] })),
+                            fijada: scaleTriads ? gradoFijado : null,
+                            todas: scaleTriads && gradoFijado === null,
+                            onSenalar: (g) => { if (scaleTriads) setGradoTriada(g); },
+                            onSoltar: () => setGradoTriada(gradoFijado),
+                            onFijar: (g) => {
+                                if (scaleTriads && gradoFijado === g) { activarTriadas(false); return; }
+                                setScaleTriads(true); setGradoFijado(g); setGradoTriada(g);
+                            },
+                            onTodas: () => {
+                                if (scaleTriads && gradoFijado === null) { activarTriadas(false); return; }
+                                setScaleTriads(true); setGradoFijado(null); setGradoTriada(null);
+                            },
+                            onMenu: (g, x, y) => { setScaleTriads(true); setGradoFijado(g); setGradoTriada(g); setMenuTriada({ grado: g, x, y }); },
+                            pulsacion: (g) => crearPulsacionLarga(pulsoLargoRef, (x, y) => { setScaleTriads(true); setGradoFijado(g); setGradoTriada(g); setMenuTriada({ grado: g, x, y }); })
+                        } : null
+                    };
+                }
+                if (appMode === "arpeggio") {
+                    const fam = FAMILIAS_ARPEGIO.find(f => f.ids.includes(arpeggioType)) || FAMILIAS_ARPEGIO[0];
+                    return {
+                        titulo: fam.nombre,
+                        cuadros: FAMILIAS_ARPEGIO.map(f => ({ ...f, corto: f.corto || f.nombre.toLowerCase() })),
+                        cuadro: fam.id, onCuadro: (id) => { if (id !== fam.id) setArpeggioType(FAMILIAS_ARPEGIO.find(f => f.id === id).ids[0]); },
+                        secciones: [{ items: fam.ids.map(id => ({ id, ...cortoArpegio(ARPEGGIO_PRESETS.find(p => p.id === id)) })).map(x => ({ ...x, dato: x.dato || formula(ARPEGGIO_PRESETS.find(p => p.id === x.id).intervals) })) }],
+                        elegido: arpeggioType, onElegir: setArpeggioType,
+                        grados: showLegend ? getLegendItems().map(conColor) : null
+                    };
+                }
+                return { titulo: "Libre", ayuda: "El mástil en blanco. Pon las notas que quieras, varias por cuerda si hace falta.", notas: notasDeLibre() };
+            };
+            const notasDeLaCabecera = appMode === "chord" ? [...new Set(notasDelAcorde().map(n => n.nota).filter(Boolean))].join("  ")
+                : appMode === "free" ? notasDeLibre().map(n => n.nota).join("  ")
+                : getLegendItems().map(i => i.noteName).join("  ");
+            const geoRatio = { width, height, paddingTop, paddingBottom, paddingLeft, paddingRight, gridWidth, gridHeight, stringSpacing, fretWeights, fretHeights, fretYPositions };
+            const medH = diagramaHorizontal ? medidasHorizontal(geoRatio, fretNumPosition, dotRadiusStyle) : null;
+            const ratioDiagrama = medH ? medH.ancho / medH.alto : width / height;
+            const moverVelocidad = (d) => {
+                const i = VELOCIDADES.findIndex(v => v.id === velocidad) + d;
+                if (VELOCIDADES[i]) setVelocidad(VELOCIDADES[i].id);
+            };
+            const PLANO_ESTUDIO = { chord: "acordes", scale: "escalas", arpeggio: "arpegios", free: "libre" };
 
             /* 0.5: lo que cuelga de la flecha del botón partido. Vaciar ya
              * vive junto al mástil y los atajos tienen su propio botón, así
@@ -5821,23 +5628,30 @@
                             ) : null}
 
                             <div class="flex items-center gap-2 lg:col-start-3 lg:justify-self-end">
-                                {/* En el teléfono no hay raíl: la Biblioteca va aquí. */}
+                                {/* En el teléfono no hay raíl: lo de abajo del raíl va aquí. */}
                                 {!esSitio && (
                                     <span class="md:hidden flex items-center gap-2 k12-solo-vertical">
-                                        <BotonIcono icono="escucha" etiqueta="Escucha" activo={appView === "escucha"} onClick={() => selectMode("escucha")} variante="borde"
-                                            className={escucha.abierta ? "k14-oye" : ""} />
+                                        <BotonIcono icono="afinador" etiqueta="Afinador" activo={appView === "afinador"} onClick={() => selectMode("afinador")} variante="borde" />
                                         <BotonIcono icono="banda" etiqueta="Banda" activo={appView === "banda"} onClick={() => selectMode("banda")} variante="borde"
                                             className={banda.sonando ? "k16-toca" : ""} />
                                         <BotonIcono icono="drone" etiqueta="Drone" activo={appView === "drone"} onClick={() => selectMode("drone")} variante="borde"
                                             className={drone.sonando ? "k13-respira" : ""} />
                                         <BotonIcono icono="metronomo" etiqueta="Metrónomo" activo={appView === "metronomo"} onClick={() => selectMode("metronomo")} variante="borde"
                                             className={metro.sonando ? `k10-late k10-late--${metro.pulso.n % 2 ? "a" : "b"}` : ""} />
-                                        <BotonIcono icono="biblioteca" etiqueta="Biblioteca" activo={appView === "biblioteca"} onClick={() => selectMode("biblioteca")} variante="borde" />
+                                        {BIBLIOTECA_VISIBLE && <BotonIcono icono="biblioteca" etiqueta="Biblioteca" activo={appView === "biblioteca"} onClick={() => selectMode("biblioteca")} variante="borde" />}
                                     </span>
                                 )}
                                 {/* 0.8: lo que se hace con el diagrama sube a la franja
                                     del logo. Orden: Guardar · modo claro/oscuro · Pedalera. */}
-                                {appView === "studio" && (appMode === "chord" ? (
+                                {appView === "studio" && (appMode === "chord" && !BIBLIOTECA_VISIBLE ? (
+                                    <BotonPartido
+                                        etiqueta="Exportar"
+                                        icono="exportar"
+                                        onClick={() => abrirExportar()}
+                                        etiquetaMenu="Formatos"
+                                        opciones={salidasDelEstudio}
+                                    />
+                                ) : appMode === "chord" ? (
                                     <BotonPartido
                                         etiqueta="Guardar acorde"
                                         icono="guardar"
@@ -5858,21 +5672,14 @@
                                     />
                                 ))}
                                 <InterruptorModo />
-                                {/* 0.11: en el teléfono la pedalera se abre desde aquí
-                                    (antes, desde los cuatro botones de abajo). */}
-                                {appView === "studio" && (
-                                    <span class="md:hidden">
-                                        <BotonIcono icono="panel" etiqueta={inspectorAbierto ? "Ocultar la pedalera" : "Pedalera"} activo={inspectorAbierto} onClick={() => alternarInspector()} variante="borde" />
-                                    </span>
-                                )}
                                 {/* 0.21: solo el icono (Carlos: «se entiende ya»), y
-                                    también en Drops, Banda, Escucha y Drone. */}
-                                {(appView === "studio" || ["drops", "banda", "escucha", "drone"].includes(appView)) && (() => {
-                                    const abierta = appView === "studio" ? inspectorAbierto : pedaleraSeccion;
+                                    también en Drops, Banda, Afinador y Drone. */}
+                                {(appView === "studio" || ["drops", "banda", "afinador", "drone"].includes(appView)) && (() => {
+                                    const abierta = pedaleraSeccion;
                                     return (
                                         <button
                                             type="button"
-                                            onClick={() => (appView === "studio" ? alternarInspector() : alternarPedaleraSeccion())}
+                                            onClick={alternarPedaleraSeccion}
                                             aria-pressed={abierta}
                                             aria-label={abierta ? "Ocultar la pedalera" : "Mostrar la pedalera"}
                                             class={`k-btn k-btn--touch k2-no-movil k5-panel k21-boton-pedalera ${abierta ? "k5-panel--activo" : "k-btn--ghost"}`}
@@ -5900,7 +5707,7 @@
                         izquierda; encima de todo, la pantalla de carga al
                         entrar desde el sitio. */}
                     <div class="k2-cuerpo-app">
-                    {!esSitio && <RailTaller activo={appView === "studio" ? appMode : appView} onSelect={selectMode} latido={metro.sonando ? metro.pulso.n : null} drone={drone.sonando} escucha={escucha.abierta} banda={banda.sonando} />}
+                    {!esSitio && <RailTaller activo={appView === "studio" ? appMode : appView} onSelect={selectMode} latido={metro.sonando ? metro.pulso.n : null} drone={drone.sonando} banda={banda.sonando} />}
                     <div class={`k2-cuerpo-app__vista${pedaleraSeccion ? "" : " k21-sin-pedalera"}`}>
 
                     {/* --- LA PORTADA ---
@@ -5953,7 +5760,7 @@
                             previewSonando={previewSonando}
                             onAviso={showToast}
                             onElegirDestino={abrirMandarAcordeExistente}
-                            onBiblioteca={() => selectMode("biblioteca")}
+                            onBiblioteca={BIBLIOTECA_VISIBLE ? () => selectMode("biblioteca") : undefined}
                         />
                     )}
 
@@ -5988,7 +5795,7 @@
                             onCopia={exportExerciseJSON}
                             onImportar={importExerciseJSON}
                             onAviso={showToast}
-                            onBiblioteca={() => selectMode("biblioteca")}
+                            onBiblioteca={BIBLIOTECA_VISIBLE ? () => selectMode("biblioteca") : undefined}
                         />
                         </React.Fragment>
                         )}
@@ -6009,8 +5816,8 @@
                                bases={Array.from({ length: numStrings }, (_, s) => stringBaseMIDI(s))} onAviso={showToast} />
                     )}
 
-                    {/* --- 0.14: ESCUCHA --- */}
-                    {appView === "escucha" && <Escucha e={escucha} instrumento={instrument} afinacion={tuning.slice(0, numStrings)} nombreAfinacion={selectedTuningName} />}
+                    {/* --- 0.24: EL AFINADOR --- */}
+                    {appView === "afinador" && <Afinador bases={Array.from({ length: numStrings }, (_, s) => stringBaseMIDI(s))} instrumento={instrument} nombreAfinacion={selectedTuningName} />}
 
                     {/* --- 0.10: EL METRÓNOMO --- */}
                     {appView === "metronomo" && (
@@ -6058,254 +5865,59 @@
                         cinco botones son las cuatro pestañas y «Exportar».
                         ============================================================== */}
                     {appView === "studio" && (
-                    <div class="k2-estudio">
+                    <div class="k14 k14--pedalera banda estudio" style={{ "--c": `var(--seccion-${PLANO_ESTUDIO[appMode]})` }}>
+                        <div class="ej banda-ej" key={appMode}>
+                            <ColumnaEstudio {...columnaDelEstudio()} />
 
-                        <div class="k2-estudio__cuerpo">
-
-                            {/* 0.11: girar el diagrama. Va pegado al borde de la pedalera:
-                                si se abre, se corre con ella. */}
-                            <button
-                                type="button"
-                                class={`k11-girar${inspectorAbierto ? " k11-girar--con-pedalera" : ""}${diagramaHorizontal ? " k11-girar--on" : ""}`}
-                                aria-pressed={diagramaHorizontal}
-                                aria-label="Diagrama en horizontal"
-                                title={diagramaHorizontal ? "Volver al diagrama en vertical" : "Diagrama en horizontal: la cejuela a la izquierda y la 6.ª cuerda abajo"}
-                                onClick={() => setDiagramaHorizontal(!diagramaHorizontal)}
-                            >
-                                {iconoGirar}
-                                <span>{diagramaHorizontal ? "Horizontal" : "Vertical"}</span>
-                            </button>
-
-                            {/* --- EL LIENZO --- */}
-                            <div class="k2-lienzo-zona">
-                                {renderLegendStrip()}
-                                {piezaTriadas()}
-
-                                <div class="k8-hueco flex-1 min-h-0 w-full flex items-stretch justify-center relative">
-                                    <TituloModo flota nombre={((RAIL_TALLER[0].find(x => x.id === appMode)) || {}).label || "Taller"} />
-                                    {/* La piel del modo. Un cursor no es una piel: no se ve
-                                        hasta que ya estás encima. Esto se ve de lejos, dice
-                                        cómo salir, y no viaja al archivo exportado porque
-                                        vive FUERA del SVG. */}
-                                    {modoAMano && (
-                                        <span class="k-rotulo-modo">Recorrido a mano · Esc para salir</span>
-                                    )}
-                                    {/* En el teléfono Tríadas va en la esquina del lienzo
-                                        (Vaciar ya vive arriba, junto a deshacer). */}
-                                    {botonTriadas("k2-vaciar--esquina md:hidden")}
-                                    <div class={`kp-milimetrado k8-mesa${diagramaHorizontal ? " k11-horizontal" : ""}${appMode === "scale" || appMode === "arpeggio" ? " k8-mesa--con-abajo" : ""}${appMode === "scale" ? " k9-mesa--triadas" : ""}${(appMode === "scale" || appMode === "arpeggio") && showLegend ? " k10-con-grados" : ""}${appMode === "scale" && scaleTriads && triadasVisibles.length > 0 ? " k10-con-triadas" : ""} min-h-0 p-2 sm:p-4 rounded-2xl border flex flex-col gap-2`} style={{ borderColor: 'var(--k-divider)', ...(diagramaHorizontal ? { "--k11-lupa": `${columnaH.lupa || 72}px` } : {}) }}>
-                                        {/* 0.8: deshacer y rehacer, arriba de la mesa: junto a lo que cambian. */}
-                                        <div class="k8-mesa__arriba" role="toolbar" aria-label="Historial del diagrama">
-                                            <BotonIcono icono="deshacer" etiqueta="Deshacer (Ctrl+Z)" onClick={() => pulsarDeshacer(false)} disabled={!historial.hayQueDeshacer} />
-                                            <BotonIcono icono="rehacer" etiqueta="Rehacer (Ctrl+Shift+Z)" onClick={() => pulsarDeshacer(true)} disabled={!historial.hayQueRehacer} />
-                                            {/* 0.11: en el teléfono el botón de girar va aquí, en la
-                                                fila de deshacer: flotando encima tapaba deshacer y Vaciar. */}
-                                            <button
-                                                type="button"
-                                                class={`k11-girar-movil md:hidden${diagramaHorizontal ? " k11-girar--on" : ""}`}
-                                                aria-pressed={diagramaHorizontal}
-                                                aria-label={diagramaHorizontal ? "Volver al diagrama en vertical" : "Diagrama en horizontal"}
-                                                onClick={() => setDiagramaHorizontal(!diagramaHorizontal)}
-                                            >
-                                                {iconoGirar}
-                                            </button>
-                                            {/* 0.9: Vaciar, al lado de deshacer: lo que borra junto a
-                                                lo que lo devuelve. */}
-                                            {modoEditable && (
-                                                <button
-                                                    type="button"
-                                                    onClick={vaciarConDeshacer}
-                                                    disabled={mastilVacio}
-                                                    class="k-btn k-btn--ghost k2-boton-texto k9-vaciar"
-                                                    aria-label="Vaciar el mástil"
-                                                    title="Vaciar el mástil (se puede deshacer)"
-                                                >
-                                                    <Icono nombre="papelera" />
-                                                    <span>Vaciar</span>
-                                                </button>
-                                            )}
-                                        </div>
-                                    <div class="k8-mesa__cuerpo flex-1 min-h-0 flex flex-col xl:flex-row items-center xl:items-stretch justify-center gap-3 xl:gap-6">
-                                        <div class="k8-mesa__fila flex-1 min-h-0 flex items-center justify-center gap-2 md:gap-3">
-                                            {piezaTriadas(true)}
-                                            {/* Tercera vuelta: diagrama + mini-mástil en su propia
-                                                columna, para que las tríadas sigan a la izquierda
-                                                también en horizontal. En vertical es `display: contents`. */}
-                                            <div class="k11-columna" ref={columnaRef}>
-                                            <div class={"k-lienzo" + (modoAMano ? " k-lienzo--a-mano" : "")}>
-                                        <DiagramaKharo escena={escenaDelEstudio()} interaccion={interaccionDelEstudio()} />
+                            <section class="ej-pag bi-pag es-pag" aria-label={chordName}>
+                                <header class="ej-cab">
+                                    <div class="ej-cab__texto">
+                                        <h2 class="ks-titulo"><span key={chordName}>{chordName.replace(/^Arpegio: /, "")}</span></h2>
+                                        <p key={notasDeLaCabecera}>{notasDeLaCabecera || "Sin notas todavía"}</p>
                                     </div>
-
-                                            {/* 0.9: la lupa sustituye a Trastes y Posición. */}
-                                            {/* 0.11: en horizontal el mini-mástil va acostado, debajo del diagrama. */}
-                                            {diagramaHorizontal
-                                                ? <VentanaMastil {...propsVentana} orientacion="horizontal" className="flex" largo={columnaH.largo || undefined} />
-                                                : <VentanaMastil {...propsVentana} className="hidden md:flex k12-lupa-lado" />}
-                                            </div>
-                                        </div>
-
-                                        {/* En el teléfono la lupa se acuesta y va debajo del
-                                            mástil: a los lados taparía las cuerdas de fuera. */}
-                                        {!diagramaHorizontal && <VentanaMastil {...propsVentana} orientacion="horizontal" className="flex md:hidden k12-lupa-abajo" />}
-
-                                        {/* La leyenda de grados, en columna (sólo Escalas y
-                                            Arpegios, y sólo si cabe). Se enciende y se apaga
-                                            desde Vista; su × apaga ese mismo interruptor. */}
-                                        {renderIntervalLegend()}
+                                    <div class="ej-tempo es-paso" role="group" aria-label="Velocidad" title={appMode === "chord" ? velocidadActual.ayuda : `${velocidadActual.bpm} bpm`}>
+                                        <button type="button" aria-label="Más lento" disabled={velocidad === VELOCIDADES[0].id} onClick={() => moverVelocidad(-1)}>◀</button>
+                                        <b aria-live="polite"><span key={velocidad} style={{ "--d": 1 }}>{velocidadActual.label}</span></b>
+                                        <button type="button" aria-label="Más rápido" disabled={velocidad === VELOCIDADES[VELOCIDADES.length - 1].id} onClick={() => moverVelocidad(1)}>▶</button>
                                     </div>
-                                    {/* 0.8: la leyenda se podía cerrar con su × y no había
-                                        forma de volver a abrirla desde la mesa. */}
-                                    {(appMode === "scale" || appMode === "arpeggio") && (
-                                        <div class="k8-mesa__abajo">
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowLegend(v => !v)}
-                                                aria-pressed={showLegend}
-                                                class={`k-btn k2-boton-texto k8-colores ${showLegend ? "k8-colores--activo" : "k-btn--ghost"}`}
-                                                title={showLegend ? "Ocultar los grados" : "Ver los grados"}
-                                            >
-                                                <Icono nombre="estilo" />
-                                                <span>Grados</span>
-                                            </button>
-                                            {/* 0.9: Tríadas, junto a Colores y con su mismo aspecto. */}
-                                            {appMode === "scale" && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => activarTriadas(!scaleTriads)}
-                                                    disabled={!hayTriadasEnLaEscala}
-                                                    aria-pressed={scaleTriads}
-                                                    class={`k-btn k2-boton-texto k9-triadas ${scaleTriads ? "k9-triadas--activo" : ""}`}
-                                                    title={hayTriadasEnLaEscala
-                                                        ? "Los siete acordes que salen de la escala: elige uno para verlo dentro de ella"
-                                                        : "Esta escala no llega a siete notas: no hay terceras que apilar"}
-                                                >
-                                                    <Icono nombre="triadas" />
-                                                    <span>Tríadas</span>
-                                                </button>
-                                            )}
-                                        </div>
-                                    )}
-                                    </div>
-                                </div>
-
-                                {/* --- 0.5: LA PÍLDORA DEL SONIDO ---
-                                    Escuchar, tempo y volumen juntos y pegados
-                                    al mástil: lo que oyes, junto a lo que ves.
-                                    El volumen deja de depender del clic
-                                    derecho, que en el teléfono no existe. */}
-                                <div class="k8-pie">
-                                {/* 0.8: Tutorial ya está; lo que hace llega en otra etapa. */}
-                                <MenuAyuda className="k8-pie__ayuda k2-no-movil" opciones={[
-                                    { icono: "teclado", label: "Atajos de teclado", kbd: "?", hacer: () => setDialogoEstudio("atajos") },
-                                    { icono: "abrir", label: "Tutorial", hacer: () => showToast("El tutorial llega pronto.") }
-                                ]} />
-                                <div class="k5-pildora" role="group" aria-label="Sonido" style={{ position: "relative" }}>
-                                    <button
-                                        type="button"
-                                        /* `aria-disabled` y no `disabled`: un botón
-                                           desactivado no recibe el clic derecho, y la
-                                           velocidad se quiere cambiar justo mientras suena. */
-                                        onClick={() => { if (!isPlayingSequence) triggerStrumOrSequence(); }}
-                                        onContextMenu={(e) => { e.preventDefault(); abrirMenuVelocidad(); }}
-                                        {...crearPulsacionLarga(pulsoVelocidadRef, abrirMenuVelocidad)}
-                                        aria-disabled={isPlayingSequence}
-                                        aria-expanded={menuVelocidad}
-                                        class={`k-btn k5-pildora__tocar k5-vel--${velocidad}`}
-                                        aria-label={`${appMode === "chord" ? "Rasguear el acorde" : "Reproducir el recorrido"}, velocidad ${velocidadActual.label.toLowerCase()} (P). Clic derecho para cambiar la velocidad`}
-                                        title={`${appMode === "chord" ? "Rasguear" : "Reproducir"} · ${velocidadActual.label}, ${velocidadActual.termino} (P). Clic derecho: velocidad`}
-                                    >
-                                        <Icono nombre="reproducir" tam={16} />
-                                        <span class="k2-solo-escritorio">{appMode === "chord" ? "Rasguear" : "Reproducir"}</span>
+                                    <button type="button" class="ks-icono-boton k14-solo-movil" onClick={() => alternarInspector(true)} aria-label="Abrir la pedalera">
+                                        <Icono nombre="panel" tam={20} />
                                     </button>
-                                    {menuVelocidad && (
-                                        <React.Fragment>
-                                            <div
-                                                class="fixed inset-0 z-40"
-                                                onClick={() => setMenuVelocidad(false)}
-                                                onContextMenu={(e) => { e.preventDefault(); setMenuVelocidad(false); }}
-                                            />
-                                            <div ref={velocidadesRef} class="k5-velocidades" role="radiogroup" aria-label="Velocidad">
-                                                {VELOCIDADES.map(v => (
-                                                    <button
-                                                        key={v.id}
-                                                        type="button"
-                                                        role="radio"
-                                                        aria-checked={v.id === velocidad}
-                                                        aria-label={`${v.label}: ${pistaVelocidad(v)}`}
-                                                        data-pista={pistaVelocidad(v)}
-                                                        onClick={() => { setVelocidad(v.id); setMenuVelocidad(false); }}
-                                                        class={`k5-velocidad k5-vel--${v.id} ${v.id === velocidad ? "k5-velocidad--elegida" : ""}`}
-                                                    >
-                                                        {v.label}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </React.Fragment>
-                                    )}
-                                    <span class="k5-pildora__sep" aria-hidden="true"></span>
-                                    <button
-                                        type="button"
-                                        class="k2-icono k2-icono--suave"
-                                        aria-label="Volumen"
-                                        title="Volumen"
-                                        aria-haspopup="dialog"
-                                        aria-expanded={!!menuVolumen}
-                                        onClick={(e) => {
-                                            const r = e.currentTarget.getBoundingClientRect();
-                                            abrirMenuVolumen(r.left, r.top - 140);
-                                        }}
-                                    >
-                                        <Icono nombre="altavoz" />
+                                    <button type="button" class="ej-play" disabled={isPlayingSequence} onClick={triggerStrumOrSequence} aria-label={`${appMode === "chord" ? "Oír el acorde" : "Oír las notas"} (P)`}>
+                                        <b>▶</b><span>oír</span>
                                     </button>
-                                    {menuVolumen && (
-                                        <MenuVolumen
-                                            x={menuVolumen.x}
-                                            y={menuVolumen.y}
-                                            onProbar={() => { if (!isPlayingSequence) triggerStrumOrSequence(); }}
-                                            onCerrar={() => setMenuVolumen(null)}
-                                        />
-                                    )}
-                                </div>
-                                </div>
+                                </header>
 
-                                <p class="k-hint k12-pista select-none text-center px-3 py-1">
-                                    <span aria-hidden="true" style={{ color: 'var(--k-accent)' }}>●</span>
-                                    {pistaDelLienzo()}
-                                </p>
-                            </div>
-
-                            {/* El velo: sólo cuando el inspector es un cajón o una hoja
-                                (por debajo de 1280 px). Tocar fuera lo cierra. */}
-                            {inspectorAbierto && (
-                                <div class="k2-velo" onClick={() => alternarInspector(false)} aria-hidden="true" />
-                            )}
-
-                            {/* --- EL INSPECTOR --- */}
-                            {inspectorAbierto && (
-                                <aside class="k2-inspector k6-inspector taller-inspector" aria-label="Pedalera: ajustes del diagrama">
-                                    <div class="taller-inspector__cabeza">
-                                        {/* 0.8: el título con su subtítulo; si el ratón se queda
-                                            3 s encima, sale qué se hace aquí (textos con voz-kharo). */}
-                                        <div class="taller-inspector__titulo" aria-describedby="taller-pedalera-ayuda">
-                                            <h2 class="ks-titulo">Pedalera</h2>
-                                            <span class="ks-rot">configuración del lado a</span>
-                                            <span id="taller-pedalera-ayuda" role="tooltip" class="ks-globo taller-inspector__ayuda">Un pedal por ajuste: afinación, etiquetas, colores y estilo de la hoja.</span>
-                                        </div>
-                                        <KsIconoBoton etiqueta="Cerrar la pedalera" className="taller-cerrar" onClick={() => alternarInspector(false)}>
-                                            <Icono nombre="cerrar" tam={18} />
-                                        </KsIconoBoton>
+                                <div class="es-barra">
+                                    <p aria-live="polite"><span key={pistaDelLienzo()}>{pistaDelLienzo()}</span></p>
+                                    <div role="toolbar" aria-label="El diagrama">
+                                        <KsIconoBoton etiqueta="Deshacer (Ctrl+Z)" onClick={() => pulsarDeshacer(false)} disabled={!historial.hayQueDeshacer}><Icono nombre="deshacer" tam={20} /></KsIconoBoton>
+                                        <KsIconoBoton etiqueta="Rehacer (Ctrl+Shift+Z)" onClick={() => pulsarDeshacer(true)} disabled={!historial.hayQueRehacer}><Icono nombre="rehacer" tam={20} /></KsIconoBoton>
+                                        {modoEditable && <KsIconoBoton etiqueta="Vaciar el mástil (se puede deshacer)" onClick={vaciarConDeshacer} disabled={mastilVacio}><Icono nombre="papelera" tam={20} /></KsIconoBoton>}
+                                        <KsIconoBoton etiqueta={diagramaHorizontal ? "Poner el diagrama de pie" : "Acostar el diagrama"} encendido={diagramaHorizontal} onClick={() => setDiagramaHorizontal(!diagramaHorizontal)}>{iconoGirar}</KsIconoBoton>
+                                        <KsIconoBoton etiqueta="Volumen" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenuVolumen({ x: r.left, y: r.bottom + 6 }); }}><Icono nombre="altavoz" tam={20} /></KsIconoBoton>
+                                        <KsIconoBoton etiqueta="Atajos de teclado (?)" className="k2-no-movil" onClick={() => setDialogoEstudio("atajos")}><Icono nombre="teclado" tam={20} /></KsIconoBoton>
                                     </div>
+                                    {menuVolumen && <MenuVolumen x={menuVolumen.x} y={menuVolumen.y} onProbar={() => { if (!isPlayingSequence) triggerStrumOrSequence(); }} onCerrar={() => setMenuVolumen(null)} />}
+                                </div>
 
-                                    {/* 0.6: sin pestañas. La pedalera entera, de arriba abajo. */}
-                                    <div class="taller-inspector__cuerpo">
-                                        {piezaPedalera()}
-                                    </div>
-                                </aside>
-                            )}
+                                <div class={`es-mesa${diagramaHorizontal ? " es-mesa--acostada" : ""}`} ref={columnaRef} style={{ "--ratio": ratioDiagrama.toFixed(4) }}>
+                                    <div class="k-lienzo"><DiagramaKharo escena={escenaDelEstudio()} interaccion={interaccionDelEstudio()} /></div>
+                                    {/* La ventana del mástil: al lado, o debajo si el diagrama está acostado o es el teléfono. */}
+                                    {!diagramaHorizontal && <VentanaMastil {...propsVentana} className="flex es-lupa--lado" />}
+                                    <VentanaMastil {...propsVentana} orientacion="horizontal" className={diagramaHorizontal ? "flex" : "es-lupa--abajo"} />
+                                </div>
+                            </section>
                         </div>
 
-                        {/* 0.11: el dock de pedales del teléfono se quitó; la
-                            pedalera se abre desde su botón de la cabecera. */}
+                        <aside class={`k14-pedalera banda-pedalera${inspectorAbierto ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera: ajustes del diagrama">
+                            <div class="banda-pedalera__cabeza">
+                                <div><h2 class="ks-titulo">Pedalera</h2></div>
+                                <KsIconoBoton etiqueta="Cerrar la pedalera" className="k14-solo-movil" onClick={() => alternarInspector(false)}><Icono nombre="cerrar" tam={18} /></KsIconoBoton>
+                            </div>
+                            {piezaPedalera()}
+                        </aside>
+                        {inspectorAbierto && <div class="k14-velo k14-solo-movil" onClick={() => alternarInspector(false)} aria-hidden="true" />}
 
                         {/* --- EXPORTAR --- */}
                         {dialogoEstudio === "exportar" && (

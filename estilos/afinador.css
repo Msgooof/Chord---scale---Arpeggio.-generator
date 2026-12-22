@@ -1,0 +1,89 @@
+/* ==========================================================================
+ * afinador.css · el Afinador (0.24). Lo que quedó de Escucha.
+ *
+ * El armazón (cabecera de color, botón redondo, pedalera) es el de Banda y
+ * Ejercicios. Aquí van la nota, la franja y las cuerdas. Solo tokens.
+ * El lima es la cuerda que suena afinada: la franja entera se enciende.
+ * ========================================================================== */
+.afinador { --sec: var(--c); --af-celda: color-mix(in srgb, var(--k-text) 9%, var(--k-bg)); }
+.afinador button { font-family: var(--k-font-ui); }
+.af-pag { grid-template-rows: auto minmax(0, 1fr) auto; }
+.af-mesa { container-type: size; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: clamp(8px, 3cqh, 28px); }
+
+/* --- La nota --- */
+.af-nota { display: grid; justify-items: center; line-height: 1; }
+.af-nota__letra { position: relative; padding-top: .12em; font: 400 clamp(72px, min(44cqh, 40cqw), 340px)/.95 var(--k-font-title); color: var(--k-text); animation: af-nota 240ms var(--mv-rebote); }
+.af-nota__letra small { position: absolute; left: calc(100% + .1em); bottom: .22em; font-size: .2em; color: var(--k-text-muted); }
+.af-nota--nada .af-nota__letra { color: color-mix(in srgb, var(--k-text) 28%, var(--k-bg)); animation: none; }
+@keyframes af-nota { from { transform: translateY(14%) scale(.86); } }
+
+/* --- La franja: quieta es afinada --- */
+.af-franja { display: grid; gap: 8px; }
+.af-franja__caja { position: relative; height: clamp(44px, 17cqh, 120px); overflow: hidden; background: var(--af-celda); }
+.af-franja__caja::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; background: var(--k-text); }
+.af-franja__barras { position: absolute; top: 0; bottom: 0; left: 0; width: 2304px; display: flex; gap: 24px; transform: translateX(-48px); }
+.af-franja__barras i { flex: none; width: 24px; background: transparent; transition: background-color 200ms; }
+.af-franja--viva .af-franja__barras i { background: color-mix(in srgb, var(--k-text) 16%, var(--k-bg)); }
+.af-franja__caja b { position: absolute; z-index: 1; top: 0; bottom: 0; width: 14px; margin-left: -7px; background: var(--c); transition: left 120ms linear; }
+.af-franja__caja b.af-lejos { background: var(--aviso); }
+.af-franja--ok .af-franja__caja { background: var(--k-marker); }
+.af-franja--ok .af-franja__barras i { background: transparent; }
+.af-franja--ok .af-franja__caja b { background: var(--tinta); }
+.af-franja--ok .af-franja__caja::after { background: var(--tinta); }
+.af-franja__cifras { display: flex; justify-content: space-between; font: 600 14px/1 var(--k-font-ui); color: var(--k-text-muted); }
+.af-franja__cifras span { width: 40px; text-align: center; }
+.af-franja__cifras span:first-child { text-align: left; }
+.af-franja__cifras span:last-child { text-align: right; }
+
+/* --- Qué hacer --- */
+.af-dice { min-height: 62px; text-align: center; }
+.af-dice p { margin: 0; font: 400 16px/1.3 var(--k-font-ui); font-variant-numeric: tabular-nums; color: var(--k-text-muted); }
+.af-dice .ks-titulo { font: 400 clamp(22px, 2.6cqw, 32px)/1.15 var(--k-font-title); color: var(--k-text); }
+.af-dice .ks-titulo span { display: inline-block; animation: ks-sube 240ms var(--mv-panel); }
+.af-dice .af-dice--error { text-transform: none; font: 600 17px/1.35 var(--k-font-ui); }
+
+/* --- Las cuerdas: de la grave a la aguda --- */
+.af-cuerdas { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; }
+.af-cuerda { position: relative; min-width: 0; height: clamp(72px, 13vh, 112px); padding: 8px 4px 4px; border: 0; display: grid; align-content: center; justify-items: center; gap: 4px; background: var(--af-celda); color: var(--k-text); cursor: pointer; transition: background-color 160ms, color 160ms; animation: ej-tira 320ms var(--mv-rebote) calc(var(--k) * 28ms) backwards; }
+.af-cuerda:hover { background: color-mix(in srgb, var(--k-text) 18%, var(--k-bg)); }
+.af-cuerda small { font: 600 14px/1 var(--k-font-ui); }
+.af-cuerda b { font: 400 clamp(26px, 5vh, 42px)/1.1 var(--k-font-title); transition: transform 200ms var(--mv-rebote); }
+.af-cuerda i { position: absolute; top: 6px; right: 8px; font: 600 16px/1 var(--k-font-ui); }
+.af-cuerda--lista { background: var(--k-text); color: var(--k-bg); }
+.af-cuerda--lista:hover { background: color-mix(in srgb, var(--k-text) 85%, var(--k-bg)); }
+.af-cuerda--lista i { animation: ej-golpe 240ms var(--mv-rebote); }
+.af-cuerda--suena, .af-cuerda--suena:hover, .af-cuerda[aria-pressed="true"], .af-cuerda[aria-pressed="true"]:hover { background: var(--c); color: var(--tinta); }
+.af-cuerda--suena b { transform: scale(1.14); }
+.af-cuerda:focus-visible, .afinador .ej-play:focus-visible { outline: 3px solid var(--k-text); outline-offset: -3px; }
+.afinador .ej-play:focus-visible { outline-color: var(--papel); outline-offset: -7px; }
+.af-nivel { flex: 1; }
+.afinador .af-nivel i { background: color-mix(in srgb, var(--tinta) 18%, transparent); }
+.afinador .af-nivel i.ks-on { background: var(--tinta); }
+.afinador .af-nivel i.ks-pico { background: var(--aviso); }
+
+@media (max-width: 767px) {
+    .af-pag { display: grid; margin: 0; padding: 0 8px 8px; }
+    .af-pag .ej-cab { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .af-pag .ej-cab__texto { grid-column: auto; }
+    .af-cuerda { padding: 6px 2px 2px; }
+    .af-cuerda i { top: 3px; right: 4px; font-size: 14px; }
+}
+@media (max-height: 520px) {
+    .afinador .af-pag { display: grid; height: 100%; margin: 0; padding: 0; gap: 6px; overflow: hidden; }
+    .af-pag .ej-cab { min-height: 56px; padding: 4px 12px; }
+    .af-pag .ej-cab p { display: none; }
+    .af-pag .ej-cab .ks-titulo { margin: 0; }
+    .af-pag .ej-play { width: 50px; height: 50px; gap: 0; font-size: 12px; }
+    .af-pag .ej-play b { font-size: 18px; }
+    .af-mesa { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 0 16px; }
+    .af-nota { grid-row: 1 / 3; }
+    .af-dice { min-height: 0; display: flex; gap: 12px; align-items: baseline; justify-content: center; }
+    .af-dice .ks-titulo { font-size: 20px; }
+    .af-cuerda { height: 46px; grid-auto-flow: column; padding-top: 4px; }
+    .af-cuerda b { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .af-nota__letra, .af-dice .ks-titulo span, .af-cuerda, .af-cuerda i { animation: none; }
+    .af-franja__caja b, .af-cuerda b { transition: none; }
+    .af-cuerda--suena b { transform: none; }
+}

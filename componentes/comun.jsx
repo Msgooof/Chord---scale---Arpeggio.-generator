@@ -8,6 +8,12 @@
          * canciones guardadas no se tocan (kharo.songs… sigue igual). */
         const CANCION_VISIBLE = false;
 
+        /* 0.24: la Biblioteca también sale de la vista (Carlos, 2026-12-22: no
+         * se usa). Con ella se va «Guardar acorde», que solo guardaba ahí. El
+         * código sigue y lo que ya estaba guardado no se toca. Para volver a
+         * encenderla: true. */
+        const BIBLIOTECA_VISIBLE = false;
+
         // --- NÚCLEO DE TEORÍA (theory-core.js) ---
         // Toda la música vive fuera de este archivo. Aquí sólo se le pone cara.
         const {
@@ -891,7 +897,7 @@
                 icono: "🎵",
                 titulo: "Acordes",
                 resumen: "Dibuja una digitación y la app te dice qué acorde es.",
-                detalle: "Pon las notas en el mástil, arrastra para hacer cejilla y marca qué cuerdas van al aire. El nombre se detecta solo. Guárdalo en la biblioteca y lo tendrás para tus canciones."
+                detalle: "Pon las notas en el mástil, arrastra para hacer cejilla y marca qué cuerdas van al aire. El nombre se detecta solo. Cuando te guste, descárgalo como imagen."
             },
             {
                 id: "scale",
@@ -1612,7 +1618,7 @@
                 carrusel: "Dibuja la digitación y el nombre aparece solo.",
                 titular: ["Pon los dedos.", "El nombre llega solo"],
                 clave: "Dibuja una digitación y la app te dice qué acorde es.",
-                texto: "Pon las notas en el mástil, arrastra para hacer cejilla —un dedo que pisa varias cuerdas— y marca qué cuerdas van al aire. Guárdalo en la biblioteca de acordes y lo tendrás para tus canciones. Si no tiene nombre, quizás acabas de inventar algo.",
+                texto: "Pon las notas en el mástil, arrastra para hacer cejilla —un dedo que pisa varias cuerdas— y marca qué cuerdas van al aire. Si no tiene nombre, quizás acabas de inventar algo.",
                 fotoCarrusel: { src: "", alt: "", pista: "Una digitación de acorde en el mástil" },
                 fotos: [
                     { src: "", alt: "", pista: "El mástil con una digitación y el nombre detectado encima" }
@@ -2255,7 +2261,7 @@
             buscar: <React.Fragment><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></React.Fragment>,
             pausa: <React.Fragment><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></React.Fragment>,
             metronomo: <React.Fragment><path d="M8 21h8l-1.6-16h-4.8z" /><path d="M12 15l5-8" /><path d="M9 18h6" /></React.Fragment>,
-            escucha: <React.Fragment><path d="M9 3v4M15 3v4" /><path d="M7 7h10v3a5 5 0 0 1-10 0z" /><path d="M12 15v2a4 4 0 0 1-4 4H5" /></React.Fragment>,
+            afinador: <React.Fragment><path d="M8 3v7a4 4 0 0 0 8 0V3" /><path d="M12 14v7" /></React.Fragment>,
             drone: <React.Fragment><path d="M3 11c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0" /><path d="M3 19h18" /></React.Fragment>,
             banda: <React.Fragment><ellipse cx="12" cy="9" rx="8" ry="3" /><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9" /><path d="M8 3l3 5M16 3l-3 5" /></React.Fragment>
         };
@@ -3082,9 +3088,9 @@
         const RAIL_METRONOMO = { id: "metronomo", label: "Metrónomo", icono: "metronomo", color: "var(--seccion-metronomo)" };
         // 0.13: el drone, encima del metrónomo.
         const RAIL_DRONE = { id: "drone", label: "Drone", icono: "drone", color: "var(--seccion-drone)" };
-        // 0.14: Escucha, encima del drone. Hereda el naranja que era de Tablaturas.
-        const RAIL_ESCUCHA = { id: "escucha", label: "Escucha", icono: "escucha", color: "var(--seccion-escucha)" };
-        // 0.16: la banda, entre Escucha y el drone. Frambuesa.
+        // 0.24: el Afinador, en el sitio y con el naranja que eran de Escucha.
+        const RAIL_AFINADOR = { id: "afinador", label: "Afinador", icono: "afinador", color: "var(--seccion-escucha)" };
+        // 0.16: la banda, entre el Afinador y el drone. Frambuesa.
         const RAIL_BANDA = { id: "banda", label: "Banda", icono: "banda", color: "var(--seccion-banda)" };
 
         // Los iconos propios de la barra (los del prototipo aprobado).
@@ -3099,7 +3105,7 @@
             ejercicios: <React.Fragment><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" /></React.Fragment>,
             metronomo: <React.Fragment><path d="M8 21h8l-1.6-16h-4.8z" /><path d="M12 15l5-8" /><path d="M9 18h6" /></React.Fragment>,
             drone: <React.Fragment><path d="M3 11c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0" /><path d="M3 19h18" /></React.Fragment>,
-            escucha: <React.Fragment><path d="M9 3v4M15 3v4" /><path d="M7 7h10v3a5 5 0 0 1-10 0z" /><path d="M12 15v2a4 4 0 0 1-4 4H5" /></React.Fragment>,
+            afinador: <React.Fragment><path d="M8 3v7a4 4 0 0 0 8 0V3" /><path d="M12 14v7" /></React.Fragment>,
             banda: <React.Fragment><ellipse cx="12" cy="9" rx="8" ry="3" /><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9" /><path d="M8 3l3 5M16 3l-3 5" /></React.Fragment>,
             biblioteca: <React.Fragment><path d="M4 4h4v16H4zM10 4h4v16h-4z" /><path d="M16 5l3.8-1 3 15.5-3.8 1z" /></React.Fragment>
         };
@@ -3107,10 +3113,10 @@
         /* `latido`: el número de pulso del metrónomo mientras suena (null si
          * está parado). Su botón late con él, para saber que sigue sonando
          * desde cualquier sección. */
-        function RailTaller({ activo, onSelect, latido, drone, escucha, banda }) {
+        function RailTaller({ activo, onSelect, latido, drone, banda }) {
             // El bloque de color viaja hasta la sección abierta.
             const nav = useRef(null), marca = useRef(null);
-            const colorActivo = ([...RAIL_TALLER.flat(), RAIL_ESCUCHA, RAIL_BANDA, RAIL_DRONE, RAIL_METRONOMO, RAIL_BIBLIOTECA].find(x => x.id === activo) || {}).color;
+            const colorActivo = ([...RAIL_TALLER.flat(), RAIL_AFINADOR, RAIL_BANDA, RAIL_DRONE, RAIL_METRONOMO, RAIL_BIBLIOTECA].find(x => x.id === activo) || {}).color;
             React.useLayoutEffect(() => {
                 const colocar = () => {
                     const on = nav.current.querySelector('[aria-current="page"]'), m = marca.current;
@@ -3152,11 +3158,11 @@
                         </React.Fragment>
                     ))}
                     <div class="k7-barra__pie">
-                        {boton(RAIL_ESCUCHA, escucha ? "k14-oye" : "")}
+                        {boton(RAIL_AFINADOR)}
                         {boton(RAIL_BANDA, banda ? "k16-toca" : "")}
                         {boton(RAIL_DRONE, drone ? "k13-respira" : "")}
                         {boton(RAIL_METRONOMO, latido === null || latido === undefined ? "" : `k10-late k10-late--${latido % 2 ? "a" : "b"}`)}
-                        {boton(RAIL_BIBLIOTECA)}
+                        {BIBLIOTECA_VISIBLE && boton(RAIL_BIBLIOTECA)}
                     </div>
                 </nav>
             );

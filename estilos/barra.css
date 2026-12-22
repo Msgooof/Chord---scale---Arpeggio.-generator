@@ -27,11 +27,10 @@
 .k7-barra__boton--activo svg { animation: k7-llega 340ms var(--mv-rebote) 90ms backwards; }
 @keyframes k7-llega { from { transform: scale(.5) rotate(-14deg); } }
 /* Lo que sigue sonando en otra sección late: el nombre pasa a su color. */
-.k7-barra__boton:is(.k14-oye, .k16-toca, .k13-respira, .k10-late) { box-shadow: none; }
-.k7-barra__boton:is(.k14-oye, .k16-toca, .k13-respira, .k10-late)::before { transform: none; }
+.k7-barra__boton:is(.k16-toca, .k13-respira, .k10-late) { box-shadow: none; }
+.k7-barra__boton:is(.k16-toca, .k13-respira, .k10-late)::before { transform: none; }
 .k7-barra__boton.k16-toca:not(:hover) svg { animation: k7-late 900ms var(--mv-suave) infinite; }
 .k7-barra__boton.k13-respira:not(:hover) svg { animation: k7-late 4s ease-in-out infinite; }
-.k7-barra__boton.k14-oye:not(:hover) svg { animation: k7-late 1600ms ease-in-out infinite; }
 .k7-barra__boton.k10-late--a svg { animation: k7-golpe-a 260ms var(--mv-suave); }
 .k7-barra__boton.k10-late--b svg { animation: k7-golpe-b 260ms var(--mv-suave); }
 @keyframes k7-late { 50% { transform: scale(1.16); } }
@@ -55,8 +54,8 @@
 @keyframes k7-pendulo { 45% { transform: rotate(-62deg); } }
 .k7-barra__boton:hover [data-ico="banda"] path:nth-of-type(2) { animation: k7-baqueta 150ms ease-in 3 alternate; }
 @keyframes k7-baqueta { to { transform: translateY(3px); } }
-.k7-barra__boton:hover [data-ico="escucha"] path:first-child { animation: k7-enchufa 340ms var(--mv-rebote); }
-@keyframes k7-enchufa { from { transform: translateY(-5px); } }
+.k7-barra__boton:hover [data-ico="afinador"] path:first-child { animation: k7-diapason 90ms linear 4 alternate; }
+@keyframes k7-diapason { from { transform: translateX(-1.4px); } to { transform: translateX(1.4px); } }
 .k7-barra__boton:hover [data-ico="biblioteca"] path:nth-of-type(2) { transform-box: view-box; transform-origin: 21px 20px; animation: k7-libro 400ms var(--mv-rebote); }
 @keyframes k7-libro { from { transform: rotate(16deg); } }
 
