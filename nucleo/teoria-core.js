@@ -278,7 +278,7 @@
                 bloques.push({ tipo: "p", texto: `Aquí no hay un viaje de ida y vuelta: ${unicos.length === 1 ? "un solo acorde se queda" : "los acordes se alternan"} sin pedir resolver. Lo que manda no es la tensión sino el color del modo, y ese color lo pone una sola nota.` });
                 bloques.push(...usar("vamp"));
             } else {
-                const partes = unicos.map(i => `${acordes[i].simbolo} hace de ${NOMBRE_FUNCION[funciones[i]]}`);
+                const partes = unicos.map(i => `${acordes[i].simbolo} hace ${funciones[i] === "paso" ? "" : "de "}${NOMBRE_FUNCION[funciones[i]]}`);
                 bloques.push({ tipo: "p", texto: `${lista(partes)}. ${prog.familia === "blues" ? "El blues rompe una regla: su tónica ya lleva 7ª menor, así que suena inquieta aunque sea la casa. Ese roce es el estilo." : "La progresión sale de casa, se tensa y vuelve: por eso, aunque se repita, siempre parece que avanza."}` });
                 bloques.push(...usar("funcion"));
                 const resoluciones = acordes.map((a, i) => ({ a, sig: acordes[(i + 1) % acordes.length] })).filter(x => resuelveEn(x.a, x.sig));

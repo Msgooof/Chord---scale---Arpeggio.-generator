@@ -6541,7 +6541,7 @@
                             isPlayingExercise && { id: "ejercicio", nombre: "ejercicio", texto: `Ejercicio «${exercise.title || "sin título"}»`,
                                 pausado: audioPausado, onPausa: alternarPausa, onParar: () => { stopExercise(); reanudarAudio(); } },
                             // 0.16: la banda, con su pausa y su stop.
-                            banda.sonando && { id: "banda", nombre: "banda", color: "#E0446A", texto: `Banda · ${banda.prog.nombre} · ${banda.est.nombre} · ${banda.config.tempo} bpm`,
+                            banda.sonando && appView !== "banda" && { id: "banda", nombre: "banda", color: "#E0446A", texto: `Banda · ${banda.prog.nombre} · ${banda.est.nombre} · ${banda.config.tempo} bpm`,
                                 pausado: bandaPausado, onPausa: () => pausarReloj(window.__kharoBanda, bandaPausado, setBandaPausado), onParar: banda.parar },
                             // 0.13: el drone y el metrónomo salen siempre, cada uno con lo suyo.
                             drone.sonando && { id: "drone", nombre: "drone", color: "#3DBE8B", texto: `Drone · ${nombreDrone(drone.config).nombre}`,

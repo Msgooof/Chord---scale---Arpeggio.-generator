@@ -335,6 +335,8 @@
             if (!motorRef.current) {
                 motorRef.current = new MotorBanda();
                 window.__kharoBanda = motorRef.current;
+                // 0.24: la interfaz late con ella (data-pulso="banda").
+                if (window.KharoPulso) window.KharoPulso.registrar("banda", motorRef.current);
             }
             const motor = motorRef.current;
             const [config, setConfigCrudo] = useState(cargarBanda);
@@ -397,12 +399,7 @@
         }
         const NOTAS_BANDA = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 
-        /* --- EL ATRIL ----------------------------------------------------------------
-         * 0.17: con las piezas del Taller. Cada acorde ocupa el ancho de lo que
-         * dura (16 pulsos por línea; 8 en el teléfono de pie). Debajo del nombre,
-         * sus pulsos; el que suena se marca en lima, el dato del momento. Con la
-         * ayuda abierta, debajo va qué tocar y a qué nota apuntar, con las mismas
-         * fichas de grado que los puntos del diagrama de Escalas. */
+        // Qué acordes caben en cada línea del atril.
         function lineasDelAtril(acordes, porLinea = 16) {
             const lineas = [];
             let actual = [], llenos = 0;
@@ -433,76 +430,81 @@
         /* Una ficha de nota: el MISMO punto que dibuja DiagramaKharo para ese
          * grado (color del grado y color de texto del estilo vivo). El grado se
          * cuenta desde la raíz de la escala, como en Escalas. */
-        function FichaGrado({ pc, raizEscala, etiquetas, apagada, grande }) {
+        function FichaGrado({ pc, raizEscala, etiquetas }) {
             const est = useDiagramStyle();
             const grado = INTERVAL_DEGREES[mod12b(pc - raizEscala)];
             return (
-                <span class={`k17-ficha${grande ? " k17-ficha--grande" : ""}${apagada ? " k17-ficha--fuera" : ""}`}
-                      style={{ backgroundColor: colorDeGrado(est, grado), color: est.dotTextColor }}
-                      title={`${NOTE_NAMES[mod12b(pc)]} · ${grado}`}>
+                <span class="banda-ficha" style={{ backgroundColor: colorDeGrado(est, grado), color: est.dotTextColor }} title={`${NOTE_NAMES[mod12b(pc)]} · ${grado}`}>
                     {etiquetas === "degree" ? grado : NOTE_NAMES[mod12b(pc)]}
                 </span>
             );
         }
 
-        function AtrilBanda({ acordes, pos, onAcorde, guias, camino, etiquetas, elegido }) {
+        /* --- EL ATRIL (0.24) ------------------------------------------------------------
+         * Llena la mesa. Cada acorde es un bloque tan ancho como dura (16 pulsos
+         * por línea; 8 en el teléfono de pie) y del color de su grado en el tono,
+         * los mismos del mástil. El que suena pasa a lima: es el único lima. */
+        function AtrilBanda({ acordes, tono, pos, tempo, onAcorde, guias, camino, etiquetas, elegido }) {
+            const est = useDiagramStyle();
             const estrecho = useConsulta("(max-width: 767px)");
-            const porLinea = estrecho ? 8 : 16;
+            // Con acordes de un solo pulso, la línea lleva la mitad: si no, no cabe el nombre.
+            const porLinea = (estrecho ? 8 : 16) / (acordes.some(a => a.pulsos < 2) ? 2 : 1);
+            const letras = Math.max(3, ...acordes.map(a => a.simbolo.length));
             const lineas = lineasDelAtril(acordes, porLinea);
-            const sonandoIdx = pos && pos.acorde >= 0 ? pos.acorde : -1;
-            const sigIdx = sonandoIdx >= 0 ? (sonandoIdx + 1) % acordes.length : -1;
-            const pulsoEntero = pos && pos.pulso >= 0 ? Math.floor(pos.pulso + 1e-6) : -1;
+            const ahora = pos && pos.acorde >= 0 ? pos.acorde : -1;
+            const pulso = pos && pos.pulso >= 0 ? Math.floor(pos.pulso + 1e-6) : -1;
             const unaParaTodo = guias && (camino === "simple" || camino === "pentatonica");
+            // Si no cabe entero, sigue al acorde que suena; pero solo si el anterior se veía:
+            // quien se ha ido a mirar otra cosa no vuelve de un tirón.
+            const caja = useRef(null), anterior = useRef(-1);
+            useEffect(() => {
+                const de = (i) => caja.current.querySelector(`[data-acorde="${i}"]`);
+                const antes = de(anterior.current), ya = de(ahora);
+                anterior.current = ahora;
+                if (!ya) return;
+                const mesa = caja.current.closest(".banda-mesa").getBoundingClientRect();
+                const r = (antes || ya).getBoundingClientRect(), c = caja.current.getBoundingClientRect();
+                if (antes && (r.bottom < Math.max(mesa.top, c.top) || r.top > Math.min(mesa.bottom, c.bottom))) return;
+                ya.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+            }, [ahora]);
             return (
-                <div class="k16-atril" role="list" aria-label="La progresión">
+                <div ref={caja} class={`banda-atril${guias ? " banda-atril--ayuda" : ""}`} role="list" aria-label="La progresión" style={{ "--pulso": `${60 / tempo}s`, "--letras": letras }}>
                     {lineas.map((linea, li) => {
                         const columnas = Math.max(porLinea, linea.reduce((s, i) => s + acordes[i].pulsos, 0));
-                        const ultima = li === lineas.length - 1;
                         return (
-                            <div key={li} class={`k16-linea${ultima ? " k16-linea--fin" : ""}`} style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
+                            <div key={li} class="banda-linea" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
                                 {linea.map(i => {
-                                    const a = acordes[i];
-                                    const g = guias && guias[i];
-                                    const suena = i === sonandoIdx, sigue = i === sigIdx && sonandoIdx !== sigIdx;
-                                    const pulsos = [];
-                                    for (let k = 0; k < a.pulsos; k++) {
-                                        const abs = a.desde + k;
-                                        const est = sonandoIdx < 0 ? "" : abs < pulsoEntero && (i <= sonandoIdx) ? " k16-p--ya" : abs === pulsoEntero ? " k16-p--ahora" : "";
-                                        pulsos.push(<i key={k} class={`k16-p${est}${k > 0 && k % 4 === 0 ? " k16-p--compas" : ""}`} />);
-                                    }
-                                    const gradoDe = (pc) => INTERVAL_DEGREES[mod12b(pc - a.raiz)];
+                                    const a = acordes[i], g = guias && guias[i], suena = i === ahora;
+                                    const van = suena ? pulso - a.desde : -1;       // el pulso de dentro del acorde
+                                    const viene = ahora >= 0 && !suena && i === (ahora + 1) % acordes.length
+                                        && pulso - acordes[ahora].desde === acordes[ahora].pulsos - 1;
+                                    const color = colorDeGrado(est, INTERVAL_DEGREES[mod12b(a.raiz - tono)]);
                                     return (
-                                        <button type="button" key={i} role="listitem"
-                                                class={`k16-acorde${suena ? " k16-acorde--suena" : ""}${sigue ? " k16-acorde--sigue" : ""}${elegido === i ? " k16-acorde--elegido" : ""}`}
-                                                style={{ gridColumn: `span ${a.pulsos}` }}
-                                                onClick={onAcorde ? (e) => onAcorde(i, e.currentTarget) : undefined}
+                                        <button type="button" key={i} role="listitem" data-acorde={i}
+                                                class={`banda-acorde${suena ? " banda-acorde--suena" : ""}${viene ? " banda-acorde--viene" : ""}${elegido === i ? " banda-acorde--elegido" : ""}`}
+                                                style={{ gridColumn: `span ${a.pulsos}`, "--c": color, "--ci": window.OidoKharo ? window.OidoKharo.tintaPara(color) : "var(--tinta)", "--k": i }}
+                                                onClick={(e) => onAcorde(i, e.currentTarget)}
                                                 aria-current={suena ? "true" : undefined}
-                                                aria-label={`${a.simbolo}, ${a.grado}, ${duracionAcorde(a.pulsos)}${suena ? ", suena ahora" : sigue ? ", es el siguiente" : ""}${g ? `. ${g.nombre}, apunta a ${NOTE_NAMES[g.apunta]}` : ""}. Toca para ver por qué.`}>
-                                            {suena && <span class="k16-etiqueta k16-etiqueta--ahora" aria-hidden="true">Ahora</span>}
-                                            {sigue && <span class="k16-etiqueta" aria-hidden="true">Sigue</span>}
-                                            <span class="k16-acorde__nombre">
-                                                <b>{a.simbolo}</b>
-                                                <span class="k16-acorde__grado">{a.grado}</span>
-                                                <span class="k16-acorde__dura">{duracionAcorde(a.pulsos)}</span>
+                                                aria-label={`${a.simbolo}, ${a.grado}, ${duracionAcorde(a.pulsos)}${suena ? ", suena ahora" : ""}${g ? `. ${g.nombre}, apunta a ${NOTE_NAMES[g.apunta]}` : ""}. Toca para ver por qué.`}>
+                                            <span class="banda-acorde__arriba" aria-hidden="true">
+                                                <span class="banda-pulsos">{Array.from({ length: a.pulsos }, (_, k) => <i key={k} class={k < van ? "ya" : k === van ? "ya es" : ""} />)}</span>
+                                                <small>{a.grado}</small>
                                             </span>
-                                            <span class="k16-pulsos" style={{ gridTemplateColumns: `repeat(${a.pulsos}, minmax(0, 1fr))` }} aria-hidden="true">{pulsos}</span>
+                                            <b key={a.simbolo}>{a.simbolo}</b>
                                             {g && (
-                                                <span class="k16-impro" aria-hidden="true">
-                                                    {!unaParaTodo && <span class="k16-impro__esc">{camino === "notas" ? `Arpegio de ${a.simbolo}` : g.nombre}</span>}
-                                                    <span class="k16-impro__apunta">
-                                                        <span class="k16-impro__rot">apunta</span>
-                                                        <FichaGrado pc={g.apunta} raizEscala={g.escala.raiz} etiquetas={etiquetas} />
-                                                        <span class="k16-impro__grado">{gradoDe(g.apunta)}</span>
-                                                        {g.color !== null && (
-                                                            <React.Fragment>
-                                                                <span class="k16-impro__rot">color</span>
-                                                                <FichaGrado pc={g.color} raizEscala={g.escala.raiz} etiquetas={etiquetas} />
-                                                                <span class="k16-impro__grado">{gradoDe(g.color)}</span>
-                                                            </React.Fragment>
-                                                        )}
-                                                    </span>
+                                                <span class="banda-apunta" aria-hidden="true">
+                                                    {!unaParaTodo && <span class="banda-apunta__esc">{camino === "notas" ? "arpegio" : g.nombre}</span>}
+                                                    <span class="banda-apunta__rot">apunta</span>
+                                                    <FichaGrado pc={g.apunta} raizEscala={g.escala.raiz} etiquetas={etiquetas} />
+                                                    {g.color !== null && (
+                                                        <React.Fragment>
+                                                            <span class="banda-apunta__rot">color</span>
+                                                            <FichaGrado pc={g.color} raizEscala={g.escala.raiz} etiquetas={etiquetas} />
+                                                        </React.Fragment>
+                                                    )}
                                                 </span>
                                             )}
+                                            {suena && <span class="banda-avance" key={pos.vuelta} style={{ transform: `scaleX(${(van + 1) / a.pulsos})` }} aria-hidden="true" />}
                                         </button>
                                     );
                                 })}
@@ -510,6 +512,67 @@
                         );
                     })}
                 </div>
+            );
+        }
+
+        /* --- LOS MÚSICOS (0.24) -----------------------------------------------------------
+         * Un carril por instrumento con lo que toca de verdad en el compás de
+         * ahora (los eventos del arreglo): cada golpe en su sitio, tan ancho como
+         * dura y tan alto como de fuerte. Tocar el nombre lo calla o lo trae.
+         * La raya y los golpes que suenan se mueven a mano, cuadro a cuadro: no
+         * pasan por React. */
+        function MusicosBanda({ b, compas, onAlternar }) {
+            const caja = useRef(null);
+            const desde = compas * 4;
+            useEffect(() => {
+                if (!b.sonando) return;
+                let id;
+                const raya = caja.current.querySelector(".banda-raya");
+                const mirar = () => {
+                    const a = b.motor.ahora();
+                    if (a && a.pulso >= 0) {
+                        const p = a.pulso % 4;
+                        raya.style.left = `${p * 25}%`;
+                        raya.style.opacity = 1;
+                        caja.current.querySelectorAll(".banda-golpe").forEach(g => g.classList.toggle("on", p >= +g.dataset.t && p < +g.dataset.f));
+                    }
+                    id = requestAnimationFrame(mirar);
+                };
+                mirar();
+                return () => {
+                    cancelAnimationFrame(id);
+                    raya.style.opacity = 0;
+                    if (caja.current) caja.current.querySelectorAll(".on").forEach(g => g.classList.remove("on"));
+                };
+            }, [b.sonando]);
+            return (
+                <section class="banda-musicos" ref={caja} aria-label="Quién toca">
+                    {BC.INSTRUMENTOS.map((inst, n) => {
+                        const suena = b.suenan.includes(inst) && !b.config.mudos[inst];
+                        const nombre = NOMBRE_INSTRUMENTO[inst];
+                        const golpes = suena ? b.arreglo.eventos.filter(e => e.inst === inst && e.t >= desde - 1e-6 && e.t < desde + 4 - 1e-6) : [];
+                        // La batería toca varias piezas a la vez: se ve la más fuerte de cada momento.
+                        const unicos = inst !== "bateria" ? golpes : golpes.filter((e, i) => !golpes.some((o, j) => j !== i && Math.abs(o.t - e.t) < 1e-3 && (o.fuerza > e.fuerza || (o.fuerza === e.fuerza && j < i))));
+                        return (
+                            <React.Fragment key={inst}>
+                                <button type="button" class="banda-musico" aria-pressed={suena} onClick={() => onAlternar(inst)}
+                                        title={suena ? "Suena · tócalo para callarlo" : "Callado · tócalo para que suene"} aria-label={`${nombre}: ${suena ? "suena" : "callado"}`}>
+                                    <span class="ks-led" aria-hidden="true" />
+                                    <b>{nombre.toLowerCase()}</b>
+                                    <small>{suena ? BC.nombreFigura(inst, b.figuras[inst], b.config.estilo).toLowerCase() : "callado"}</small>
+                                </button>
+                                <span class="banda-carril" key={`${b.figuras[inst]}-${suena}`} style={{ "--k": n }} aria-hidden="true">
+                                    {unicos.map((e, k) => {
+                                        const dentro = e.t - desde, ancho = Math.max(.09, Math.min(inst === "bateria" ? .12 : e.dur * .92, 4 - dentro));
+                                        return <i key={k} class="banda-golpe" data-t={dentro.toFixed(3)} data-f={(dentro + Math.max(.14, ancho)).toFixed(3)}
+                                                  style={{ left: `${dentro * 25}%`, width: `${ancho * 25}%`, height: `${Math.round(30 + 70 * Math.min(1, e.fuerza))}%`, "--g": k }} />;
+                                    })}
+                                </span>
+                            </React.Fragment>
+                        );
+                    })}
+                    <span class="banda-raya-caja" aria-hidden="true"><i class="banda-raya" /></span>
+                </section>
             );
         }
 
@@ -567,62 +630,40 @@
                 etiquetas: taller.etiquetas, acordePcs: guia.acorde
             });
             return (
-                <div class="k17-diagrama" aria-label={`${guia.nombre} sobre ${acorde.simbolo}, trastes ${inicio} a ${inicio + cuantos - 1}`}>
+                <div class="banda-diagrama" aria-label={`${guia.nombre} sobre ${acorde.simbolo}, trastes ${inicio} a ${inicio + cuantos - 1}`}>
                     <DiagramaKharo escena={escena} />
                 </div>
             );
         }
 
-        /* --- LOS CAMINOS --- */
-        function SelectorCamino({ caminos, valor, onCambio }) {
-            return (
-                <span class="k-tabs k17-caminos" role="radiogroup" aria-label="Cómo quieres improvisar">
-                    {caminos.map(cm => (
-                        <button key={cm.id} type="button" role="radio" aria-checked={cm.id === valor}
-                                class={`k-tab${cm.id === valor ? " k-tab--active" : ""}`}
-                                title={`${cm.nombre} · ${cm.nivelNombre}`}
-                                onClick={() => onCambio(cm.id)}>
-                            {cm.nombre}
-                        </button>
-                    ))}
-                </span>
-            );
-        }
         const PRESET_ARPEGIO = { "": "major", "5": "major", "6": "major", "69": "maj7", "m": "minor", "m6": "minor", "7": "dom7", "9": "dom7", "7b9": "dom7", "7sus4": "dom7",
                                  "maj7": "maj7", "maj9": "maj7", "m7": "min7", "m9": "min7", "m7b5": "m7b5", "dim7": "dim7", "sus4": "major" };
 
-        /* La franja de abajo: el título y la línea corta de siempre, el
-         * diagrama del acorde de ahora y «Entender más». */
-        function AyudaBanda({ ayuda, camino, onCamino, idx, acordes, taller, sonando, onCerrar, onEntender }) {
+        /* «¿Cómo improviso?»: ocupa el sitio de los músicos. El camino, el
+         * diagrama del acorde de ahora y su línea. */
+        function AyudaBanda({ ayuda, camino, onCamino, idx, acordes, taller, sonando, onEntender }) {
             const g = ayuda.porCamino[camino][idx];
             const a = acordes[idx];
-            const cuantos = 6;
+            const cuantos = useConsulta("(max-width: 767px)") ? 6 : 10;      // en ancho sobra sitio: más mástil
             const maxT = Math.min(MAX_TRASTE_BANDA, taller.maxTraste || MAX_TRASTE_BANDA);
             const [inicio, setInicio] = useState(() => ventanaInicial(taller.bases, ayuda.tono, cuantos, maxT));
             useEffect(() => { setInicio(ventanaInicial(taller.bases, ayuda.tono, cuantos, maxT)); }, [ayuda.tono, taller.bases.join(",")]);
-            const nivel = ayuda.caminos.find(x => x.id === camino);
             return (
-                <section class="k16-ayuda" aria-label="Cómo improvisar sobre esta progresión">
-                    <div class="k16-ayuda__cabeza">
-                        <h3 class="k16-ayuda__titulo">¿Cómo improviso?</h3>
-                        <SelectorCamino caminos={ayuda.caminos} valor={camino} onCambio={onCamino} />
-                        {nivel && <span class="k-label k17-nivel">{nivel.nivelNombre}</span>}
-                        <BotonIcono icono="cerrar" etiqueta="Cerrar la ayuda" onClick={onCerrar} className="k16-ayuda__cerrar" />
+                <section class="banda-ayuda" aria-label="Cómo improvisar sobre esta progresión">
+                    <div class="banda-ayuda__mastil">
+                        <DiagramaBanda guia={g} camino={camino} acorde={a} taller={taller} inicio={inicio} cuantos={cuantos} />
+                        <VentanaMastil instrumento={taller.instrumento} inicio={inicio} cuantos={cuantos} orientacion="horizontal" className="flex"
+                                       onCambiar={(ini) => setInicio(Math.max(1, Math.min(maxT - cuantos + 1, ini)))} />
                     </div>
-                    <div class="k16-ayuda__cuerpo">
-                        <div class="k16-ayuda__mastil">
-                            <DiagramaBanda guia={g} camino={camino} acorde={a} taller={taller} inicio={inicio} cuantos={cuantos} />
-                            <VentanaMastil instrumento={taller.instrumento} inicio={inicio} cuantos={cuantos} orientacion="horizontal" className="flex"
-                                           onCambiar={(ini) => setInicio(Math.max(1, Math.min(maxT - cuantos + 1, ini)))} />
-                        </div>
-                        <div class="k16-ayuda__texto">
-                            <p class="k16-ayuda__linea" aria-live="polite">
-                                <span class="k16-ayuda__cual">{sonando ? "Ahora" : "Empieza en"} <b>{a.simbolo}</b></span>
-                                {g.linea}
-                            </p>
-                            <p class="k17-atenuadas">Atenuadas: las notas de la escala que no son del acorde.</p>
-                            <button type="button" class="k-btn k-btn--outline px-3 py-2 k-text-sm k17-entender" onClick={() => onEntender(idx)}>Entender más</button>
-                        </div>
+                    <div class="banda-ayuda__texto">
+                        <KsSegmentado etiqueta="Cómo quieres improvisar" valor={camino} onCambio={onCamino}
+                                      opciones={ayuda.caminos.map(cm => ({ id: cm.id, label: cm.id === "notas" ? "arpegio" : cm.nombre.toLowerCase(), ayuda: `${cm.nombre} · ${cm.nivelNombre}` }))} />
+                        <p class="banda-ayuda__linea" aria-live="polite" key={`${idx}-${camino}`}>
+                            <b class="ks-titulo">{sonando ? "" : "Empieza en "}{a.simbolo}</b>
+                            {g.linea}
+                        </p>
+                        <p class="banda-ayuda__nota">Atenuadas: las notas de la escala que no son del acorde.</p>
+                        <KsBoton tam="compacto" onClick={() => onEntender(idx)}>entender más</KsBoton>
                     </div>
                 </section>
             );
@@ -630,10 +671,10 @@
 
         /* El globo de un acorde: el porqué en dos líneas, Oír, Ver en el mástil
          * y Entender más (el ensayo a fondo, desde este acorde). */
-        function GloboBanda({ x, y, flecha, a, g, camino, onOir, onVer, onEntender, onCerrar, hoja }) {
+        function GloboBanda({ x, y, a, g, camino, onOir, onVer, onEntender, onCerrar, hoja }) {
             const caja = useRef(null);
             useEffect(() => {
-                const fuera = (e) => { if (caja.current && !caja.current.contains(e.target) && !(e.target.closest && e.target.closest(".k16-acorde"))) onCerrar(); };
+                const fuera = (e) => { if (caja.current && !caja.current.contains(e.target) && !(e.target.closest && e.target.closest(".banda-acorde"))) onCerrar(); };
                 const esc = (e) => { if (e.key === "Escape") onCerrar(); };
                 document.addEventListener("pointerdown", fuera);
                 document.addEventListener("keydown", esc);
@@ -641,19 +682,18 @@
             }, [onCerrar]);
             const titulo = camino === "notas" ? `Arpegio de ${a.simbolo}` : g.nombre.charAt(0).toUpperCase() + g.nombre.slice(1);
             return (
-                <div ref={caja} class={`k-panel k17-globo${hoja ? " k17-globo--hoja" : ""}`} role="dialog" aria-label={`${a.simbolo}: ${titulo}`}
-                     style={hoja ? undefined : { left: x + "px", top: y + "px", "--k17-flecha": flecha + "px" }}>
-                    <div class="k17-globo__cabeza">
-                        <h4>{a.simbolo} <span>· {titulo}</span></h4>
-                        <BotonIcono icono="cerrar" etiqueta="Cerrar" onClick={onCerrar} />
+                <div ref={caja} class={`banda-globo${hoja ? " banda-globo--hoja" : ""}`} role="dialog" aria-label={`${a.simbolo}: ${titulo}`}
+                     style={hoja ? undefined : { left: x + "px", top: y + "px" }}>
+                    <div class="banda-globo__cabeza">
+                        <h4 class="ks-titulo">{a.simbolo}</h4>
+                        <span>{titulo}</span>
+                        <KsIconoBoton etiqueta="Cerrar" onClick={onCerrar}><Icono nombre="cerrar" tam={18} /></KsIconoBoton>
                     </div>
-                    <p class="k17-globo__porque">{g.porque}</p>
-                    <div class="k17-globo__botones">
-                        <button type="button" class="k-btn k-btn--ghost px-3 py-1.5 k-text-sm" onClick={onOir}>
-                            <Icono nombre="reproducir" tam={14} /> Oír
-                        </button>
-                        <button type="button" class="k-btn k-btn--ghost px-3 py-1.5 k-text-sm" onClick={onVer}>Ver en el mástil</button>
-                        <button type="button" class="k-btn k-btn--outline px-3 py-1.5 k-text-sm k17-globo__mas" onClick={onEntender}>Entender más</button>
+                    <p>{g.porque}</p>
+                    <div class="banda-globo__botones">
+                        <KsBoton tam="compacto" onClick={onOir}>oír</KsBoton>
+                        <KsBoton tam="compacto" onClick={onVer}>ver en el mástil</KsBoton>
+                        <KsBoton tam="compacto" variante="fantasma" onClick={onEntender}>entender más</KsBoton>
                     </div>
                 </div>
             );
@@ -663,11 +703,11 @@
          * Lo escribe TeoriaKharo.ensayo() con la biblioteca de teoría. Va en el
          * Dialogo del sistema (foco atrapado, Esc, el foco vuelve al cerrar). */
         const CATEGORIA_NOTA = {
-            acorde: "Nota del acorde",
-            tension: "Tensión",
-            alterada: "Tensión alterada",
-            evitar: "Con cuidado",
-            fuera: "Fuera"
+            acorde: "nota del acorde",
+            tension: "tensión",
+            alterada: "tensión alterada",
+            evitar: "con cuidado",
+            fuera: "fuera"
         };
         function EnsayoBanda({ ensayo, ayuda, camino, acordes, taller, desde, onCerrar }) {
             const cuerpo = useRef(null);
@@ -685,39 +725,35 @@
             const inicio = ventanaInicial(taller.bases, ayuda.tono, cuantos, maxT);
             return (
                 <Dialogo titulo={ensayo.titulo} descripcion={ensayo.subtitulo} ancho="760px" onCerrar={onCerrar}
-                         acciones={<button type="button" class="k-btn k-btn--primary px-4 py-2.5 k-text-sm" onClick={onCerrar}>Volver a tocar</button>}>
-                    <div class="k17-ensayo" ref={cuerpo}>
-                        <nav class="k17-ensayo__indice" aria-label="Partes del ensayo">
+                         acciones={<KsBoton onClick={onCerrar}>volver a tocar</KsBoton>}>
+                    <div class="banda-ensayo" ref={cuerpo}>
+                        <nav class="banda-ensayo__indice" aria-label="Partes del ensayo">
                             {ensayo.secciones.map((s, i) => (
-                                <button key={s.id} type="button" class="k-btn k-btn--ghost px-2 py-1 k-text-sm" onClick={() => ir(s.id)}>
-                                    <span class="k17-ensayo__num">{i + 1}</span>{s.titulo}
-                                </button>
+                                <KsBoton key={s.id} variante="fantasma" tam="compacto" onClick={() => ir(s.id)}><b>{i + 1}</b> {s.titulo}</KsBoton>
                             ))}
                         </nav>
                         {ensayo.secciones.map((s, i) => (
-                            <section key={s.id} class="k17-ensayo__seccion" data-seccion={s.id}>
-                                <h3 class="k-panel-title">{i + 1} · {s.titulo}</h3>
+                            <section key={s.id} data-seccion={s.id}>
+                                <h3 class="ks-titulo">{i + 1} · {s.titulo}</h3>
                                 {s.bloques.map((b, k) => {
-                                    if (b.tipo === "p") return <p key={k} class="k17-ensayo__p">{b.texto}</p>;
-                                    if (b.tipo === "termino") return (
-                                        <p key={k} class="k17-ensayo__termino"><b>{b.termino}.</b> {b.texto}</p>
-                                    );
+                                    if (b.tipo === "p") return <p key={k}>{b.texto}</p>;
+                                    if (b.tipo === "termino") return <p key={k}><b>{b.termino}.</b> {b.texto}</p>;
                                     if (b.tipo === "acorde") {
                                         const a = acordes[b.idx];
                                         const g = ayuda.porCamino[camino][b.idx];
                                         return (
-                                            <div key={k} class="k17-ensayo__acorde" data-acorde={b.idx}>
-                                                <h4>{a.simbolo} <span>· {b.escala}</span></h4>
-                                                {b.intro && <p class="k17-ensayo__p">{b.intro}</p>}
+                                            <div key={k} class="banda-ensayo__acorde" data-acorde={b.idx}>
+                                                <h4><b class="ks-titulo">{a.simbolo}</b> <span>{b.escala}</span></h4>
+                                                {b.intro && <p>{b.intro}</p>}
                                                 <DiagramaBanda guia={g} camino={camino} acorde={a} taller={taller} inicio={inicio} cuantos={cuantos} />
-                                                <table class="k17-tabla">
-                                                    <thead><tr><th>Nota</th><th>Sobre {a.simbolo}</th><th>Qué hace</th><th>Por qué</th></tr></thead>
+                                                <table>
+                                                    <thead><tr><th>nota</th><th>sobre {a.simbolo}</th><th>qué hace</th><th>por qué</th></tr></thead>
                                                     <tbody>
                                                         {b.filas.map(f => (
-                                                            <tr key={f.pc} class={`k17-tabla__fila--${f.categoria}`}>
+                                                            <tr key={f.pc}>
                                                                 <td><FichaGrado pc={f.pc} raizEscala={g.escala.raiz} etiquetas="note" /></td>
-                                                                <td class="k17-tabla__grado">{f.intervalo}</td>
-                                                                <td><span class="k-chip">{CATEGORIA_NOTA[f.categoria]}</span></td>
+                                                                <td><b>{f.intervalo}</b></td>
+                                                                <td>{CATEGORIA_NOTA[f.categoria]}</td>
                                                                 <td>{f.porque}</td>
                                                             </tr>
                                                         ))}
@@ -743,7 +779,7 @@
             const [hoja, setHoja] = useState(false);
             const [pos, setPos] = useState(null);
             const [menu, setMenu] = useState(null);       // { x, y, titulo, opciones }
-            const [globo, setGlobo] = useState(null);     // { i, x, y, flecha }
+            const [globo, setGlobo] = useState(null);     // { i, x, y }
             const [ensayoDesde, setEnsayoDesde] = useState(undefined);   // undefined = cerrado
             const mesaRef = useRef(null);
             // En el teléfono el globo sube como hoja y va al <body> (dentro del
@@ -771,7 +807,7 @@
                     if (foco && (foco.tagName === "INPUT" || foco.tagName === "TEXTAREA" || foco.tagName === "SELECT" || foco.isContentEditable)) return;
                     if (e.ctrlKey || e.metaKey || e.altKey) return;
                     if (vivo.current.menu || vivo.current.ensayoAbierto) return;
-                    if (e.key === " " && !(foco && foco.closest && foco.closest(".k17-globo"))) { e.preventDefault(); vivo.current.b.alternar(); }
+                    if (e.key === " " && !(foco && foco.closest && foco.closest(".banda-globo"))) { e.preventDefault(); vivo.current.b.alternar(); }
                     else if (e.key === "Escape") setHoja(false);
                 };
                 window.addEventListener("keydown", alPulsar);
@@ -807,10 +843,7 @@
                 key: f.id, label: BC.nombreFigura(inst, f.id, c.estilo), activo: f.id === b.figuras[inst], hacer: () => b.ponerFigura(inst, f.id)
             })));
 
-            const totalPulsos = b.arreglo.pulsos;
-            const compasAhora = pos && pos.pulso >= 0 ? Math.floor(pos.pulso / 4) + 1 : 1;
-            const pulsoAhora = pos && pos.pulso >= 0 ? Math.floor(pos.pulso % 4) + 1 : 1;
-            const visor = !b.sonando ? "LISTA" : b.cargando ? "CARGANDO" : pos && pos.cuenta ? `CUENTA ${5 - pos.cuenta}` : `${compasAhora}·${pulsoAhora}`;
+            const compasAhora = pos && pos.pulso >= 0 ? Math.floor(pos.pulso / 4) : 0;
             const quedan = pos && pos.acorde >= 0 ? (() => {
                 const a = acordes[pos.acorde];
                 return Math.max(1, Math.ceil(a.desde + a.pulsos - pos.pulso - 1e-6));
@@ -820,9 +853,9 @@
             const tocarAcorde = (i, nodo) => {
                 if (globo && globo.i === i) { setGlobo(null); return; }
                 const m = mesaRef.current.getBoundingClientRect(), r = nodo.getBoundingClientRect();
-                const ancho = Math.min(360, m.width - 24);
+                const ancho = Math.min(380, m.width - 24), alto = 230;
                 const x = Math.max(12, Math.min(r.left - m.left, m.width - ancho - 12));
-                setGlobo({ i, x, y: r.bottom - m.top + 8, flecha: Math.max(16, Math.min(ancho - 30, r.left - m.left - x + 24)) });
+                setGlobo({ i, x, y: Math.max(8, Math.min(r.bottom - m.top + 2, m.height - alto)) });
             };
             const guiaGlobo = globo ? ayuda.porCamino[camino][globo.i] : null;
             const verEnMastil = (i) => {
@@ -832,148 +865,151 @@
             };
             const entender = (i) => { setGlobo(null); setEnsayoDesde(i === undefined ? null : i); };
 
+            /* Callar o traer un instrumento. Si la formación no lo lleva, entra y
+             * la formación pasa a «a mano» con los demás como estaban. */
+            const alternarInstrumento = (inst) => {
+                if (b.suenan.includes(inst)) { b.alternarMudo(inst); return; }
+                setConfig(prev => {
+                    const f = BC.FORMACIONES.find(x => x.id === prev.formacion) || BC.FORMACIONES[0];
+                    const mudos = {};
+                    BC.INSTRUMENTOS.forEach(i => { if (f.suenan && !f.suenan.includes(i) && i !== inst) mudos[i] = true; });
+                    return { ...prev, formacion: "mano", mudos, figuras: { ...BC.estilo(prev.estilo).figuras, ...(f.figuras || {}) } };
+                });
+            };
+
+            const antesTempo = useRef(c.tempo);
+            const sentido = c.tempo < antesTempo.current ? -1 : 1;
+            useEffect(() => { antesTempo.current = c.tempo; }, [c.tempo]);
+            const ponerTempo = (v) => setConfig({ tempo: Math.max(BANDA_BPM.min, Math.min(BANDA_BPM.max, v)) });
+
+            /* 0.24 · La pedalera, con las piezas del sistema (pedal C). */
             const pedalera = (
-                <aside class={`k6-inspector k11-pedalera k14-pedalera k16-pedalera${hoja ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera de la banda">
-                    <div class="k6-inspector__cabeza k14-pedalera__cabeza">
+                <aside class={`k14-pedalera banda-pedalera${hoja ? " k14-pedalera--abierta" : ""}`} aria-label="Pedalera de la banda">
+                    <div class="banda-pedalera__cabeza">
                         <div>
-                            <h2 class="k6-inspector__titulo">Pedalera</h2>
-                            <p class="k8-pedalera-titulo__sub">Banda · clic derecho en una pantalla: todas las opciones</p>
+                            <h2 class="ks-titulo">Pedalera</h2>
+                            <span class="ks-rot">qué toca la banda</span>
                         </div>
                         <BotonIcono icono="cerrar" etiqueta="Cerrar la pedalera" onClick={() => setHoja(false)} className="k14-solo-movil" />
                     </div>
-                    <div class="k6-inspector__cuerpo">
-                        <div class="k6-pedalera">
-                            <div class="k6-rack">
-                                <Pedal id="banda-progresion" nombre="Progresión" sub={familia} ancho>
-                                    <Pantalla etiqueta="Progresión" valor={prog.nombre.toUpperCase()} titulo={`${prog.nombre} · ${familia} · clic derecho para verlas todas`}
-                                              onAnterior={() => setConfig({ progresion: ciclar(idsProg, c.progresion, -1) })}
-                                              onSiguiente={() => setConfig({ progresion: ciclar(idsProg, c.progresion, 1) })}
-                                              onMenu={menuProgresion} />
-                                    <div class="k9-tocar">
-                                        <PerillaTonica etiqueta="Tono" valor={c.tono} nombres={NOTAS_BANDA} onCambio={(n) => setConfig({ tono: n })} />
-                                        <Conmutador etiqueta="Cuánto dura cada acorde" rotulo="Cada acorde" valor={c.cadaAcorde} onCambio={(id) => setConfig({ cadaAcorde: id })}
-                                                    opciones={BC.CADA_ACORDE.map(x => ({ id: x.id, label: x.nombre, ayuda: x.id === "mitad" ? "La mitad de lo que dura" : x.id === "doble" ? "El doble de lo que dura" : "Lo que dura en la progresión" }))} />
-                                    </div>
-                                </Pedal>
-                                <Pedal id="banda-estilo" nombre="Estilo">
-                                    <Pantalla etiqueta="Estilo" valor={est.nombre.toUpperCase()} titulo={`${est.nombre} · clic derecho para verlos todos`}
-                                              onAnterior={() => b.ponerEstilo(ciclar(idsEst, c.estilo, -1))}
-                                              onSiguiente={() => b.ponerEstilo(ciclar(idsEst, c.estilo, 1))}
-                                              onMenu={menuEstilo} />
-                                </Pedal>
-                                <Pedal id="banda-tempo" nombre="Tempo">
-                                    <Perilla etiqueta="Pulsos por minuto" valor={c.tempo} min={BANDA_BPM.min} max={BANDA_BPM.max} paso={1}
-                                             formato={(v) => `${v}`} onCambio={(v) => setConfig({ tempo: v })} />
-                                    {conSwing && (
-                                        <Perilla etiqueta="Swing" valor={Math.round(swingAhora * 100)} min={50} max={67} paso={1}
-                                                 formato={(v) => `${v} %`} onCambio={(v) => setConfig({ swing: v / 100 })} />
-                                    )}
-                                </Pedal>
-                                <Pedal id="banda-acomp" nombre="Acompañamiento" sub="Quién toca" ancho>
-                                    <Pantalla etiqueta="Formación" valor={form.nombre.toUpperCase()} titulo={`${form.sub || form.nombre} · clic derecho para verlas todas`}
-                                              onAnterior={() => b.ponerFormacion(ciclar(idsForm, c.formacion === "mano" ? "banda" : c.formacion, -1))}
-                                              onSiguiente={() => b.ponerFormacion(ciclar(idsForm, c.formacion === "mano" ? "banda" : c.formacion, 1))}
-                                              onMenu={menuFormacion} />
-                                    <div class="k16-instrumentos">
-                                        {BC.INSTRUMENTOS.map(inst => {
-                                            const suena = b.suenan.includes(inst) && !c.mudos[inst];
-                                            const ids = BC.FIGURAS[inst].map(f => f.id);
-                                            const fig = b.figuras[inst];
-                                            return (
-                                                <div key={inst} class={`k16-inst${suena ? "" : " k16-inst--mudo"}`}>
-                                                    <span class="k16-inst__nombre">{NOMBRE_INSTRUMENTO[inst]}</span>
-                                                    <Pantalla etiqueta={`Figura del ${NOMBRE_INSTRUMENTO[inst].toLowerCase()}`} valor={b.suenan.includes(inst) ? BC.nombreFigura(inst, fig, c.estilo).toUpperCase() : "—"}
-                                                              titulo="Clic derecho para verlas todas"
-                                                              onAnterior={() => b.ponerFigura(inst, ciclar(ids, fig, -1))}
-                                                              onSiguiente={() => b.ponerFigura(inst, ciclar(ids, fig, 1))}
-                                                              onMenu={menuFigura(inst)} />
-                                                    <button type="button" class="k17-mudo" aria-pressed={suena}
-                                                            aria-label={suena ? `Callar ${NOMBRE_INSTRUMENTO[inst].toLowerCase()}` : `Que suene ${NOMBRE_INSTRUMENTO[inst].toLowerCase()}`}
-                                                            title={suena ? "Suena · tócalo para callarlo" : "Callado · tócalo para que suene"}
-                                                            onClick={() => {
-                                                                if (!b.suenan.includes(inst)) {
-                                                                    setConfig(prev => {
-                                                                        const f = BC.FORMACIONES.find(x => x.id === prev.formacion) || BC.FORMACIONES[0];
-                                                                        const mudos = {};
-                                                                        BC.INSTRUMENTOS.forEach(i => { if (f.suenan && !f.suenan.includes(i) && i !== inst) mudos[i] = true; });
-                                                                        return { ...prev, formacion: "mano", mudos, figuras: { ...BC.estilo(prev.estilo).figuras, ...(f.figuras || {}) } };
-                                                                    });
-                                                                } else b.alternarMudo(inst);
-                                                            }}>
-                                                        <span class={`k6-led${suena ? " k6-led--on" : ""}`} aria-hidden="true" />
-                                                    </button>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                    <Conmutador etiqueta="Intensidad" rotulo="Intensidad" valor={c.intensidad} onCambio={(id) => setConfig({ intensidad: id })}
-                                                opciones={BC.INTENSIDADES.map(x => ({ id: x.id, label: x.nombre }))} />
-                                </Pedal>
-                                <Pedal id="banda-mezcla" nombre="Mezcla" ancho ampli>
-                                    <div class="k14-fila">
-                                        <Perilla etiqueta="Volumen" valor={Math.round(c.volumen * 100)} min={0} max={100} paso={1}
-                                                 formato={(v) => `${v}`} onCambio={(v) => setConfig({ volumen: v / 100 })} />
-                                        <Conmutador etiqueta="Cuenta de entrada" rotulo="Cuenta" valor={c.cuenta ? "si" : "no"} onCambio={(id) => setConfig({ cuenta: id === "si" })}
-                                                    opciones={[{ id: "no", label: "No" }, { id: "si", label: "1 compás" }]} />
-                                    </div>
-                                </Pedal>
+                    <div class="banda-pedales">
+                        <KsPedal nombre="Progresión" sub={familia.toLowerCase()} color="azul" ancho>
+                            <div class="ks-fila-pedal">
+                                <KsPantalla etiqueta="Progresión" valor={prog.nombre} titulo={`${prog.nombre} · clic derecho para verlas todas`}
+                                            onAnterior={() => setConfig({ progresion: ciclar(idsProg, c.progresion, -1) })}
+                                            onSiguiente={() => setConfig({ progresion: ciclar(idsProg, c.progresion, 1) })}
+                                            onMenu={menuProgresion} />
                             </div>
-                        </div>
+                            <KsFilaMandos>
+                                <KsTonica etiqueta="Tono" valor={c.tono} nombres={NOTAS_BANDA} onCambio={(n) => setConfig({ tono: n })} />
+                            </KsFilaMandos>
+                            <div class="ks-fila-pedal">
+                                <span class="ks-rot">cada acorde dura</span>
+                                <KsSegmentado etiqueta="Cuánto dura cada acorde" valor={c.cadaAcorde} onCambio={(id) => setConfig({ cadaAcorde: id })}
+                                              opciones={BC.CADA_ACORDE.map(x => ({ id: x.id, label: x.id === "mitad" ? "la mitad" : x.id === "doble" ? "el doble" : "como viene" }))} />
+                            </div>
+                        </KsPedal>
+                        <KsPedal nombre="Estilo" color="morado" ancho>
+                            <div class="ks-fila-pedal">
+                                <KsPantalla etiqueta="Estilo" valor={est.nombre} titulo={`${est.nombre} · clic derecho para verlos todos`}
+                                            onAnterior={() => b.ponerEstilo(ciclar(idsEst, c.estilo, -1))}
+                                            onSiguiente={() => b.ponerEstilo(ciclar(idsEst, c.estilo, 1))}
+                                            onMenu={menuEstilo} />
+                            </div>
+                            <KsFilaMandos>
+                                <KsPerilla etiqueta="tempo" valor={c.tempo} min={BANDA_BPM.min} max={BANDA_BPM.max} formato={(v) => `${v} bpm`} onCambio={(v) => setConfig({ tempo: v })} />
+                                {conSwing && <KsPerilla etiqueta="swing" valor={Math.round(swingAhora * 100)} min={50} max={67} formato={(v) => `${v} %`} onCambio={(v) => setConfig({ swing: v / 100 })} />}
+                            </KsFilaMandos>
+                        </KsPedal>
+                        <KsPedal nombre="Acompañamiento" sub="qué hace cada uno" color="naranja" ancho>
+                            <div class="ks-fila-pedal">
+                                <KsPantalla etiqueta="Formación" valor={form.nombre} titulo={`${form.sub || form.nombre} · clic derecho para verlas todas`}
+                                            onAnterior={() => b.ponerFormacion(ciclar(idsForm, c.formacion === "mano" ? "banda" : c.formacion, -1))}
+                                            onSiguiente={() => b.ponerFormacion(ciclar(idsForm, c.formacion === "mano" ? "banda" : c.formacion, 1))}
+                                            onMenu={menuFormacion} />
+                            </div>
+                            <div class="banda-figuras">
+                                {BC.INSTRUMENTOS.map(inst => {
+                                    const suena = b.suenan.includes(inst) && !c.mudos[inst];
+                                    const ids = BC.FIGURAS[inst].map(f => f.id);
+                                    const fig = b.figuras[inst], nombre = NOMBRE_INSTRUMENTO[inst].toLowerCase();
+                                    return (
+                                        <div key={inst} class={`banda-figura${suena ? "" : " banda-figura--muda"}`}>
+                                            <span>{nombre}</span>
+                                            <KsPantalla etiqueta={`Figura · ${nombre}`} valor={b.suenan.includes(inst) ? BC.nombreFigura(inst, fig, c.estilo) : "—"}
+                                                        titulo="Clic derecho para verlas todas"
+                                                        onAnterior={() => b.ponerFigura(inst, ciclar(ids, fig, -1))}
+                                                        onSiguiente={() => b.ponerFigura(inst, ciclar(ids, fig, 1))}
+                                                        onMenu={menuFigura(inst)} />
+                                            <button type="button" role="switch" aria-checked={suena} class="banda-figura__suena" onClick={() => alternarInstrumento(inst)}
+                                                    aria-label={`Que suene: ${nombre}`} title={suena ? "Suena · tócalo para callarlo" : "Callado · tócalo para que suene"}>
+                                                <span class="ks-interruptor" aria-hidden="true" />
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                            <div class="ks-fila-pedal">
+                                <span class="ks-rot">intensidad</span>
+                                <KsSegmentado etiqueta="Intensidad" valor={c.intensidad} onCambio={(id) => setConfig({ intensidad: id })}
+                                              opciones={BC.INTENSIDADES.map(x => ({ id: x.id, label: x.nombre.toLowerCase() }))} />
+                            </div>
+                        </KsPedal>
+                        <KsPedal nombre="Mezcla" color="claro" ancho>
+                            <KsFilaMandos>
+                                <KsPerilla etiqueta="volumen" valor={Math.round(c.volumen * 100)} formato={(v) => `${v} %`} onCambio={(v) => setConfig({ volumen: v / 100 })} />
+                            </KsFilaMandos>
+                            <KsInterruptor etiqueta="un compás de cuenta al entrar" valor={c.cuenta} onCambio={(v) => setConfig({ cuenta: v })} />
+                        </KsPedal>
                     </div>
                 </aside>
             );
 
+            const frase = b.cargando ? "Cargando los sonidos de la banda…"
+                : pos && pos.cuenta ? "Cuenta de entrada"
+                : sig && quedan !== null ? (acordes.length > 1 ? `Cambia a ${sig.simbolo} en ${quedan}` : "Un solo acorde: quédate en él")
+                : "Toca un acorde para ver por qué funciona.";
+            const icono = b.cargando ? "…" : pos && pos.cuenta ? pos.cuenta : b.sonando ? "■" : "▶";
             return (
-                <div class="k14 k14--pedalera k16">
-                    <section class="k14-mesa k16-mesa" ref={mesaRef} aria-label={`Banda: ${prog.nombre}`}>
-                        <div class="k14-mesa__botones">
-                            <button type="button" class="k14-mesa__boton k14-solo-movil" onClick={() => setHoja(true)} aria-label="Abrir la pedalera">
-                                <Icono nombre="panel" tam={18} />
-                            </button>
-                        </div>
-                        <TituloModo nombre="Banda" />
-                        <header class="k16-cabeza">
-                            <div>
-                                <h2 class="k16-titulo">{prog.nombre}</h2>
-                                <p class="k16-sub">en {tonoDeBanda(c.tono, prog.modo)} · {est.nombre} · {c.tempo} bpm · {form.id === "mano" ? "a mano" : form.nombre.toLowerCase()}</p>
+                <div class="k14 k14--pedalera banda">
+                    <section class="k14-mesa banda-mesa" ref={mesaRef} aria-label={`Banda: ${prog.nombre}`}>
+                        <header class="banda-cab">
+                            <div class="banda-cab__texto">
+                                <h2 class="ks-titulo"><span key={prog.id}>{prog.nombre}</span></h2>
+                                <p>En {tonoDeBanda(c.tono, prog.modo)} · {est.nombre.toLowerCase()} · {form.id === "mano" ? "a mano" : form.nombre.toLowerCase()}</p>
                             </div>
-                            <button type="button" class={`k-btn ${c.ayuda ? "k-btn--primary" : "k-btn--outline"} px-3 py-2 k-text-sm k17-boton-ayuda`} aria-pressed={c.ayuda}
-                                    onClick={() => setConfig({ ayuda: !c.ayuda })}>
-                                <Icono nombre="ayuda" tam={16} /> ¿Cómo improviso?
+                            <div class="ej-tempo">
+                                <button type="button" aria-label="Más lento" onClick={() => ponerTempo(c.tempo - 4)}>−</button>
+                                <b><span key={c.tempo} style={{ "--d": sentido }}>{c.tempo}</span></b>
+                                <button type="button" aria-label="Más rápido" onClick={() => ponerTempo(c.tempo + 4)}>+</button>
+                                <small>bpm</small>
+                            </div>
+                            <button type="button" class="ks-icono-boton k14-solo-movil" onClick={() => setHoja(true)} aria-label="Abrir la pedalera">
+                                <Icono nombre="panel" tam={20} />
+                            </button>
+                            <button type="button" class="ej-play" onClick={b.alternar} data-pulso={b.sonando ? "banda" : undefined}
+                                    aria-label={b.sonando ? "Parar la banda (espacio)" : "Tocar (espacio)"}>
+                                <b key={icono}>{icono}</b><span>{b.sonando ? "parar" : "tocar"}</span>
                             </button>
                         </header>
-                        <div class="k16-hoja">
-                            <div class="k16-regla">
-                                <span>{totalPulsos % 4 === 0 ? `${totalPulsos / 4} compases por vuelta` : `${totalPulsos} pulsos por vuelta`} · 4/4</span>
-                                {c.ayuda && (camino === "simple" || camino === "pentatonica") && <span class="k16-regla__una">Para todo: {ayuda.porCamino[camino][0].nombre}</span>}
-                                <span>{b.sonando && pos && pos.cuenta === 0 ? `Vuelta ${pos.vuelta + 1}` : ""}</span>
-                            </div>
-                            <AtrilBanda acordes={acordes} pos={pos} onAcorde={tocarAcorde} guias={guias} camino={camino} etiquetas={taller.etiquetas} elegido={globo ? globo.i : -1} />
-                            <p class="k16-pie" aria-live="polite">
-                                {b.cargando ? "Cargando los sonidos de la banda…"
-                                    : pos && pos.cuenta ? `Entra en ${pos.cuenta}…`
-                                    : sig && quedan !== null ? <React.Fragment><b>Pulso {pulsoAhora} de 4</b> · cambia a {sig.simbolo} en {quedan}</React.Fragment>
-                                    : c.ayuda ? "Toca un acorde para ver por qué funciona lo que dice."
-                                    : "Dale a tocar (o la barra espaciadora) y la banda entra con un compás de cuenta."}
-                            </p>
+                        <AtrilBanda key={`${prog.id}-${c.cadaAcorde}`} acordes={acordes} tono={c.tono} tempo={c.tempo} pos={pos} onAcorde={tocarAcorde} guias={guias} camino={camino}
+                                    etiquetas={taller.etiquetas} elegido={globo ? globo.i : -1} />
+                        <div class="banda-frase">
+                            <span aria-live="polite">{frase}</span>
+                            {b.sonando && pos && !pos.cuenta && <span>vuelta {pos.vuelta + 1}</span>}
+                            {c.ayuda && (camino === "simple" || camino === "pentatonica") && <span>Para todo: {ayuda.porCamino[camino][0].nombre}</span>}
+                            <span class="banda-frase__der">
+                                {b.sonando && <KsBoton variante="fantasma" tam="compacto" onClick={b.desdeElPrincipio}>desde el principio</KsBoton>}
+                                <KsBoton tam="compacto" encendido={c.ayuda} onClick={() => setConfig({ ayuda: !c.ayuda })}>¿cómo improviso?</KsBoton>
+                            </span>
                         </div>
-                        {c.ayuda && (
-                            <AyudaBanda ayuda={ayuda} camino={camino} onCamino={(id) => setConfig({ camino: id })} idx={idxAyuda}
-                                        acordes={acordes} taller={taller} sonando={!!(pos && pos.acorde >= 0)}
-                                        onCerrar={() => setConfig({ ayuda: false })} onEntender={entender} />
-                        )}
-                        <div class="k16-transporte" role="group" aria-label="Transporte">
-                            <button type="button" class="k-btn k-btn--outline k16-transporte__b" onClick={b.desdeElPrincipio} disabled={!b.sonando}
-                                    aria-label="Desde el principio" title="Desde el principio"><Icono nombre="deshacer" tam={16} /></button>
-                            <button type="button" class={`k10-play2 k16-play${b.sonando ? " k10-play2--on" : ""}`} onClick={b.alternar}
-                                    aria-label={b.sonando ? "Parar la banda (Espacio)" : "Tocar (Espacio)"} title={b.sonando ? "Parar (Espacio)" : "Tocar (Espacio)"}>
-                                <Icono nombre={b.sonando ? "parar" : "reproducir"} tam={26} />
-                            </button>
-                            <span class="k16-visor" aria-hidden="true">{visor} <small>·</small> {c.tempo} <small>BPM</small></span>
-                        </div>
+                        {c.ayuda
+                            ? <AyudaBanda ayuda={ayuda} camino={camino} onCamino={(id) => setConfig({ camino: id })} idx={idxAyuda}
+                                          acordes={acordes} taller={taller} sonando={!!(pos && pos.acorde >= 0)} onEntender={entender} />
+                            : <MusicosBanda b={b} compas={compasAhora} onAlternar={alternarInstrumento} />}
                         {globo && guiaGlobo && (() => {
                             const el = (
-                                <GloboBanda key={`${globo.i}-${camino}`} hoja={globoEnHoja} x={globo.x} y={globo.y} flecha={globo.flecha}
+                                <GloboBanda key={`${globo.i}-${camino}`} hoja={globoEnHoja} x={globo.x} y={globo.y}
                                             a={acordes[globo.i]} g={guiaGlobo} camino={camino}
                                             onOir={() => b.motor.oirEscala(guiaGlobo.notas, guiaGlobo.escala.raiz)}
                                             onVer={() => verEnMastil(globo.i)}

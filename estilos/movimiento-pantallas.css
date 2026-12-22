@@ -1,6 +1,6 @@
 /* ==========================================================================
  * movimiento-pantallas.css · cómo se mueven las pantallas ya mudadas (0.24):
- * Drone, Metrónomo y la Pedalera. Las de Ejercicios van en ejercicios.css y
+ * Drone, Metrónomo, la Pedalera y los pedales de la Banda. Las de Ejercicios van en ejercicios.css y
  * oido.css, y los gestos de cada pieza en kharo-movimiento.css.
  *
  * Cada gesto dura un tiempo o menos. Lo que suena late con su pulso real
@@ -17,15 +17,15 @@
 /* --- Los títulos suben por su máscara --------------------------------------------------- */
 @keyframes mp-titulo { from { transform: translateY(105%); clip-path: inset(0 0 105% 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
 .drone-mesa__cabeza .ks-titulo, .metro-mesa__cabeza .ks-titulo,
-.drone-pedalera__cabeza .ks-titulo, .metro-pedalera .ks-titulo, .taller-inspector__titulo .ks-titulo { animation: mp-titulo 350ms var(--mv-panel) backwards; }
+.drone-pedalera__cabeza .ks-titulo, .banda-pedalera__cabeza .ks-titulo, .metro-pedalera .ks-titulo, .taller-inspector__titulo .ks-titulo { animation: mp-titulo 350ms var(--mv-panel) backwards; }
 
 /* --- La pedalera entra pedal a pedal ------------------------------------------------------ */
 @keyframes mp-pedal { from { opacity: 0; transform: translateY(26px); } }
-:is(.drone-pedales, .metro-pedales, .taller-pedales, .ej-ajustes, .ko-pedales, .ko-pedales__suyos) > .ks-pedal { animation: mp-pedal 380ms var(--mv-rebote) calc(var(--n-pedal, 0) * 60ms) backwards; }
-:is(.drone-pedales, .metro-pedales, .taller-pedales, .ej-ajustes, .ko-pedales, .ko-pedales__suyos) > :nth-child(2) { --n-pedal: 1; }
-:is(.drone-pedales, .metro-pedales, .taller-pedales, .ko-pedales, .ko-pedales__suyos) > :nth-child(3) { --n-pedal: 2; }
-:is(.drone-pedales, .metro-pedales, .taller-pedales, .ko-pedales__suyos) > :nth-child(4) { --n-pedal: 3; }
-:is(.drone-pedales, .metro-pedales, .taller-pedales) > :nth-child(n+5) { --n-pedal: 4; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .banda-pedales, .ej-ajustes, .ko-pedales, .ko-pedales__suyos) > .ks-pedal { animation: mp-pedal 380ms var(--mv-rebote) calc(var(--n-pedal, 0) * 60ms) backwards; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .banda-pedales, .ej-ajustes, .ko-pedales, .ko-pedales__suyos) > :nth-child(2) { --n-pedal: 1; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .banda-pedales, .ko-pedales, .ko-pedales__suyos) > :nth-child(3) { --n-pedal: 2; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .banda-pedales, .ko-pedales__suyos) > :nth-child(4) { --n-pedal: 3; }
+:is(.drone-pedales, .metro-pedales, .taller-pedales, .banda-pedales) > :nth-child(n+5) { --n-pedal: 4; }
 /* Al pisar, el pedal entero acusa el golpe y el LED destella. */
 .ks-pisador:active:not(:disabled) .ks-led { transform: scale(.8); }
 /* Lo que cambia en una pantalla entra rodando; lo que abre una palanca, cae. */
