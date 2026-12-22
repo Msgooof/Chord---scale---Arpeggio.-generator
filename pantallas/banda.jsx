@@ -446,7 +446,7 @@
          * los mismos del mástil. El que suena pasa a lima: es el único lima. */
         function AtrilBanda({ acordes, tono, pos, tempo, onAcorde, guias, camino, etiquetas, elegido }) {
             const est = useDiagramStyle();
-            const estrecho = useConsulta("(max-width: 767px)");
+            const estrecho = useConsulta("(max-width: 767px), (max-width: 1099px) and (min-height: 521px)");
             // Con acordes de un solo pulso, la línea lleva la mitad: si no, no cabe el nombre.
             const porLinea = (estrecho ? 8 : 16) / (acordes.some(a => a.pulsos < 2) ? 2 : 1);
             const letras = Math.max(3, ...acordes.map(a => a.simbolo.length));
