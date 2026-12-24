@@ -28,6 +28,10 @@
     .sitio-nav button:last-child { border-bottom: 0; }
 }
 
+/* El interruptor de claro y oscuro (en la app lo afina barra.css). */
+.kp-modo { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 0; background: none; color: var(--k-text); cursor: pointer; transition: transform .25s; }
+.kp-modo:active { transform: rotate(-20deg); }
+
 /* --- Lo común ------------------------------------------------------------- */
 .ini { --fondo: var(--inicio-fondo); --tx: var(--tinta); --suave: var(--gris); --via: var(--papel-2); --aro: var(--tinta); --fuerza: 17%;
     --lado: clamp(20px, 5vw, 84px); --hueco: clamp(12px, 1.5vw, 22px);

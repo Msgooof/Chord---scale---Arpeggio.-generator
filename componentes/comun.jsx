@@ -934,65 +934,6 @@
             );
         }
 
-        /* --- SOBRE EL PROYECTO (sólo en la prueba) ----------------------------
-         * Los textos de Carlos (kharo-textos-v2-editado.md), tal cual, sin los
-         * subtítulos: cada bloque se titula con su rótulo. El último párrafo
-         * de cada uno es su remate y se pinta aparte. */
-        const NOTAS_FUNDA = [
-            {
-                id: "que-es",
-                rotulo: "Qué es Kharo",
-                parrafos: [
-                    "Kharo es un portal gratuito para ver la música antes de tocarla. Empieza por la guitarra: pones un acorde en el mástil y ves dónde vive cada nota, sin descifrar tablaturas a ciegas. Sin anuncios y sin pagos dentro.",
-                    "Tiene tres secciones. El Taller es la app de diagramas, con seis modos: Acordes, Escalas, Arpegios, Libre, Canción y Ejercicios. Se descarga y funciona sin conexión: se va el internet, pero el Taller se queda. El Foro reúne artículos que escribe la comunidad con esos mismos diagramas.",
-                    "La Tienda hace muebles para músicos. Por ahora, un mueble para amplificadores y una mesa para piano de 88 teclas. Lo que se vende en la Tienda paga lo que es gratis en el Taller y el Foro.",
-                    "El mástil lo ponemos nosotros. Los callos son tuyos."
-                ]
-            },
-            {
-                id: "mision",
-                rotulo: "Misión",
-                parrafos: [
-                    "Kharo existe para que puedas aprender un instrumento sin que te cobren por aprenderlo. Hacemos herramientas gratis para quien aprende y para quien enseña, y te las dejamos: descargas el Taller y es tuyo.",
-                    "Si tocas, seguro le debes algo a alguien: el video que por fin te explicó un acorde, el amigo que te prestó la guitarra, el desconocido que respondió tu duda en un foro. Ninguno te pasó factura. Kharo sigue esa cadena: deja a la vista lo que sabe para que quien viene detrás tampoco pague por aprender. Es nuestra forma de devolver el favor.",
-                    "Por eso explicamos como ellos: con el término correcto, aclarado en media línea, y con el diagrama haciendo el trabajo pesado. Si algo es difícil, lo decimos antes de que lo descubra tu mano. La cejilla, un dedo que pisa varias cuerdas a la vez, le cuesta a todo el mundo al principio.",
-                    "El metrónomo no perdona. Nosotros sí."
-                ]
-            },
-            {
-                id: "vision",
-                rotulo: "Visión",
-                parrafos: [
-                    "Queremos que Kharo te acompañe desde la canción que no te sale hasta el día en que se la enseñas a alguien.",
-                    "Empieza un martes cualquiera, con una canción que se te resiste. Abres el Taller, armas los acordes y la guardas a medio aprender. Al lado quedan las que ya tocas de memoria, esas que salen solas cuando alguien pasa la guitarra en una reunión.",
-                    "Unas semanas después vuelves a esa misma canción con otra pregunta: ¿por qué ese acorde suena triste? Lo abres y ves las notas que lo forman. Resulta que lo triste estaba a un traste de distancia: la 3.ª menor, la nota que le cambia el ánimo al acorde.",
-                    "Después aprendes cosas afuera. Un rasgueo que te enseñó un amigo, un truco de un video, una digitación que apareció en un ensayo. Y vuelves a Kharo, pero esta vez al Foro, a explicarlo con diagrama incluido para quien viene detrás.",
-                    "Alguien lee lo que escribiste un martes cualquiera, con una canción que no le sale. Y la historia vuelve a empezar."
-                ]
-            }
-        ];
-
-        /* 0.3: cómo se hizo. Ya no es la cuarta nota de «Sobre el proyecto»:
-         * tiene su propia página, en primera persona y firmada. Los textos son
-         * de Carlos; la cita destacada sale del tercer párrafo. */
-        const COMO_SE_HIZO = {
-            parrafos: [
-                "Cuando empecé a tocar guitarra me aprendía las digitaciones de memoria. Sabía dónde poner los dedos, pero no qué nota sonaba en cada uno ni por qué el acorde sonaba así. Las escalas eran dibujos sueltos que no se conectaban entre sí.",
-                "Kharo es la herramienta que me habría gustado tener entonces. Una que me mostrara dónde están la fundamental, la 3.ª y la 5.ª dentro de un acorde. Cómo se ve una misma escala en distintas posiciones del mástil. Cómo se arman las tríadas de una cuerda a otra. Y que me lo mostrara con un diagrama, porque con la guitarra en la mano nadie quiere leer tres párrafos.",
-                "Para construirla me apoyé en inteligencia artificial. Me ayudó a programar algo que, solo, me habría tomado muchísimo más tiempo. Pero las decisiones fueron mías: qué mostrar y qué dejar fuera, cómo se lee un diagrama de un vistazo, qué necesita ver alguien que está aprendiendo por su cuenta. Eso viene de dos lados. Soy diseñador UX, y mi trabajo es entender cómo las personas usan las cosas y quitarles lo que estorba. Y soy guitarrista autodidacta, así que me tropecé con cada duda que Kharo intenta resolver."
-            ],
-            cita: "La IA puso la velocidad. El criterio salió de años peleando con el mástil.",
-            cierre: [
-                "Kharo no te va a enseñar a tocar guitarra. Eso lo hacen las horas de práctica, los callos y, si tienes suerte, alguien que te corrija la postura. Lo que sí puede hacer es acompañarte mientras aprendes y ayudarte a entender un poco mejor este instrumento tan bonito.",
-                "Llevaba mucho tiempo dándole vueltas a esta idea antes de sentarme a hacerla. Si algo de lo que hay aquí te ha servido, me alegra de corazón, porque es justo lo que esperaba que hiciera por mí."
-            ],
-            autor: "Carlos Moreno",
-            rol: "Diseñador de producto y músico autodidacta",
-            invitacion: "Si quieres hablar de Kharo, de diseño o de guitarras, escríbeme.",
-            linkedin: "https://www.linkedin.com/in/carlos-moreno-86682036b/",
-            correo: "carlosmorenocaro17@gmail.com"
-        };
-
         /* --- EL SITIO Y LA APP (sólo en la prueba) ----------------------------
          *
          * Dos momentos distintos. El SITIO presenta Kharo: la portada, Sobre
@@ -1000,34 +941,9 @@
          * trabaja: Diagramas y Documentos. Cada momento tiene su propia
          * navegación, y las pestañas de la app no se asoman al sitio.
          *
-         * Foro y Tienda todavía no existen: están en el menú y tienen una
-         * página que cuenta qué serán, con un sticker que lo dice. Los textos
-         * siguen la guía de voz de Kharo (voz-kharo).
+         * Sus páginas están en pantallas/portada.jsx y pantallas/sitio.jsx.
          * ------------------------------------------------------------------ */
         const VISTAS_SITIO = ["welcome", "about", "como", "foro", "tienda"];
-
-        const PAGINAS_EN_OBRA = {
-            foro: {
-                titulo: "Foro",
-                sticker: "Lo estamos afinando",
-                parrafos: [
-                    "El Foro será una wiki libre de guitarra. Cualquiera podrá abrir una sección, escribir un artículo y explicarlo con los diagramas del Taller: el rasgueo que te enseñó un amigo, la digitación que apareció en un ensayo, el porqué de un acorde que suena triste.",
-                    "Lo que se escriba aquí se queda a la vista y gratis, para quien viene detrás.",
-                    "Todavía no está abierto: lo estamos armando."
-                ],
-                remate: "Por ahora el Foro está en silencio. Y el silencio es la mitad del patrón."
-            },
-            tienda: {
-                titulo: "Tienda",
-                sticker: "Lo estamos lijando",
-                parrafos: [
-                    "La Tienda hará muebles para músicos. Por ahora, dos: un mueble para amplificadores y una mesa para piano de 88 teclas. Si tu espacio pide otra medida, podrás cotizar a medida por WhatsApp.",
-                    "Lo que se vende aquí paga lo que es gratis allá: el Taller y el Foro.",
-                    "Todavía no se puede comprar nada. Cuando abra, cada mueble dirá qué cuesta, cuánto tarda y cómo se fabrica antes de pedirte un solo dato."
-                ],
-                remate: "Mientras tanto, la mesa del comedor sigue aguantando."
-            }
-        };
 
         /* El interruptor claro / oscuro. Se guarda en este navegador: es una
          * preferencia de quien mira, no algo que viaje con sus diagramas. */
@@ -1061,158 +977,6 @@
                         </svg>
                     )}
                 </button>
-            );
-        }
-
-        /* El sticker: una etiqueta pegada un poco torcida, como las de un
-         * estuche de guitarra. Es un aviso, no un adorno: dice que la sección
-         * todavía no existe. */
-        function Sticker({ texto, tono }) {
-            return <span class={`kp-sticker ${tono === "b" ? "kp-sticker--b" : ""}`}>{texto}</span>;
-        }
-
-        function PaginaEnObra({ id, onIr }) {
-            const p = PAGINAS_EN_OBRA[id];
-            return (
-                <div class="flex-1 min-h-0 overflow-y-auto">
-                    <div class="w-full mx-auto px-4 py-10 md:py-16" style={{ maxWidth: "880px" }}>
-                        <header class="mb-8 md:mb-10">
-                            <p class="kp-eyebrow mb-3">KHARO</p>
-                            <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
-                                <h1 class="kp-titulo" style={{ fontSize: 'clamp(56px, 9vw, 112px)' }}>{p.titulo}</h1>
-                                <Sticker texto={p.sticker} tono={id === "tienda" ? "b" : "a"} />
-                            </div>
-                        </header>
-                        <div class="kp-funda">
-                            <div class="kp-nota__texto" style={{ paddingTop: 'var(--k-space-5)' }}>
-                                {p.parrafos.map((t, i) => <p key={i}>{t}</p>)}
-                                <p class="kp-nota__remate"><span class="kp-marker">{p.remate}</span></p>
-                            </div>
-                        </div>
-                        <div class="mt-10 flex flex-wrap gap-3">
-                            <button onClick={() => onIr("taller")} class="k-btn k-btn--primary k-btn--touch px-4 py-3 k-text-md">
-                                Abrir el Taller
-                            </button>
-                            <button onClick={() => onIr("welcome")} class="k-btn k-btn--outline k-btn--touch px-4 py-3 k-text-md">
-                                Volver al inicio
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            );
-        }
-
-        function SobreElProyecto({ onIr }) {
-            /* Una vista aparte y no un bloque al final de la portada: la
-             * portada es para empezar a tocar, y esto se lee con calma. Se
-             * llega desde la cabecera, igual que a cualquier sección. */
-            return (
-                <div class="flex-1 min-h-0 overflow-y-auto">
-                    <div class="w-full mx-auto px-4 py-10 md:py-16" style={{ maxWidth: "1180px" }}>
-                        <header class="mb-6 md:mb-10">
-                            <p class="kp-eyebrow mb-3">KHARO</p>
-                            <h1 class="kp-titulo" style={{ fontSize: 'clamp(48px, 7vw, 88px)' }}>
-                                Sobre el <span class="kp-marker">proyecto</span>
-                            </h1>
-                        </header>
-
-                        <div class="kp-funda">
-                            {NOTAS_FUNDA.map((nota, n) => {
-                                const cuerpo = nota.parrafos.slice(0, -1);
-                                const remate = nota.parrafos[nota.parrafos.length - 1];
-                                return (
-                                    <article key={nota.id} class="kp-nota" aria-labelledby={`kp-nota-${nota.id}`}>
-                                        <div class="kp-nota__lado">
-                                            <div class="kp-nota__num" aria-hidden="true">{String(n + 1).padStart(2, "0")}</div>
-                                            <h2 id={`kp-nota-${nota.id}`} class="kp-nota__titulo">{nota.rotulo}</h2>
-                                        </div>
-                                        <div class="kp-nota__texto">
-                                            {cuerpo.map((p, i) => <p key={i}>{p}</p>)}
-                                            <p class="kp-nota__remate"><span class="kp-marker">{remate}</span></p>
-                                        </div>
-                                    </article>
-                                );
-                            })}
-                        </div>
-
-                        <div class="mt-6 md:mt-10 flex flex-wrap gap-3">
-                            <button onClick={() => onIr("taller")} class="k-btn k-btn--primary k-btn--touch px-4 py-3 k-text-md">
-                                Abrir el Taller
-                            </button>
-                            <button onClick={() => onIr("como")} class="k-btn k-btn--outline k-btn--touch px-4 py-3 k-text-md">
-                                Cómo se hizo
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            );
-        }
-
-        /* Cómo se hizo: una carta, no una ficha. Una sola columna de lectura,
-         * la cita grande a mitad de camino y la firma con los contactos al
-         * final, como quien firma una carta y deja su número. */
-        function ComoSeHizo({ onIr }) {
-            const t = COMO_SE_HIZO;
-            const iniciales = t.autor.split(" ").map(p => p[0]).join("");
-            return (
-                <div class="flex-1 min-h-0 overflow-y-auto">
-                    <div class="w-full mx-auto px-4 py-10 md:py-16" style={{ maxWidth: "880px" }}>
-                        <header class="mb-6 md:mb-10">
-                            <p class="kp-eyebrow mb-3">KHARO · NOTA DEL AUTOR</p>
-                            <h1 class="kp-titulo" style={{ fontSize: 'clamp(48px, 7vw, 88px)' }}>
-                                Cómo se <span class="kp-marker">hizo</span>
-                            </h1>
-                        </header>
-
-                        <article class="kp-funda k3-carta">
-                            <div class="kp-nota__texto k3-carta__texto">
-                                {t.parrafos.map((p, i) => <p key={i}>{p}</p>)}
-                            </div>
-
-                            <blockquote class="k3-carta__cita">
-                                <span class="k3-carta__comillas" aria-hidden="true">“</span>
-                                <p>{t.cita}</p>
-                            </blockquote>
-
-                            <div class="kp-nota__texto k3-carta__texto">
-                                {t.cierre.map((p, i) => <p key={i}>{p}</p>)}
-                            </div>
-
-                            <footer class="k3-firma">
-                                <div class="k3-firma__sello" aria-hidden="true">{iniciales}</div>
-                                <div class="k3-firma__datos">
-                                    <p class="k3-firma__nombre">{t.autor}</p>
-                                    <p class="k3-firma__rol">{t.rol}</p>
-                                    <p class="k3-firma__invitacion">{t.invitacion}</p>
-                                    <div class="k3-firma__enlaces">
-                                        <a class="k3-firma__enlace" href={t.linkedin} target="_blank" rel="noopener noreferrer">
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                                <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75V21h-4V9.5z" />
-                                            </svg>
-                                            LinkedIn
-                                        </a>
-                                        <a class="k3-firma__enlace" href={`mailto:${t.correo}`}>
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                <rect x="3" y="5" width="18" height="14" rx="2" />
-                                                <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
-                                            </svg>
-                                            {t.correo}
-                                        </a>
-                                    </div>
-                                </div>
-                            </footer>
-                        </article>
-
-                        <div class="mt-10 flex flex-wrap gap-3">
-                            <button onClick={() => onIr("taller")} class="k-btn k-btn--primary k-btn--touch px-4 py-3 k-text-md">
-                                Abrir el Taller
-                            </button>
-                            <button onClick={() => onIr("about")} class="k-btn k-btn--outline k-btn--touch px-4 py-3 k-text-md">
-                                Sobre el proyecto
-                            </button>
-                        </div>
-                    </div>
-                </div>
             );
         }
 
@@ -2438,23 +2202,6 @@
                         </button>
                     ))}
                 </nav>
-            );
-        }
-
-        /* --- LA PANTALLA DE CARGA DEL TALLER (0.2) ----------------------------
-         * Un segundo entre el sitio y la app, para que el salto de la portada
-         * al mástil no sea de golpe. Seis cuerdas que se afinan; con
-         * movimiento reducido, sólo el texto. */
-        function CargaTaller({ texto }) {
-            return (
-                <div class="k2-carga" role="status" aria-live="polite">
-                    <div class="k2-carga__mastil" aria-hidden="true">
-                        {[0, 1, 2, 3, 4, 5].map(i => (
-                            <span key={i} class="k2-carga__cuerda" style={{ animationDelay: `${i * 80}ms`, height: `${1 + (5 - i) * 0.5}px` }} />
-                        ))}
-                    </div>
-                    <p class="k2-carga__texto">{texto || "Afinando el Taller…"}</p>
-                </div>
             );
         }
 

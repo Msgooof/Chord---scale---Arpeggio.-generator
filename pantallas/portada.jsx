@@ -381,7 +381,6 @@
 
         function Landing({ onEntrar, onIr }) {
             React.useEffect(() => () => sonidoInicio.parar(), []);
-            const fuera = { target: "_blank", rel: "noopener noreferrer" };
             return (
                 <div class="ini flex-1 min-h-0 overflow-y-auto">
                     <InicioLista onIr={onIr} />
@@ -401,18 +400,7 @@
                             <button type="button" class="ini-boton" onClick={() => onIr("taller")}>Abrir el Taller</button>
                         </div>
                     </section>
-                    <footer class="ini-pie">
-                        <p>© 2026 Kharo Studio</p>
-                        <div>
-                        <p>
-                            Fotos, sin fondo y retocadas: ukelele de <a href="https://commons.wikimedia.org/wiki/File:Kala_Makala_Soprano_Ukulele_MK-SD.jpg" {...fuera}>John Clift</a>,
-                            guitarra de <a href="https://www.flickr.com/photos/21025851@N00/2168427397" {...fuera}>eurok</a> y
-                            bajo de <a href="https://commons.wikimedia.org/wiki/File:Fender_Deluxe_Active_P_Bass_Special.jpg" {...fuera}>Tim</a> (<a href="https://creativecommons.org/licenses/by/2.0/deed.es" {...fuera}>CC BY 2.0</a>).
-                            La <a href="https://commons.wikimedia.org/wiki/File:Seven-string_guitar_ibanez_rg7321bk.jpg" {...fuera}>guitarra de 7</a> es de dominio público.
-                        </p>
-                        <CreditoSonidos corto />
-                        </div>
-                    </footer>
+                    <PieSitio />
                 </div>
             );
         }

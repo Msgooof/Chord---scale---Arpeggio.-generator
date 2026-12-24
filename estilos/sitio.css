@@ -1,0 +1,76 @@
+/* ==========================================================================
+   0.24 · Las páginas del sitio (pantallas/sitio.jsx) y el paso al Taller.
+   Se apoya en inicio.css: fondo, tinta, títulos, botones, tramos y pie. Solo tokens.
+   ========================================================================== */
+.ini .ini-boton--linea { background: transparent; color: var(--tx); box-shadow: inset 0 0 0 2px var(--tx); }
+.ini a.ini-boton { text-decoration: none; }
+
+/* --- La cabeza: título y círculo cortado a la derecha --- */
+.sit-cabeza { position: relative; display: grid; grid-template-columns: 1fr 44%; align-items: center; min-height: min(calc(100dvh - 130px), 620px); overflow: hidden; }
+.sit-cabeza__texto { position: relative; grid-column: 1; grid-row: 1; padding: 48px 32px 56px var(--lado); }
+.sit-cabeza h1 { font-size: clamp(56px, 8.6vw, 132px); line-height: .96; }
+.sit-cabeza__texto > p { margin-top: 18px; max-width: 32em; font-size: 20px; }
+.sit-cabeza__dibujo { position: relative; grid-column: 2; grid-row: 1; align-self: stretch; }
+.sit-circulo { position: absolute; left: 4%; top: 50%; width: min(48vw, 680px); aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: var(--c); }
+.sit-foto { position: absolute; max-width: none; width: auto; left: 50%; top: 50%; }
+.sit-foto--seis { height: min(172%, 76vw); translate: -50% -66%; rotate: 16deg; }
+.sit-foto--siete { height: min(182%, 80vw); translate: -50% -68%; rotate: 20deg; }
+.sit-dibujo { position: absolute; left: 4%; top: 50%; width: min(41vw, 640px); translate: 0 -50%; padding: 3.5% 2% 3.5% 4.5%; box-sizing: border-box; }
+
+.sit-indice { margin-top: 28px; max-width: 420px; }
+.ini .sit-indice button { width: 100%; min-height: 54px; display: flex; justify-content: space-between; align-items: center; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--tx) 22%, var(--fondo)); }
+.sit-indice span { font: 400 23px/1 var(--display); text-transform: uppercase; }
+.sit-indice svg { width: 20px; height: 20px; transition: translate .15s var(--motion-curva-suave); }
+.sit-indice button:hover svg { translate: 0 4px; }
+.ini .sit-firma { display: grid; gap: 4px; }
+.sit-firma b { font-weight: 600; font-size: 22px; }
+.ini .sit-letrero { display: table; margin-top: 14px; padding: 11px 14px 7px; background: var(--c); color: var(--tinta); font: 400 23px/1 var(--display); text-transform: uppercase; }
+
+/* --- Los textos --- */
+.sit-nota { display: grid; grid-template-columns: 4fr 7fr; gap: 32px; }
+.sit-nota > h2 { position: sticky; top: 32px; align-self: start; font-size: clamp(40px, 4.8vw, 72px); }
+.sit-prosa { max-width: 40em; }
+.sit-prosa > p { font-size: 19px; line-height: 1.6; }
+.sit-prosa > p + p { margin-top: 20px; }
+.sit-prosa > p:first-child { font-size: 23px; line-height: 1.45; }
+.sit-prosa > .sit-remate, .sit-prosa > .sit-remate:first-child { margin-top: 36px; padding: 30px 30px 24px; background: var(--tono); color: var(--tinta); font: 400 clamp(27px, 2.7vw, 40px)/1.18 var(--display); text-transform: uppercase; text-wrap: balance; }
+.sit-carta { padding: clamp(48px, 6vw, 88px) var(--lado); }
+.sit-carta .sit-prosa { margin-left: calc((100% + 32px) * 4 / 11); }
+.sit-cita { margin: 0; padding: clamp(56px, 8vw, 116px) var(--lado); background: var(--azul-kharo); color: var(--papel); }
+.sit-cita p { max-width: 15em; font: 400 clamp(38px, 6vw, 92px)/1.14 var(--display); text-transform: uppercase; text-wrap: balance; }
+.ini .sit-invitacion { margin-top: 56px; font-size: clamp(30px, 3vw, 44px); line-height: 1.18; }
+.sit-contacto, .sit-salidas { display: flex; flex-wrap: wrap; gap: 12px; }
+.sit-contacto { margin-top: 24px; }
+.sit-salidas { padding: clamp(40px, 5vw, 72px) var(--lado) 0; }
+
+@media (max-width: 760px) {
+    .sit-cabeza { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+    .sit-cabeza__dibujo { height: 74vw; }
+    .sit-circulo { left: 22%; width: 88vw; top: 42%; }
+    .sit-dibujo { left: 24%; width: 74vw; top: 44%; padding: 0 5%; }
+    .sit-foto { left: 62%; top: 42%; }
+    .sit-foto--seis { height: 118vw; }
+    .sit-foto--siete { height: 122vw; }
+    .sit-cabeza__texto { padding: 20px var(--lado) 48px; }
+    .sit-cabeza h1 { font-size: 17vw; }
+    .sit-nota { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .sit-nota > h2 { position: static; }
+    .sit-prosa > p { font-size: 18px; }
+    .sit-prosa > p:first-child { font-size: 21px; }
+    .sit-prosa > .sit-remate { padding: 24px 20px 19px; }
+    .sit-carta .sit-prosa { margin-left: 0; }
+    .sit-contacto .ini-boton { padding-inline: 18px; font-size: 16px; }
+}
+
+/* --- El paso al Taller: crece el color y se abre por el centro --- */
+@property --hueco { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.telon { position: fixed; inset: 0; z-index: 90; overflow: hidden; color: var(--tinta); }
+.telon__aro { position: absolute; left: var(--x); top: var(--y); width: 290vmax; height: 290vmax; margin: -145vmax 0 0 -145vmax; border-radius: 50%; background: var(--c); animation: telon-crece .26s .05s var(--motion-curva-suave) both; }
+.telon__aro--azul { background: var(--azul-kharo); animation-delay: 0s; }
+.telon__centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; animation: telon-asoma .24s .16s var(--motion-curva-rebote) both; }
+.telon__centro svg { width: clamp(96px, 13vw, 168px); }
+.telon__centro span { font: 400 clamp(44px, 6vw, 84px)/1 var(--display); text-transform: uppercase; }
+.telon--abre { -webkit-mask: radial-gradient(circle at 50% 50%, transparent calc(var(--hueco) - 1px), black var(--hueco)); mask: radial-gradient(circle at 50% 50%, transparent calc(var(--hueco) - 1px), black var(--hueco)); animation: telon-abre .32s cubic-bezier(.5, 0, .8, .6) forwards; }
+@keyframes telon-crece { from { scale: 0; } to { scale: 1; } }
+@keyframes telon-asoma { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes telon-abre { from { --hueco: 0px; } to { --hueco: 75vmax; } }

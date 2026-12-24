@@ -4376,25 +4376,36 @@
 
             const [mandar, setMandar] = useState(null);
 
-            /* La pantalla de carga: un segundo al pasar del sitio a la app. El
-             * temporizador va en una ref y no en la limpieza del efecto: si
-             * cambias de sección dentro de ese segundo, la limpieza lo
-             * cancelaría y la pantalla se quedaría puesta para siempre. */
-            const [cargandoTaller, setCargandoTaller] = useState(false);
-            const vistaAnteriorRef = useRef(appView);
-            const temporizadorCargaRef = useRef(null);
+            /* El paso entre el sitio y el Taller (`Telon`, en sitio.jsx). La sección
+             * se monta mientras el color tapa la pantalla, y no se abre hasta
+             * que está puesta. `que`: { nombre, icono, color }. */
+            const [telon, setTelon] = useState(null);
+            const telonRef = useRef(false), dondeTocoRef = useRef(null);
             useEffect(() => {
-                const antes = vistaAnteriorRef.current;
-                vistaAnteriorRef.current = appView;
-                // 0.3: también al volver del Taller a la portada (el logo).
-                const deSitioAApp = VISTAS_SITIO.includes(antes) && !VISTAS_SITIO.includes(appView);
-                const deAppAPortada = !VISTAS_SITIO.includes(antes) && appView === "welcome";
-                if (deSitioAApp || deAppAPortada) {
-                    setCargandoTaller(deAppAPortada ? "portada" : "taller");
-                    clearTimeout(temporizadorCargaRef.current);
-                    temporizadorCargaRef.current = setTimeout(() => setCargandoTaller(false), 1000);
-                }
-            }, [appView]);
+                const toque = (e) => { dondeTocoRef.current = { x: e.clientX, y: e.clientY }; };
+                const tecla = () => { dondeTocoRef.current = null; };
+                window.addEventListener("pointerdown", toque, true);
+                window.addEventListener("keydown", tecla, true);
+                return () => { window.removeEventListener("pointerdown", toque, true); window.removeEventListener("keydown", tecla, true); };
+            }, []);
+            const conTelon = (que, hacer) => {
+                if (telonRef.current) return;
+                if (INICIO_QUIETO.matches) { hacer(); return; }
+                telonRef.current = true;
+                const desde = dondeTocoRef.current || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+                setTelon({ ...que, ...desde, fase: "entra" });
+                setTimeout(() => {
+                    hacer();
+                    setTimeout(() => {
+                        setTelon(p => ({ ...p, fase: "abre" }));
+                        setTimeout(() => { setTelon(null); telonRef.current = false; }, 330);
+                    }, 220);
+                }, 320);
+            };
+            const entrarDesdeSitio = (id, nombre) => {
+                const h = HERRAMIENTAS_INICIO.find(x => x.id === id);
+                return { nombre: nombre || h.nombre, icono: h.icono, color: COLOR_SECCION(id) };
+            };
 
             // Desde el estudio, modo Acordes: guardar la digitación de ahora.
             const abrirGuardarAcorde = () => {
@@ -4949,6 +4960,15 @@
              * navegación de Kharo; en la app, las pestañas del Taller. */
             const esSitio = VISTAS_SITIO.includes(appView);
             const irA = (id) => {
+                if (!VISTAS_SITIO.includes(id)) {
+                    const destino = id === "taller" ? entrarDesdeSitio("chord") : id === "oido" ? entrarDesdeSitio("exercise", "Oído") : entrarDesdeSitio("scale");
+                    conTelon(destino, () => abrirDesdeSitio(id));
+                    return;
+                }
+                setAppView(id);
+                setOpenPanel(null);
+            };
+            const abrirDesdeSitio = (id) => {
                 if (id === "taller") { selectMode("chord"); return; }
                 // Desde las fichas de instrumentos: Escalas, que enseña el
                 // mástil entero lleno, con ese instrumento puesto. El efecto
@@ -4960,9 +4980,7 @@
                     return;
                 }
                 // 0.24: Oído es una sección de Ejercicios.
-                if (id === "oido") { setEjPestana("biblioteca"); setEjDestino("oido"); selectMode("exercise"); return; }
-                setAppView(id);
-                setOpenPanel(null);
+                if (id === "oido") { setEjPestana("biblioteca"); setEjDestino("oido"); selectMode("exercise"); }
             };
 
             return (
@@ -4970,7 +4988,7 @@
                 <div class="flex-1 flex flex-col overflow-hidden h-full" style={{backgroundColor:'var(--k-bg)', color:'var(--k-text)'}} onMouseUp={handleMouseUp} onTouchEnd={handleMouseUp}>
                     
                     {/* --- MAIN HEADER --- */}
-                    <header class={`shrink-0 z-10${esSitio ? " sitio-cab" : ""}`} style={{backgroundColor: appView === "welcome" ? 'var(--inicio-fondo)' : 'var(--k-bg)', borderBottom: esSitio ? 0 : '1px solid var(--k-divider)'}}>
+                    <header class={`shrink-0 z-10${esSitio ? " sitio-cab" : ""}`} style={{backgroundColor: esSitio ? 'var(--inicio-fondo)' : 'var(--k-bg)', borderBottom: esSitio ? 0 : '1px solid var(--k-divider)'}}>
                         {/* Logo a la izquierda y pestañas en el centro: el
                             tercio derecho queda vacío a propósito, para que las
                             pestañas caigan sobre el eje del lienzo. */}
@@ -4979,7 +4997,7 @@
                                 «Inicio» aparte porque el logo ya es el sitio donde
                                 todo el mundo pincha para volver al principio. */}
                             <button
-                                onClick={() => setAppView("welcome")}
+                                onClick={() => esSitio ? setAppView("welcome") : conTelon({ color: "var(--inicio-fondo)" }, () => setAppView("welcome"))}
                                 title="Volver al inicio"
                                 aria-label="Volver al inicio"
                                 class="shrink-0 justify-self-start rounded-lg transition-opacity hover:opacity-80 active:opacity-60"
@@ -5056,7 +5074,7 @@
                     </header>
 
                     {/* 0.2: el cuerpo. En la app, el raíl de secciones a la
-                        izquierda; encima de todo, la pantalla de carga al
+                        izquierda; encima de todo, el telón al
                         entrar desde el sitio. */}
                     <div class="k2-cuerpo-app">
                     {!esSitio && <RailTaller activo={appView === "studio" ? appMode : appView} onSelect={selectMode} latido={metro.sonando ? metro.pulso.n : null} drone={drone.sonando} banda={banda.sonando} />}
@@ -5066,12 +5084,12 @@
                         Primera pantalla de cada carga. Los efectos que paran la
                         canción y el ejercicio ya miran `appView !== "song"` y
                         `!== "exercise"`, así que aquí se para todo solo. */}
-                    {appView === "welcome" && <Landing onEntrar={selectMode} onIr={irA} />}
+                    {appView === "welcome" && <Landing onEntrar={(id) => conTelon(entrarDesdeSitio(id), () => selectMode(id))} onIr={irA} />}
 
                     {/* --- EL RESTO DEL SITIO (prueba) --- */}
                     {appView === "about" && <SobreElProyecto onIr={irA} />}
                     {appView === "como" && <ComoSeHizo onIr={irA} />}
-                    {(appView === "foro" || appView === "tienda") && <PaginaEnObra id={appView} onIr={irA} />}
+                    {(appView === "foro" || appView === "tienda") && <PaginaEnObra key={appView} id={appView} onIr={irA} />}
 
                     {/* --- APARTADO CANCIÓN ---
                         Ocupa el sitio del lienzo: es otra tarea, no otra vista
@@ -5323,7 +5341,7 @@
                     )}
 
                     </div>
-                    {cargandoTaller && <CargaTaller texto={cargandoTaller === "portada" ? "Volviendo a la portada…" : null} />}
+                    {telon && <Telon paso={telon} />}
                     </div>
 
                     {/* 0.11: en el teléfono, las siete secciones abajo, en iconos. */}
@@ -5433,16 +5451,6 @@
                         </div>
                     )}
 
-                    {/* --- PIE ---
-                        Sólo en las páginas del sitio. En el estudio eran 33 px de alto
-                        que se le quitaban al mástil para decir algo que no cambia, y
-                        la portada (0.24) lleva el suyo, con estos mismos créditos. */}
-                    {esSitio && appView !== "welcome" && (
-                    <footer class="k12-pie hidden md:block py-2 px-4 text-center k-ink-faint k-text-xs shrink-0 z-10" style={{backgroundColor:'var(--k-bg-deep)', borderTop:'1px solid var(--k-divider)'}}>
-                        <p>© 2026 Kharo Studio. Diseñado para creadores de contenido de música y educadores.</p>
-                        <CreditoSonidos corto />
-                    </footer>
-                    )}
                 </div>
                 </StyleContext.Provider>
             );
