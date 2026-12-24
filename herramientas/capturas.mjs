@@ -32,7 +32,7 @@ mkdirSync(salida, { recursive: true });
 
 if (!/^https?:/.test(url)) {
     const raiz = resolve(url);
-    const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
+    const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
     const servidor = createServer((q, r) => {
         const f = resolve(raiz, "." + decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html"));
         if (!f.startsWith(raiz + sep)) { r.writeHead(403).end(); return; }

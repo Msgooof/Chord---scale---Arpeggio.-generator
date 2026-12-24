@@ -169,7 +169,7 @@ exacta. Para encontrar un bloque, mejor buscar su comentario que fiarse de la l�
 | `InstrumentSynth` | Sintetizador de cuerda pulsada, más `playPercussion` para el rasgueo escrito (§8) |
 | `PRESETS` | Los 5 acordes rápidos (C, A, G, E, D — todos de guitarra) |
 | `MODE_TABS` + `ModeTabs` | El selector de apartado, guiado por datos y repartido en dos grupos (§5) |
-| `Landing` + `SECCIONES_LANDING` | La portada: una ficha por apartado, con lo que hace cada uno (§5) |
+| `Landing` (`pantallas/portada.jsx`) | La portada: para qué sirve la app, las diez herramientas y los seis instrumentos (§5) |
 | `MenuContextual` | El menú de clic derecho, vertical u horizontal. Antes eran dos copias literales (§11) |
 | `BotonBorrar` / `BotonCerrar` / `IconoPapelera` | Papelera para borrar, × para cerrar. Antes todo era × (§11) |
 | `FretStepper` | Los dos controles del mástil. **El botón de arriba RESTA en los dos modos**: el mástil se dibuja con la cejuela arriba y crece hacia abajo. `modo: "direccion"` usa ▲▼ (mueve la ventana), `modo: "cantidad"` usa −/+ (cuántos trastes se ven). Antes el de cantidad tenía el + arriba y al pulsarlo el mástil crecía hacia abajo: el botón y el movimiento apuntaban a lados contrarios |
@@ -212,16 +212,16 @@ aparece como se dejó.
 primera vez veía un mástil con un Do puesto y cinco palabras en una fila, sin nada que dijera qué
 hace cada una ni que Canción y Ejercicios existen para otra cosa.
 
-`Landing` pinta una ficha por apartado, agrupadas igual que las pestañas, porque **el
-agrupamiento es la explicación**: son dos maneras de usar la app —dibujar en el mástil, montar un
-documento—, no seis funciones sueltas. Los textos viven en `SECCIONES_LANDING`, junto al
-componente, y el grupo de cada ficha se lee de `MODE_TABS`: así no hay dos listas que puedan
-decir cosas distintas.
+Desde la 0.24, `Landing` vive en `pantallas/portada.jsx` (estilos en `estilos/inicio.css`) y tiene
+cuatro tramos: para qué sirve la app, con una lista que suena; las diez herramientas del Taller
+(`HERRAMIENTAS_INICIO`); los seis instrumentos (`INSTRUMENTOS_INICIO`), y el cierre con los créditos.
+Lo primero es la función de la app: los instrumentos acompañan. Los iconos y los colores salen del
+raíl. Todo lo que suena pasa por `sonidoInicio`, que calla lo anterior y se apaga al salir.
 
 Se pinta en **cada carga**, y no se guarda ningún «ya la vio». Volver es gratis —el logo del
 header es el botón de inicio— y una portada que aparece unas veces sí y otras no desconcierta más
-que una que aparece siempre. En la portada el header pinta sólo el logo: sin pestañas, para que
-se lea como portada y no como una sección más.
+que una que aparece siempre. En la portada el header pinta el logo y `NavSitio`, las partes de Kharo,
+sin las pestañas del Taller.
 
 ### Las pestañas, en dos grupos
 

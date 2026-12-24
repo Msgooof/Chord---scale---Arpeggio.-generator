@@ -26,7 +26,7 @@ const ORDEN = [
     "componentes/comun.jsx",
     "pantallas/cancion.jsx", "pantallas/biblioteca.jsx", "pantallas/metronomo.jsx",
     "pantallas/escucha.jsx", "pantallas/afinador.jsx", "pantallas/drone.jsx", "pantallas/banda.jsx",
-    "pantallas/drops.jsx", "pantallas/ejercicios.jsx", "pantallas/estudio.jsx",
+    "pantallas/drops.jsx", "pantallas/ejercicios.jsx", "pantallas/estudio.jsx", "pantallas/portada.jsx",
     "pantallas/taller.jsx",
 ];
 

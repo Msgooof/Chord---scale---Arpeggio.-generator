@@ -1,0 +1,186 @@
+/* ==========================================================================
+   0.24 · La portada (pantallas/portada.jsx) y la cabecera del sitio.
+   Solo tokens. Aprobada por Carlos el 2026-12-24.
+   ========================================================================== */
+
+:root { --inicio-fondo: var(--papel); }
+:root[data-theme="oscuro"] { --inicio-fondo: var(--app-grafito-bg); }
+
+/* --- La cabecera del sitio: la placa del logo a sangre y las partes a la derecha --- */
+.sitio-cab { position: relative; --sitio-alto: 64px; }
+.sitio-cab .k12-cabecera { display: flex; justify-content: flex-start; gap: 0; height: var(--sitio-alto); padding: 0 clamp(16px, 5vw, 84px) 0 0; }
+.sitio-cab .k12-cabecera > button:first-child { border-radius: 0; }
+.sitio-cab .k12-cabecera img { height: var(--sitio-alto); width: auto; max-width: none; border-radius: 0; }
+.sitio-cab .k12-cabecera > div:last-child { order: 2; margin-left: clamp(10px, 2vw, 28px); }
+.sitio-nav { display: flex; gap: clamp(14px, 2.2vw, 34px); margin-left: auto; }
+.sitio-nav button, .sitio-menu { min-height: 44px; padding: 4px 0 0; border: 0; border-radius: 0; background: none; color: var(--k-text); font: 400 16px/1 var(--texto); white-space: nowrap; cursor: pointer; }
+.sitio-nav button:hover, .sitio-nav button[aria-current] { text-decoration: underline; text-underline-offset: 7px; }
+.sitio-nav button[aria-current] { font-weight: 600; text-decoration-thickness: 2px; }
+.sitio-nav button:focus-visible, .sitio-menu:focus-visible { outline: 3px solid var(--azul-kharo); outline-offset: 3px; }
+.sitio-menu { display: none; }
+@media (max-width: 899px) {
+    .sitio-cab { --sitio-alto: 56px; }
+    .sitio-menu { display: block; order: 3; margin-left: 10px; font-weight: 600; }
+    .sitio-cab .k12-cabecera > div:last-child { margin-left: auto; }
+    .sitio-nav { display: none; position: absolute; z-index: 30; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: 4px clamp(16px, 5vw, 84px) 16px; background: var(--k-bg); border-bottom: 2px solid var(--k-text); }
+    .sitio-nav--abierta { display: flex; }
+    .sitio-nav button { min-height: 52px; text-align: left; font-size: 19px; border-bottom: 1px solid color-mix(in srgb, var(--k-text) 20%, var(--k-bg)); }
+    .sitio-nav button:last-child { border-bottom: 0; }
+}
+
+/* --- Lo común ------------------------------------------------------------- */
+.ini { --fondo: var(--inicio-fondo); --tx: var(--tinta); --suave: var(--gris); --via: var(--papel-2); --aro: var(--tinta); --fuerza: 17%;
+    --lado: clamp(20px, 5vw, 84px); --hueco: clamp(12px, 1.5vw, 22px);
+    background: var(--fondo); color: var(--tx); font: 400 18px/1.45 var(--texto); }
+:root[data-theme="oscuro"] .ini { --tx: var(--app-grafito-text); --suave: var(--app-grafito-muted); --via: var(--app-grafito-raised); --aro: var(--app-grafito-raised); --fuerza: 9%; }
+.ini button { font: inherit; cursor: pointer; border-radius: 0; }
+.ini :focus-visible { outline: 3px solid var(--azul-kharo); outline-offset: 3px; }
+.ini :is(h1, h2, h3) { font-family: var(--display); font-weight: 400; line-height: 1.04; letter-spacing: 0; text-transform: uppercase; text-wrap: balance; }
+.ini h2 { font-size: clamp(34px, 3.6vw, 52px); }
+.ini .ini-boton { display: inline-flex; align-items: center; min-height: 56px; padding: 4px 26px 0; border: 0; background: var(--azul-kharo); color: var(--papel); font: 600 18px/1 var(--texto); }
+.ini .ini-boton:active { translate: 0 1px; }
+.ini .ini-boton--inst { margin-top: var(--hueco); }
+
+/* --- El inicio: el círculo y la lista -------------------------------------- */
+.ini-inicio { position: relative; min-height: min(calc(100dvh - 64px), 780px); display: grid; grid-template-columns: 47% 1fr; overflow: hidden; }
+.ini-trama { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ini-plato { position: relative; }
+/* El ancho manda en tableta: el diagrama tiene que verse entero. */
+.ini-circulo { position: absolute; height: min(100%, 60vw); aspect-ratio: 1; right: 3%; top: 50%; translate: 0 -50%; }
+.ini-circulo > svg:first-child { display: block; width: 100%; height: 100%; }
+.ini-circulo__aro { fill: var(--aro); }
+.ini-circulo__hoja { fill: var(--blanco); }
+.ini-circulo__via { fill: none; stroke: var(--via); stroke-width: 3; }
+.ini-circulo__mastil { position: absolute; left: 50%; top: 49%; translate: -50% -50%; width: 36%; aspect-ratio: .84; color: var(--tinta); }
+.ini-texto { position: relative; align-self: center; padding: 20px var(--lado) 20px 24px; }
+.ini-texto h1 { font-size: clamp(48px, 7vw, 108px); line-height: .98; }
+.ini-texto > p { margin: 14px 0 22px; max-width: 31em; }
+.ini-lista { list-style: none; margin: 0 0 26px; padding: 0; }
+.ini .ini-lista button { width: 100%; display: grid; grid-template-columns: 44px 128px 1fr 26px; align-items: center; min-height: 54px; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--tx) 22%, var(--fondo)); }
+.ini-lista__num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; padding-top: 3px; font-size: 15px; font-weight: 600; }
+.ini-lista [aria-pressed="true"] .ini-lista__num { background: var(--c); color: var(--tinta); }
+.ini-lista__nombre { font: 400 23px/1.04 var(--display); text-transform: uppercase; padding-top: 1px; }
+.ini-lista__texto { font-size: 16.5px; line-height: 1.25; color: var(--suave); padding-top: 4px; }
+.ini-lista svg { width: 22px; height: 22px; opacity: 0; }
+.ini-lista button:hover svg, .ini-lista [aria-pressed="true"] svg { opacity: 1; }
+
+/* --- Cada tramo, con un fondo muy tenue ------------------------------------- */
+.ini-tramo { padding: clamp(56px, 7vw, 104px) var(--lado) clamp(64px, 8vw, 116px); background: color-mix(in srgb, var(--tono) var(--fuerza), var(--fondo)); }
+.ini-tramo--taller { --tono: var(--plano-celeste); }
+.ini-tramo--instrumentos { --tono: var(--plano-lavanda); }
+.ini-tramo > header { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: clamp(24px, 3vw, 44px); }
+.ini-tramo > header p { max-width: 27em; }
+
+/* --- Las tarjetas del Taller: el icono sale y el diagrama se dibuja ----------- */
+.ini-tarjetas { --m: 16px; --s: 66%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--hueco); }
+.ini .ini-tarjeta { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; aspect-ratio: .74; padding: var(--m); border: 0; background: var(--c); color: var(--tinta); overflow: hidden; }
+.ini-tarjeta h3 { font-size: clamp(25px, 2.3vw, 34px); }
+.ini-tarjeta p { font-size: 16px; line-height: 1.25; margin-top: 4px; }
+.ini-tarjeta__icono { position: absolute; width: calc(var(--s) * var(--an, 1)); right: var(--m); bottom: var(--m); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: translate .25s var(--motion-curva-panel); }
+.ini-dibujo { position: absolute; left: 0; bottom: 6px; width: 100%; aspect-ratio: 200 / 140; opacity: 0; transition: opacity .12s; }
+.ini-dibujo :is(.l, .f, .k) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0s .12s; }
+.ini-dibujo .l { stroke-width: 1.5; }
+.ini-dibujo .f { stroke-width: 3; }
+.ini-dibujo .k { stroke: var(--blanco); stroke-width: 5; }
+.ini-dibujo .p { fill: var(--blanco); scale: 0; transition: scale 0s .12s; }
+.ini-dibujo :is(.p, .b) { transform-box: fill-box; transform-origin: center; }
+.ini-dibujo text { font: 400 34px var(--display); fill: currentColor; }
+.ini-dibujo :is(.aguja, .afina) { transform-box: view-box; }
+.ini-dibujo .aguja { transform-origin: 100px 108px; rotate: 26deg; }
+.ini-dibujo .afina { transform-origin: 100px 116px; }
+.ini-tarjeta:is(:hover, :focus-visible, .ini-viva) .ini-tarjeta__icono { translate: 0 calc(100% + var(--m) + 4px); }
+.ini-tarjeta:is(:hover, :focus-visible, .ini-viva) .ini-dibujo { opacity: 1; }
+.ini-tarjeta:is(:hover, :focus-visible, .ini-viva) :is(.l, .f, .k) { stroke-dashoffset: 0; transition: stroke-dashoffset .3s var(--d) ease-out; }
+.ini-tarjeta:is(:hover, :focus-visible, .ini-viva) .p { scale: 1; transition: scale .22s var(--d) var(--motion-curva-rebote); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .ini-tarjeta:is(:hover, :focus-visible, .ini-viva) .aguja { animation: ini-mece .625s .5s ease-in-out infinite alternate; }
+    .ini-tarjeta:is(:hover, :focus-visible, .ini-viva) .afina { animation: ini-afina .62s .15s var(--motion-curva-rebote) backwards; }
+    .ini-tarjeta:is(:hover, :focus-visible, .ini-viva) .onda { animation: ini-corre 1.8s linear infinite; }
+    /* Las notas saltan en el orden en que se tocan. Cada dibujo tiene su vuelta,
+       y el salto dura siempre lo mismo: unos 330 ms. --t lo pone la pantalla. */
+    .ini-tarjeta:is(:hover, :focus-visible, .ini-viva) .p { animation: var(--salto, none) var(--vuelta, 0s) calc(650ms + var(--t, 0ms)) ease-in-out infinite; }
+    .ini-tarjeta:is(:hover, :focus-visible, .ini-viva) .b { animation: ini-golpe 2.56s calc(650ms + var(--t, 0ms)) ease-in-out infinite; }
+    .ini-toca-acordes { --salto: ini-salto-corto; --vuelta: 1.3s; }
+    .ini-toca-escalas { --salto: ini-salto; --vuelta: 2s; }
+    .ini-toca-arpegios { --salto: ini-salto; --vuelta: 1.62s; }
+    .ini-toca-drops { --salto: ini-salto; --vuelta: 1.9s; }
+    .ini-toca-libre { --salto: ini-salto-corto; --vuelta: 1.18s; }
+    .ini-toca-ejercicios { --salto: ini-salto-corto; --vuelta: 1.43s; }
+    .ini-toca-banda { --salto: ini-salto-largo; --vuelta: 2.56s; }
+}
+@keyframes ini-salto-corto { 0%, 25%, 100% { scale: 1; } 8.5% { scale: 1.6; } }
+@keyframes ini-salto { 0%, 18%, 100% { scale: 1; } 6% { scale: 1.6; } }
+@keyframes ini-salto-largo { 0%, 13%, 100% { scale: 1; } 4.3% { scale: 1.6; } }
+@keyframes ini-golpe { 0%, 13%, 100% { scale: 1; fill: transparent; } 3.5%, 6.6% { scale: 1.25; fill: var(--blanco); } }
+@keyframes ini-mece { from { rotate: 26deg; } to { rotate: -26deg; } }
+@keyframes ini-afina { from { rotate: -52deg; } to { rotate: 0deg; } }
+@keyframes ini-corre { to { translate: -100px 0; } }
+
+/* --- Los instrumentos: bloqueados en el tono de su fondo ------------------------ */
+.ini-instrumentos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--hueco); }
+.ini .ini-inst { position: relative; display: block; aspect-ratio: .56; padding: 0; border: 0; text-align: left; background: var(--c); color: var(--tinta); overflow: hidden; }
+.ini-inst__puntos { position: absolute; inset: 0; background: color-mix(in srgb, var(--c) 72%, var(--tinta)); -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: center; mask-position: center; }
+.ini-inst__foto { position: absolute; height: 186%; left: 60%; bottom: -14%; translate: -50% 0; rotate: 10deg; transform-origin: 50% 70%; transition: scale .3s var(--motion-curva-rebote); }
+.ini-inst__foto > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.ini-inst__foto i { background: var(--c); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.ini-inst__gris { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+.ini-inst__color { clip-path: inset(100% 0 0 0); transition: clip-path .32s var(--motion-curva-panel); }
+.ini-inst__cuerdas { position: absolute; left: 24%; right: 8%; top: -10%; bottom: -10%; rotate: 10deg; display: flex; justify-content: space-between; }
+.ini-inst__cuerdas i { background: var(--tinta); transition: background-color .2s; }
+.ini-inst__nombre { position: absolute; left: 0; bottom: 0; padding: 11px 14px 8px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; background: var(--tinta); color: var(--papel); }
+.ini-inst__nombre--suena { background: var(--lima); color: var(--tinta); }
+.ini-inst__nombre b { font: 400 46px/1 var(--display); }
+.ini-inst__nombre span { font-weight: 600; font-size: 17px; }
+.ini-inst__nombre small { grid-column: 1 / 3; font-size: 15px; letter-spacing: .06em; height: 0; overflow: hidden; transition: height .25s var(--motion-curva-panel); }
+.ini-inst:is(:hover, :focus-visible, [aria-pressed="true"]) .ini-inst__color { clip-path: inset(0); }
+.ini-inst:is(:hover, :focus-visible, [aria-pressed="true"]) .ini-inst__foto { scale: .93; }
+.ini-inst:is(:hover, :focus-visible, [aria-pressed="true"]) .ini-inst__cuerdas i { background: var(--blanco); }
+.ini-inst:is(:hover, :focus-visible, [aria-pressed="true"]) small { height: 24px; }
+
+/* --- El cierre y el pie ------------------------------------------------------------ */
+.ini-cierre { position: relative; margin: clamp(64px, 9vw, 128px) var(--lado) 0; min-height: 430px; padding: 40px clamp(24px, 5vw, 72px); display: grid; align-content: center; overflow: hidden; background: var(--plano-celeste); color: var(--tinta); }
+.ini-cierre h2 { font-size: clamp(38px, 5vw, 74px); max-width: 9.5em; margin-bottom: 26px; }
+.ini-cierre__texto { position: relative; z-index: 2; }
+.ini-cierre__circulo { position: absolute; width: 330px; aspect-ratio: 1; border-radius: 50%; background: var(--azul-kharo); right: 15%; bottom: -150px; }
+.ini-cierre__bajo { position: absolute; right: 9%; top: -62%; height: 175%; aspect-ratio: 497 / 1700; rotate: 24deg; }
+.ini-cierre__bajo img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.ini-cierre__bajo::before { content: ""; position: absolute; inset: 0; translate: -15px 9px; background: radial-gradient(circle, var(--tinta) 1.7px, transparent 1.9px) 0 0 / 6px 6px; -webkit-mask: url(../imagenes/bajo-4.webp) center / 100% 100%; mask: url(../imagenes/bajo-4.webp) center / 100% 100%; }
+.ini-pie { padding: 44px var(--lado) 56px; display: grid; grid-template-columns: 1fr 2fr; gap: 32px; font-size: 16px; color: var(--suave); }
+.ini-pie .k3-credito { margin: 14px 0 0; font: inherit; color: inherit; }
+.ini-pie a { color: inherit; text-decoration: underline; }
+
+/* --- Pantallas más estrechas --------------------------------------------------------- */
+@media (max-width: 1080px) {
+    .ini-instrumentos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ini .ini-inst { aspect-ratio: .72; }
+}
+@media (max-width: 960px) {
+    .ini-tarjetas { --s: 40%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ini .ini-tarjeta { aspect-ratio: 1.25; }
+    .ini-dibujo { width: 62%; left: 38%; }
+}
+@media (max-width: 760px) {
+    .ini-inicio { display: block; min-height: 0; padding-bottom: 48px; }
+    .ini-plato { height: 82vw; }
+    .ini-circulo { height: 100%; right: 14%; }
+    .ini-texto { padding: 22px var(--lado) 0; }
+    .ini-texto h1 { font-size: 14.6vw; }
+    .ini .ini-lista button { grid-template-columns: 40px 1fr 24px; padding: 8px 0; }
+    .ini-lista__texto { grid-column: 2; grid-row: 2; }
+    .ini-lista svg { grid-column: 3; grid-row: 1; }
+    .ini-tramo > header { display: block; }
+    .ini-tramo > header p { margin-top: 10px; }
+    .ini-tarjetas { --m: 13px; --s: 62%; }
+    .ini .ini-tarjeta { aspect-ratio: .7; }
+    .ini-dibujo { width: 100%; left: 0; }
+    .ini-instrumentos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ini .ini-inst { aspect-ratio: .6; }
+    .ini-cierre { margin-left: 0; margin-right: 0; min-height: 560px; align-content: start; }
+    .ini-cierre__bajo { top: 27%; right: 26%; height: 122%; rotate: 32deg; }
+    .ini-cierre__circulo { right: -40px; }
+    .ini-pie { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ini * { transition-property: background-color, color !important; }
+}
