@@ -286,7 +286,7 @@
                 const alPulsar = (e) => {
                     const foco = document.activeElement;
                     const enCampo = foco && (foco.tagName === "INPUT" && foco.type !== "checkbox" || foco.tagName === "TEXTAREA" || foco.tagName === "SELECT");
-                    if (document.querySelector(".k2-dialogo")) return;
+                    if (document.querySelector(".ks-dialogo")) return;
                     if (e.key === "/" && !enCampo) { e.preventDefault(); if (buscador.current) buscador.current.focus(); return; }
                     if ((e.ctrlKey || e.metaKey) && (e.key || "").toLowerCase() === "a" && !enCampo) {
                         e.preventDefault();

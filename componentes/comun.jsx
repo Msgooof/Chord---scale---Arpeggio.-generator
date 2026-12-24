@@ -2035,7 +2035,7 @@
             React.useLayoutEffect(() => {
                 const nodo = cajaRef.current;
                 if (!nodo) return;
-                const caja = nodo.getBoundingClientRect();
+                const caja = { width: nodo.offsetWidth, height: nodo.offsetHeight };   // sin la escala de la entrada
                 const margen = 8;
                 const left = Math.max(margen, Math.min(x, window.innerWidth - caja.width - margen));
                 const top = Math.max(margen, Math.min(y, window.innerHeight - caja.height - margen));
@@ -2051,47 +2051,34 @@
                     />
                     <div
                         ref={cajaRef}
-                        class="fixed z-50 k-panel p-1 shadow-2xl"
-                        style={{
-                            left: pos.left + 'px',
-                            top: pos.top + 'px',
-                            /* Sin ancho declarado, un `fixed` se ajusta al
-                               contenido y la opción más larga lo estira media
-                               pantalla. En horizontal es al revés: se deja
-                               crecer, porque lo que se alinea es una fila. */
-                            width: horizontal ? 'auto' : (ancho || 212) + 'px',
-                            whiteSpace: horizontal ? 'nowrap' : 'normal',
-                            maxHeight: horizontal ? undefined : 'min(70vh, 520px)',
-                            overflowY: horizontal ? undefined : 'auto'
-                        }}
+                        class={`ks-menu ks-menu--flota${horizontal ? " ks-menu--fila" : ""}`}
+                        style={{ left: pos.left + 'px', top: pos.top + 'px', width: horizontal ? undefined : (ancho || 232) + 'px' }}
                     >
-                        {titulo && <div class="k-label px-2 pt-1 pb-1.5">{titulo}</div>}
-                        <div class={horizontal ? "flex items-center gap-1" : ""}>
-                            {opciones.map((op, i) => (
+                        {titulo && <div class="ks-menu__titulo ks-titulo">{titulo}</div>}
+                        {opciones.map((op, i) => {
+                            const peligro = op.peligro || (op.estilo && op.estilo.color === "var(--k-danger)");
+                            return (
                                 <React.Fragment key={op.key || op.label || i}>
-                                {op.grupo && (i === 0 || opciones[i - 1].grupo !== op.grupo) && (
-                                    <div class="k-label px-2 pt-2 pb-1 k17-menu-grupo" role="presentation">{op.grupo}</div>
-                                )}
-                                <button
-                                    role={op.activo !== undefined ? "menuitemradio" : undefined}
-                                    aria-checked={op.activo !== undefined ? !!op.activo : undefined}
-                                    onClick={() => { op.hacer(); if (!op.mantener) onCerrar(); }}
-                                    title={op.ayuda || op.label}
-                                    disabled={op.desactivada}
-                                    /* `.k-btn` centra su contenido, que está bien
-                                       en una barra y mal en una lista de opciones. */
-                                    class={"k-btn k-btn--ghost k-text-sm "
-                                        + (horizontal ? "px-2 py-1.5 shrink-0" : "w-full px-2 py-1.5")}
-                                    style={horizontal
-                                        ? (op.estilo || {})
-                                        : Object.assign({ justifyContent: 'flex-start', textAlign: 'left' }, op.estilo || {})}
-                                    {...(op.activo ? { "data-activo": "" } : {})}
-                                >
-                                    {op.sub ? <React.Fragment><span class="k17-menu-op">{op.label}</span><small class="k17-menu-sub">{op.sub}</small></React.Fragment> : op.label}
-                                </button>
+                                    {op.grupo && (i === 0 || opciones[i - 1].grupo !== op.grupo) && (
+                                        <div class="ks-menu__grupo" role="presentation">{op.grupo}</div>
+                                    )}
+                                    <button
+                                        type="button"
+                                        class="ks-fila"
+                                        role={op.activo !== undefined ? "menuitemradio" : "menuitem"}
+                                        aria-checked={op.activo !== undefined ? !!op.activo : undefined}
+                                        onClick={() => { op.hacer(); if (!op.mantener) onCerrar(); }}
+                                        title={op.ayuda || op.label}
+                                        disabled={op.desactivada}
+                                        style={!peligro && op.estilo && !op.estilo.borderTop ? op.estilo : undefined}
+                                    >
+                                        {peligro && <span class="ks-muestra ks-menu__peligro" aria-hidden="true"></span>}
+                                        <span class="ks-fila__texto">{op.label}</span>
+                                        {op.sub && <small class="ks-menu__sub">{op.sub}</small>}
+                                    </button>
                                 </React.Fragment>
-                            ))}
-                        </div>
+                            );
+                        })}
                     </div>
                 </React.Fragment>
             );
@@ -2112,7 +2099,7 @@
             React.useLayoutEffect(() => {
                 const nodo = cajaRef.current;
                 if (!nodo) return;
-                const caja = nodo.getBoundingClientRect();
+                const caja = { width: nodo.offsetWidth, height: nodo.offsetHeight };   // sin la escala de la entrada
                 const margen = 8;
                 setPos({
                     left: Math.max(margen, Math.min(x, window.innerWidth - caja.width - margen)),
@@ -2136,32 +2123,20 @@
                 else poner(antesDeSilenciar.current || 80);
             };
 
-            return (
+            /* En un portal: dentro de la barra heredaba sus reglas y los mandos
+             * se salían de la caja. */
+            return ReactDOM.createPortal(
                 <React.Fragment>
                     <div
                         class="fixed inset-0 z-40"
                         onClick={onCerrar}
                         onContextMenu={(e) => { e.preventDefault(); onCerrar(); }}
                     />
-                    <div
-                        ref={cajaRef}
-                        role="dialog"
-                        aria-label="Volumen"
-                        class="fixed z-50 k-panel shadow-2xl k3-volumen"
-                        style={{ left: pos.left + 'px', top: pos.top + 'px' }}
-                    >
-                        <div class="k3-volumen__cabeza">
-                            <span class="k-label">Volumen</span>
-                            <span class="k3-volumen__valor">{pct}%</span>
-                        </div>
-                        <div class="k3-volumen__fila">
-                            <button
-                                type="button"
-                                onClick={silenciar}
-                                class="k-btn k-btn--ghost k3-volumen__icono"
-                                aria-label={pct > 0 ? "Silenciar" : "Quitar el silencio"}
-                                title={pct > 0 ? "Silenciar" : "Quitar el silencio"}
-                            >
+                    <div ref={cajaRef} role="dialog" aria-label="Volumen" class="ks-menu ks-menu--flota ks-volumen"
+                         style={{ left: pos.left + 'px', top: pos.top + 'px' }}>
+                        <div class="ks-volumen__cab"><span class="ks-titulo">Volumen</span><output class="ks-titulo">{pct}%</output></div>
+                        <div class="ks-volumen__fila">
+                            <KsIconoBoton etiqueta={pct > 0 ? "Silenciar" : "Quitar el silencio"} encendido={pct === 0} onClick={silenciar}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                     <path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" />
                                     {pct === 0
@@ -2171,26 +2146,15 @@
                                             {pct > 50 && <path d="M18.5 5.5a9 9 0 0 1 0 13" />}
                                           </React.Fragment>}
                                 </svg>
-                            </button>
-                            <input
-                                ref={deslizRef}
-                                type="range"
-                                min="0"
-                                max="100"
-                                step="1"
-                                value={pct}
-                                onChange={(e) => poner(+e.target.value)}
-                                class="k3-volumen__desliz"
-                                style={{ '--k3-lleno': pct + '%' }}
-                                aria-label="Volumen general"
-                                aria-valuetext={`${pct} por ciento`}
-                            />
+                            </KsIconoBoton>
+                            <input ref={deslizRef} type="range" min="0" max="100" step="1" value={pct} class="ks-deslizador"
+                                   onChange={(e) => poner(+e.target.value)}
+                                   aria-label="Volumen general" aria-valuetext={`${pct} por ciento`} />
                         </div>
-                        <button type="button" onClick={onProbar} class="k-btn k-btn--outline k-text-sm w-full py-1.5">
-                            Probar
-                        </button>
+                        <KsBoton className="ks-volumen__probar" onClick={onProbar}>probar</KsBoton>
                     </div>
-                </React.Fragment>
+                </React.Fragment>,
+                document.body
             );
         }
 
@@ -2695,23 +2659,23 @@
                 };
             }, []);
             return (
-                <div class="k2-dialogo-fondo" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
+                <div class="ks-velo" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
                     <div
                         ref={caja}
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby={idTitulo}
                         aria-describedby={descripcion ? idDesc : undefined}
-                        class="k2-dialogo"
+                        class="ks-dialogo ks-dialogo--app"
                         style={ancho ? { maxWidth: ancho } : undefined}
                     >
-                        <div class="k2-dialogo__cabeza">
-                            <h2 id={idTitulo} class="k2-dialogo__titulo">{titulo}</h2>
-                            <BotonIcono icono="cerrar" etiqueta="Cerrar" onClick={onCerrar} />
+                        <div class="ks-dialogo__cab">
+                            <h2 id={idTitulo} class="ks-titulo">{titulo}</h2>
+                            <KsIconoBoton etiqueta="Cerrar" onClick={onCerrar}><Icono nombre="cerrar" /></KsIconoBoton>
                         </div>
-                        {descripcion && <p id={idDesc} class="k2-dialogo__desc">{descripcion}</p>}
-                        {children && <div class="k2-dialogo__cuerpo">{children}</div>}
-                        {acciones && <div class="k2-dialogo__acciones">{acciones}</div>}
+                        {descripcion && <p id={idDesc}>{descripcion}</p>}
+                        {children && <div class="ks-dialogo__cuerpo">{children}</div>}
+                        {acciones && <div class="ks-dialogo__pie">{acciones}</div>}
                     </div>
                 </div>
             );
@@ -3152,6 +3116,8 @@
         // 0.16: la banda, entre el Afinador y el drone. Frambuesa.
         const RAIL_BANDA = { id: "banda", label: "Banda", icono: "banda", color: "var(--seccion-banda)" };
 
+        const COLOR_SECCION = (id) => (([...RAIL_TALLER.flat(), RAIL_AFINADOR, RAIL_BANDA, RAIL_DRONE, RAIL_METRONOMO, RAIL_BIBLIOTECA].find(x => x.id === id)) || {}).color;
+
         // Los iconos propios de la barra (los del prototipo aprobado).
         const ICONOS_RAIL = {
             acordes: <React.Fragment><rect x="4" y="3" width="16" height="18" rx="1" /><path d="M4 8h16M4 13h16M9.3 3v18M14.6 3v18" /><circle cx="9.3" cy="10.5" r="1.6" fill="currentColor" /><circle cx="14.6" cy="15.5" r="1.6" fill="currentColor" /></React.Fragment>,
@@ -3336,16 +3302,16 @@
         function Reproduciendo({ sonando }) {
             if (!sonando.length) return null;
             return (
-                <div class="k13-sonando-pila" role="region" aria-label="Lo que está sonando">
+                <div class="ks-sonando-pila" role="region" aria-label="Lo que está sonando">
                     {sonando.map(x => (
-                        <div key={x.id} class="k3-sonando">
-                            <span class={`k3-sonando__ondas ${x.pausado ? "k3-sonando__ondas--quietas" : ""}`} style={x.color ? { "--k13-onda": x.color } : undefined} aria-hidden="true"><i></i><i></i><i></i></span>
-                            <div class="k3-sonando__texto" aria-live="polite">
-                                <strong>{x.pausado ? "En pausa" : "Sonando"}</strong>
+                        <div key={x.id} class={`ks-sonando${x.pausado ? " ks-sonando--pausa" : ""}`}>
+                            <span class="ks-muestra" style={{ "--c": x.color || "var(--sec-abierta)" }} aria-hidden="true"></span>
+                            <div class="ks-sonando__que" aria-live="polite">
+                                <strong>{x.pausado ? "en pausa" : "sonando"}</strong>
                                 <span>{x.texto}</span>
                             </div>
-                            <BotonIcono icono={x.pausado ? "reproducir" : "pausa"} etiqueta={`${x.pausado ? "Seguir" : "Pausar"}: ${x.nombre}`} onClick={x.onPausa} variante="borde" />
-                            <BotonIcono icono="parar" etiqueta={`Parar: ${x.nombre}`} onClick={x.onParar} variante="borde" />
+                            <KsIconoBoton etiqueta={`${x.pausado ? "Seguir" : "Pausar"}: ${x.nombre}`} onClick={x.onPausa}><Icono nombre={x.pausado ? "reproducir" : "pausa"} /></KsIconoBoton>
+                            <KsIconoBoton etiqueta={`Parar: ${x.nombre}`} onClick={x.onParar}><Icono nombre="parar" /></KsIconoBoton>
                         </div>
                     ))}
                 </div>
@@ -3371,8 +3337,8 @@
                     onCerrar={onCerrar}
                     acciones={
                         <React.Fragment>
-                            <button type="button" onClick={onCerrar} class="k-btn k-btn--outline k-btn--touch px-4 py-2.5 k-text-sm">Cancelar</button>
-                            <button type="button" onClick={onAceptar} class="k-btn k-btn--primary k-btn--touch px-4 py-2.5 k-text-sm">{textoAccion}</button>
+                            <KsBoton onClick={onCerrar}>cancelar</KsBoton>
+                            <KsBoton variante="principal" onClick={onAceptar}>{textoAccion}</KsBoton>
                         </React.Fragment>
                     }
                 >
@@ -3562,8 +3528,8 @@
                     ancho="440px"
                     acciones={
                         <React.Fragment>
-                            <button type="button" onClick={onCerrar} class="k-btn k-btn--outline k-btn--touch px-4 py-2.5 k-text-sm">Cancelar</button>
-                            <button type="button" onClick={() => { onBorrar(); onCerrar(); }} class="k-btn k-btn--danger k-btn--touch px-4 py-2.5 k-text-sm">{textoBorrar || "Borrar"}</button>
+                            <KsBoton onClick={onCerrar}>cancelar</KsBoton>
+                            <KsBoton variante="peligro" onClick={() => { onBorrar(); onCerrar(); }}>{textoBorrar || "Borrar"}</KsBoton>
                         </React.Fragment>
                     }
                 >

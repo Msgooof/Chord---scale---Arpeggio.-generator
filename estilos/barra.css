@@ -81,3 +81,12 @@
 .k12-barra-movil__boton--activo .k12-barra-movil__icono { color: var(--tinta); animation: k7-sube 300ms var(--mv-rebote); }
 .k12-barra-movil__boton:active .k12-barra-movil__icono { transform: scale(.88); }
 @keyframes k7-sube { from { transform: translateY(7px) scale(.8); } }
+
+/* --- Los botones de la cabecera: cuadrados y planos; el abierto, del color de su sección --- */
+.k12-cabecera .k2-icono, .k12-cabecera .kp-modo, .k12-cabecera .k21-boton-pedalera { border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--k-text); transition: background-color 160ms, color 160ms; }
+.k12-cabecera .kp-modo, .k12-cabecera .k21-boton-pedalera { width: 40px; height: 40px; min-height: 40px; padding: 0; display: grid; place-items: center; }
+.k12-cabecera .k2-icono:hover, .k12-cabecera .kp-modo:hover, .k12-cabecera .k21-boton-pedalera:hover { background: color-mix(in srgb, var(--k-text) 12%, var(--k-bg)); color: var(--k-text); }
+.k12-cabecera .k2-icono--activo, .k12-cabecera .k2-icono--activo:hover, .k12-cabecera .k5-panel--activo, .k12-cabecera .k5-panel--activo:hover { background: var(--sec-abierta, var(--plano-azul)); color: var(--tinta); }
+.k12-cabecera :is(.k2-icono, .kp-modo, .k21-boton-pedalera):focus-visible { outline: 3px solid var(--k-text); outline-offset: -3px; }
+@media (max-width: 767px) { .k12-cabecera .kp-modo { width: 34px; } }
+@media (max-height: 520px) and (orientation: landscape) { .k12-cabecera .kp-modo, .k12-cabecera .k21-boton-pedalera { width: 36px; height: 36px; min-height: 36px; } }

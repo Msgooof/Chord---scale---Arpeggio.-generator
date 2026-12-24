@@ -159,6 +159,11 @@
             // «Entrenar el oído», desde el sitio, entra directo a su sección.
             const [ejDestino, setEjDestino] = useState(null);
             useEffect(() => { if (appView !== "exercise") setEjDestino(null); }, [appView]);
+            // El color de la sección abierta, para lo que flota encima (menús, diálogos).
+            useEffect(() => {
+                const id = appView === "studio" ? appMode : appView;
+                document.documentElement.style.setProperty("--sec-abierta", COLOR_SECCION(id) || "var(--plano-azul)");
+            }, [appView, appMode]);
             const setEjPestana = (x) => { setEjPestanaCruda(x); try { localStorage.setItem("kharo.ejercicios.pestana", x); } catch (e) {} };
             const [ventanaMetro, setVentanaMetro] = useState(null);
             const desacoplarMetro = async () => {
@@ -391,7 +396,6 @@
             /* El menú de clic derecho de una nota del mástil. Mismo trato que
              * `menuFlecha`: coordenadas de pantalla, porque es
              * donde ocurrió el clic. */
-            const [menuNota, setMenuNota] = useState(null);
 
             /* Trazar flechas arrastrando, y el menú de una flecha ya trazada.
              *
@@ -636,22 +640,21 @@
                  * también sale de él, y el rótulo del lienzo lo promete. Antes
                  * la guarda era sólo «hay un menú abierto», así que con el modo
                  * puesto y ningún menú no había nadie escuchando la tecla. */
-                if (!menuFlecha && !menuNota && !modoAMano) return;
+                if (!menuFlecha && !modoAMano) return;
                 const alPulsar = (e) => {
                     if (e.key !== "Escape") return;
                     /* Un Esc cierra UNA cosa, la de más arriba: si hay un menú
                      * abierto cierra el menú y deja el modo, que es lo que
                      * espera quien acaba de abrirlo por error. */
-                    if (menuFlecha || menuNota) {
+                    if (menuFlecha) {
                         setMenuFlecha(null);
-                        setMenuNota(null);
                         return;
                     }
                     if (modoAMano) setEditandoPath(false);
                 };
                 window.addEventListener("keydown", alPulsar);
                 return () => window.removeEventListener("keydown", alPulsar);
-            }, [menuFlecha, menuNota, modoAMano]);
+            }, [menuFlecha, modoAMano]);
 
             /* Y se cierran al cambiar de apartado o de modo. Los tres se pintan
              * fuera de la rama del estudio —son capas sobre toda la ventana— así
@@ -659,7 +662,6 @@
              * flotando, con su backdrop tragándose los clics. */
             useEffect(() => {
                 setMenuFlecha(null);
-                setMenuNota(null);
             }, [appView, appMode]);
 
             /* --- RESTAURAR SIN QUE LOS EFECTOS PISEN LO RESTAURADO ----------
@@ -3287,27 +3289,6 @@
                 setPathManual([...base, { s, f }]);
             };
 
-            /* Abre el menú de una nota. Se le pasa ya masticado lo que el menú
-             * necesita saber —cómo se llama y si está en el recorrido— para que
-             * el menú no tenga que calcular nada. */
-            const abrirMenuNota = (e, s, f) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const midi = f === 0
-                    ? stringBaseMIDI(s)
-                    : fretToMidi(stringBaseMIDI(s), startingFret, f);
-                setMenuNota({
-                    s, f,
-                    x: e.clientX,
-                    y: e.clientY,
-                    nombre: NOTE_NAMES[((midi % 12) + 12) % 12] + (f === 0 ? " (al aire)" : ` · traste ${startingFret + f - 1}`),
-                    enRecorrido: (recorridoActual() || []).some(p => p.s === s && p.f === f)
-                });
-            };
-
-            /* Quitar una nota del mástil en Libre: se va del dibujo y de todas
-             * las veces que apareciera en el recorrido. Dejarla en el recorrido
-             * sin dibujarla sería una flecha apuntando al vacío. */
             const quitarNotaLibre = (s, f) => {
                 setDotsLibre(prev => prev.filter(d => !(d.s === s && d.f === f)));
                 setPathManual(prev => prev ? prev.filter(p => !(p.s === s && p.f === f)) : prev);
@@ -4283,7 +4264,7 @@
                 }
                 if (showPath) {
                     return appMode === "free"
-                        ? "Clic derecho o pulsación larga sobre una nota o una flecha para más opciones."
+                        ? "Toca una nota para quitarla. Clic derecho o pulsación larga sobre una flecha, más opciones."
                         : "Clic derecho o pulsación larga sobre una flecha para cambiar el recorrido.";
                 }
                 return "Toca una nota para oírla.";
@@ -4936,11 +4917,10 @@
             /* 0.5: lo que cuelga de la flecha del botón partido. Vaciar ya
              * vive junto al mástil y los atajos tienen su propio botón, así
              * que el «⋯» desaparece. */
-            const separador = { borderTop: '1px solid var(--k-divider)', borderRadius: 0, marginTop: 4, paddingTop: 8 };
             const salidasDelEstudio = [
                 { label: "Exportar PNG", hacer: exportPNG },
                 { label: "Exportar SVG", hacer: exportSVG },
-                { label: "Más formatos…", hacer: () => abrirExportar(), estilo: separador }
+                { label: "Más formatos…", hacer: () => abrirExportar() }
             ];
 
             /* Los atajos de una tecla. Ninguno mientras se escribe en un campo
@@ -5310,7 +5290,7 @@
                         {dialogoEstudio === "exportar" && (
                             <Dialogo
                                 titulo="Exportar el diagrama"
-                                descripcion={`${width} × ${height} px · ${numStrings} cuerdas · ${numFrets} trastes. Sale tal cual lo ves.`}
+                                descripcion={`${Math.round(width)} × ${Math.round(height)} px · ${numStrings} cuerdas · ${numFrets} trastes. Sale tal cual lo ves.`}
                                 onCerrar={() => setDialogoEstudio(null)}
                             >
                                 <Campo etiqueta="Nombre del archivo" ayuda="Se le añade «_kharo» y la extensión del formato.">
@@ -5318,15 +5298,15 @@
                                         <input id={id} type="text" aria-describedby={ayuda} value={nombreArchivoExport} onChange={(e) => setNombreArchivoExport(e.target.value)} placeholder={chordName || "diagrama"} />
                                     )}
                                 </Campo>
-                                <div class="k2-formatos">
+                                <div class="ks-formatos">
                                     {[
                                         { id: "png", titulo: "PNG", detalle: "Imagen en alta resolución (×3). Para redes, documentos y presentaciones.", hacer: exportPNG },
                                         { id: "svg", titulo: "SVG", detalle: "Vectorial y ligero: se ve nítido a cualquier tamaño. Para la web.", hacer: exportSVG },
-                                        { id: "ai", titulo: "SVG para Illustrator", detalle: "Con la cabecera que espera Illustrator, para seguir editándolo.", hacer: exportSVGForIllustrator }
+                                        { id: "ai", titulo: "Illustrator", detalle: "Un SVG con la cabecera que espera Illustrator, para seguir editándolo.", hacer: exportSVGForIllustrator }
                                     ].map(f => (
-                                        <button key={f.id} type="button" class="k2-formato" onClick={() => { f.hacer(); setDialogoEstudio(null); }}>
-                                            <span class="k2-formato__titulo">{f.titulo}</span>
-                                            <span class="k2-formato__detalle">{f.detalle}</span>
+                                        <button key={f.id} type="button" onClick={() => { f.hacer(); setDialogoEstudio(null); }}>
+                                            <b class="ks-titulo">{f.titulo}</b>
+                                            <span>{f.detalle}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -5336,10 +5316,10 @@
                         {/* --- ATAJOS --- */}
                         {dialogoEstudio === "atajos" && (
                             <Dialogo titulo="Atajos de teclado" onCerrar={() => setDialogoEstudio(null)} ancho="480px">
-                                <dl class="k2-atajos">
+                                <dl class="ks-atajos">
                                     {[
                                         ["1 · 2 · 3 · 4", "Acordes, Escalas, Arpegios, Libre"],
-                                        ["P", "Escuchar"],
+                                        ["P", "Oír y pausar"],
                                         ["[ y ]", "Mover la ventana del mástil"],
                                         ["E", "Exportar"],
                                         ["Ctrl + Z", "Deshacer"],
@@ -5347,10 +5327,10 @@
                                         ["Esc", "Cerrar un menú o salir de «A mano»"],
                                         ["?", "Ver esta lista"]
                                     ].map(([tecla, que]) => (
-                                        <div key={tecla} class="k2-atajos__fila"><dt><kbd>{tecla}</kbd></dt><dd>{que}</dd></div>
+                                        <div key={tecla}><dt><kbd>{tecla}</kbd></dt><dd>{que}</dd></div>
                                     ))}
                                 </dl>
-                                <p class="k2-ayuda">Los atajos no funcionan mientras escribes en un campo.</p>
+                                <p>Los atajos no funcionan mientras escribes en un campo.</p>
                             </Dialogo>
                         )}
                     </div>
@@ -5386,49 +5366,6 @@
                             ]}
                         />
                     )}
-
-                    {/* --- MENÚ DE UNA NOTA DEL MÁSTIL ---
-                        Lo que se puede hacer con una nota concreta sin salir del
-                        mástil. En Libre es además la única forma de quitar una:
-                        el clic izquierdo añade al recorrido y no puede hacer las
-                        dos cosas. */}
-                    {menuNota && (
-                        <MenuContextualAccesible
-                            x={menuNota.x}
-                            y={menuNota.y}
-                            titulo={menuNota.nombre}
-                            onCerrar={() => setMenuNota(null)}
-                            opciones={[
-                                {
-                                    label: "Escucharla",
-                                    hacer: () => playSingleNoteAudio(menuNota.s, menuNota.f),
-                                    ayuda: "Suena sin tocar el recorrido"
-                                },
-                                {
-                                    label: menuNota.enRecorrido ? "Sacar del recorrido" : "Añadir al recorrido",
-                                    hacer: () => menuNota.enRecorrido
-                                        ? alternarEnRecorrido(menuNota.s, menuNota.f)
-                                        : anadirAlRecorrido(menuNota.s, menuNota.f),
-                                    ayuda: menuNota.enRecorrido
-                                        ? "Deja de tocarse, pero la nota sigue dibujada"
-                                        : "Se añade al final del orden"
-                                },
-                                {
-                                    label: "Quitar la nota",
-                                    hacer: () => quitarNotaLibre(menuNota.s, menuNota.f),
-                                    ayuda: "Se va del dibujo y del recorrido",
-                                    desactivada: appMode !== "free",
-                                    estilo: { color: 'var(--k-danger)' }
-                                },
-                                {
-                                    label: "Reiniciar el recorrido",
-                                    hacer: () => reiniciarRecorrido(),
-                                    ayuda: "Vuelve al orden automático"
-                                }
-                            ]}
-                        />
-                    )}
-
 
                     {guardando && (
                         <PanelGuardarAcorde
@@ -5478,13 +5415,13 @@
                             isPlayingExercise && { id: "ejercicio", nombre: "ejercicio", texto: `Ejercicio «${exercise.title || "sin título"}»`,
                                 pausado: audioPausado, onPausa: alternarPausa, onParar: () => { stopExercise(); reanudarAudio(); } },
                             // 0.16: la banda, con su pausa y su stop.
-                            banda.sonando && appView !== "banda" && { id: "banda", nombre: "banda", color: "#E0446A", texto: `Banda · ${banda.prog.nombre} · ${banda.est.nombre} · ${banda.config.tempo} bpm`,
+                            banda.sonando && appView !== "banda" && { id: "banda", nombre: "banda", color: "var(--seccion-banda)", texto: `Banda · ${banda.prog.nombre} · ${banda.est.nombre} · ${banda.config.tempo} bpm`,
                                 pausado: bandaPausado, onPausa: () => pausarReloj(window.__kharoBanda, bandaPausado, setBandaPausado), onParar: banda.parar },
                             // 0.13: el drone y el metrónomo salen siempre, cada uno con lo suyo.
-                            drone.sonando && { id: "drone", nombre: "drone", color: "#3DBE8B", texto: `Drone · ${nombreDrone(drone.config).nombre}`,
+                            drone.sonando && { id: "drone", nombre: "drone", color: "var(--seccion-drone)", texto: `Drone · ${nombreDrone(drone.config).nombre}`,
                                 pausado: dronePausado, onPausa: () => pausarReloj(window.__kharoDrone, dronePausado, setDronePausado), onParar: drone.parar },
                             metro.sonando && {
-                                id: "metronomo", nombre: "metrónomo", color: "#E5654B",
+                                id: "metronomo", nombre: "metrónomo", color: "var(--seccion-metronomo)",
                                 texto: `Metrónomo · ${metro.config.bpm} bpm · ${metro.config.num}/${metro.config.den} · ${figuraMetro(metro.config.figura).nombre}`,
                                 pausado: metroPausado, onPausa: () => pausarReloj(window.__kharoMetronomo, metroPausado, setMetroPausado), onParar: metro.parar
                             }
@@ -5504,22 +5441,9 @@
 
                     {/* --- NOTIFICATION TOAST BAR --- */}
                     {toast.show && (
-                        <div
-                            style={{backgroundColor:'var(--k-surface-raised)', border:'1px solid var(--k-border)', boxShadow:'var(--k-shadow-inset), var(--k-shadow-float)'}}
-                            role="status"
-                            aria-live="polite"
-                            class={"k2-aviso fixed bottom-5 right-5 z-50 k-ink px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2.5" + (toast.accion ? "" : " k2-aviso--rebote")}
-                        >
-                            <span class="w-2 h-2 rounded-full shrink-0" style={{backgroundColor:'var(--k-highlight)'}}></span>
-                            <span class="k-text-sm font-semibold">{toast.message}</span>
-                            {toast.accion && (
-                                <button
-                                    onClick={pulsarAccionDelToast}
-                                    class="k-btn k-btn--outline k-text-sm px-3 py-1.5 ml-1 shrink-0"
-                                >
-                                    {toast.accion.texto}
-                                </button>
-                            )}
+                        <div role="status" aria-live="polite" class="ks-aviso ks-aviso--flota">
+                            <span>{toast.message}</span>
+                            {toast.accion && <KsBoton tam="compacto" onClick={pulsarAccionDelToast}>{toast.accion.texto}</KsBoton>}
                         </div>
                     )}
 
