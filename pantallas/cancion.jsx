@@ -4510,7 +4510,7 @@
                 const pitch = (((afinacionMidi[pos.s] + abs) % 12) + 12) % 12;
                 return {
                     etiqueta: NOTE_NAMES[pitch],
-                    grado: paso.root !== null && paso.root !== undefined ? INTERVAL_DEGREES[(pitch - paso.root + 12) % 12] : null
+                    grado: paso.root !== null && paso.root !== undefined ? (paso.tipo === "arpegio" ? gradoDeArpegio(paso.presetId, (pitch - paso.root + 12) % 12) : INTERVAL_DEGREES[(pitch - paso.root + 12) % 12]) : null
                 };
             };
             // Una cuerda al aire es el traste 0, y sólo existe si la ventana empieza en el 1.
@@ -4939,8 +4939,7 @@
 
                                 {exercise.pasos.length === 0 ? (
                                     <p class="k2-intro">
-                                        Aquí se guardan los pasos de tu ejercicio. Nadie nace con callos: ve a Escalas, Arpegios o Libre,
-                                        monta la digitación con su recorrido y toca «Mandar a Ejercicios».
+                                        Este ejercicio no tiene pasos.
                                     </p>
                                 ) : (
                                     <ol class="k2-pasos">

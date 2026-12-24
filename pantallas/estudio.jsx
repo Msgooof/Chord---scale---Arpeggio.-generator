@@ -5,45 +5,40 @@
          * los cuadritos, su lista y debajo un bloque por cosa. El mástil, la
          * pedalera y todo el estado siguen en taller.jsx.
          *
-         *   Acordes   siete letras y cinco tipos: pone la forma en el mástil
          *   Escalas   las familias, sus grados y las tríadas que salen de ella
-         *   Arpegios  tríadas, suspendidas y séptimas, y sus grados
-         *   Libre     las notas que has puesto
+         *   Arpegios  de la tríada a la trecena, y sus grados
+         *   Acordes y Libre no llevan columna: solo el mástil
          * ===================================================================== */
 
-        /* Las formas abiertas de siempre, de la 6.ª a la 1.ª cuerda. −1 no se
-         * toca y 0 va al aire. `cejilla`: [traste, desde la cuerda, hasta]. */
-        const TIPOS_FORMA = [
-            { id: "", nombre: "Mayor" },
-            { id: "m", nombre: "Menor" },
-            { id: "7", nombre: "Séptima" },
-            { id: "maj7", nombre: "Séptima mayor" },
-            { id: "m7", nombre: "Menor séptima" }
-        ];
-        const LETRAS_FORMA = ["C", "D", "E", "F", "G", "A", "B"];
-        const FORMAS_ACORDE = {
-            "C": [-1, 3, 2, 0, 1, 0], "Cm": [-1, 3, 5, 5, 4, 3], "C7": [-1, 3, 2, 3, 1, 0], "Cmaj7": [-1, 3, 2, 0, 0, 0], "Cm7": [-1, 3, 5, 3, 4, 3],
-            "D": [-1, -1, 0, 2, 3, 2], "Dm": [-1, -1, 0, 2, 3, 1], "D7": [-1, -1, 0, 2, 1, 2], "Dmaj7": [-1, -1, 0, 2, 2, 2], "Dm7": [-1, -1, 0, 2, 1, 1],
-            "E": [0, 2, 2, 1, 0, 0], "Em": [0, 2, 2, 0, 0, 0], "E7": [0, 2, 0, 1, 0, 0], "Emaj7": [0, 2, 1, 1, 0, 0], "Em7": [0, 2, 0, 0, 0, 0],
-            "F": [1, 3, 3, 2, 1, 1], "Fm": [1, 3, 3, 1, 1, 1], "F7": [1, 3, 1, 2, 1, 1], "Fmaj7": [-1, -1, 3, 2, 1, 0], "Fm7": [1, 3, 1, 1, 1, 1],
-            "G": [3, 2, 0, 0, 0, 3], "Gm": [3, 5, 5, 3, 3, 3], "G7": [3, 2, 0, 0, 0, 1], "Gmaj7": [3, 2, 0, 0, 0, 2], "Gm7": [3, 5, 3, 3, 3, 3],
-            "A": [-1, 0, 2, 2, 2, 0], "Am": [-1, 0, 2, 2, 1, 0], "A7": [-1, 0, 2, 0, 2, 0], "Amaj7": [-1, 0, 2, 1, 2, 0], "Am7": [-1, 0, 2, 0, 1, 0],
-            "B": [-1, 2, 4, 4, 4, 2], "Bm": [-1, 2, 4, 4, 3, 2], "B7": [-1, 2, 1, 2, 0, 2], "Bmaj7": [-1, 2, 4, 3, 4, 2], "Bm7": [-1, 2, 0, 2, 0, 2]
+        /* El instrumento, tumbado: el mástil a la izquierda y el cuerpo a la
+         * derecha. Una silueta por familia y una clavija por cuerda. */
+        const SILUETAS = {
+            uke: { x: 44, cuerpo: "M62 19C62 12 69 10 74 12C78 13.500 80 12 84 10C93 6 103 11 103 20C103 29 93 34 84 30C80 28 78 26.500 74 28C69 30 62 28 62 21Z", boca: [77, 20, 4], puente: 92 },
+            acustica: { x: 26, cuerpo: "M62 19C62 9 70 6 76 9C80 11 82 10 86 7C97 0 112 7 112 20C112 33 97 40 86 33C82 30 80 29 76 31C70 34 62 31 62 21Z", boca: [79, 20, 5], puente: 97 },
+            electrica: { x: 24, cuerpo: "M74 16C70 12 64 8 61 4C68 1 76 7 82 7C90 7 95 3 103 5C113 8 115 32 105 36C96 39 90 33 82 33C76 33 72 37 66 34C68 30 72 27 74 24Z", pastillas: [82, 91], puente: 101 },
+            bajo: { x: 12, cuerpo: "M76 16C70 13 60 9 56 4C64 0 76 7 83 7C91 7 97 5 104 8C114 13 113 31 104 35C96 38 90 33 83 33C77 33 74 38 68 35C70 31 74 27 76 24Z", pastillas: [90], puente: 102 }
         };
-        const CEJILLAS_FORMA = {
-            "Cm": [3, 1, 5], "Cm7": [3, 1, 5], "F": [1, 0, 5], "Fm": [1, 0, 5], "F7": [1, 0, 5], "Fm7": [1, 0, 5],
-            "Gm": [3, 0, 5], "Gm7": [3, 0, 5], "B": [2, 1, 5], "Bm": [2, 1, 5], "Bmaj7": [2, 1, 5]
-        };
-        /* Una forma como la guarda el mástil: puntos, cejilla y cuerdas. */
-        const formaAlMastil = (id) => {
-            const f = FORMAS_ACORDE[id], cj = CEJILLAS_FORMA[id];
-            const bajoCejilla = (t, s) => !!cj && t === cj[0] && s >= cj[1] && s <= cj[2];
-            return {
-                dots: f.map((t, s) => ({ s, f: t, finger: "" })).filter(d => d.f > 0 && !bajoCejilla(d.f, d.s)),
-                barres: cj ? [{ fret: cj[0], fromString: cj[1], toString: cj[2], finger: "" }] : [],
-                stringStates: f.map(t => (t < 0 ? "muted" : t === 0 ? "open" : "none"))
-            };
-        };
+        function IconoInstrumento({ id }) {
+            const cuerdas = INSTRUMENTS[id].strings;
+            const q = SILUETAS[id.startsWith("uke") ? "uke" : id.startsWith("bass") ? "bajo" : cuerdas > 6 ? "electrica" : "acustica"];
+            const enLinea = !!q.pastillas, porLado = enLinea ? cuerdas : cuerdas / 2;
+            const largo = enLinea ? cuerdas * 3.6 + 2 : porLado * 4.4 + 2;
+            const clavija = (i, arriba) => <circle key={`${i}${arriba}`} cx={q.x - 2.4 - i * (enLinea ? 3.6 : 4.4)} cy={arriba ? 13.4 : 26.6} r="1.5" />;
+            return (
+                <svg class="taller-instrumento__icono" viewBox={`${id.startsWith("uke") ? 5 : enLinea ? -8 : 0} 0 124 40`} aria-hidden="true">
+                    <path d={q.cuerpo} />
+                    <rect x={q.x} y="17.600" width={(q.boca ? q.boca[0] : q.pastillas[0]) - q.x} height="4.800" />
+                    <path d={`M${q.x} 17L${q.x - largo} 15.500V24.500L${q.x} 23Z`} />
+                    {Array.from({ length: porLado }, (_, i) => clavija(i, true))}
+                    {!enLinea && Array.from({ length: porLado }, (_, i) => clavija(i, false))}
+                    <g class="taller-instrumento__hueco">
+                        {q.boca && <circle cx={q.boca[0]} cy={q.boca[1]} r={q.boca[2]} />}
+                        {(q.pastillas || []).map(x => <rect key={x} x={x} y="14" width="3" height="12" />)}
+                        <rect x={q.puente} y="15" width="2.400" height="10" />
+                    </g>
+                </svg>
+            );
+        }
 
         /* El dibujo de una fórmula: sus notas en el reloj de doce, unidas. */
         const puntoReloj = (iv, r, c) => { const a = iv / 6 * Math.PI; return [c + r * Math.sin(a), c - r * Math.cos(a)]; };
@@ -83,29 +78,27 @@
 
         /* La columna entera. `cuadros` y `secciones` son datos; los bloques de
          * debajo salen según lo que traiga cada modo. */
-        function ColumnaEstudio({ titulo, cuadros, cuadro, onCuadro, secciones, elegido, onElegir, ayuda, grados, notas, triadas }) {
+        function ColumnaEstudio({ titulo, cuadros, cuadro, onCuadro, secciones, elegido, onElegir, grados, triadas }) {
             const [abierta, setAbierta] = useState(false);
             let k = 0;
             return (
                 <React.Fragment>
-                    {cuadros && (
-                        <nav class={`ej-tira es-tira${cuadros[0].intervalos ? " es-tira--formula" : ""}`} style={{ "--n": cuadros.length }} aria-label={titulo}>
+                        <nav class={`ej-tira es-tira es-tira--formula es-tira--${cuadros.length}`} style={{ "--n": cuadros.length }} aria-label={titulo}>
                             {cuadros.map((q, n) => (
                                 <button key={q.id} type="button" aria-pressed={q.id === cuadro} aria-label={q.nombre} title={q.nombre} style={{ "--k": n }} onClick={() => onCuadro(q.id)}>
-                                    {q.intervalos && <IconoFormula intervalos={q.intervalos} />}
+                                    <IconoFormula intervalos={q.intervalos} />
                                     <span>{q.corto || q.nombre}</span>
                                 </button>
                             ))}
                         </nav>
-                    )}
-                    <aside class={`ej-lista es-lista${cuadros ? "" : " es-lista--sola"}${abierta ? " ej-lista--abierta" : ""}`} aria-label={titulo}>
+                    <aside class={`ej-lista es-lista${abierta ? " ej-lista--abierta" : ""}`} aria-label={titulo}>
                         <button type="button" class="ej-lista__cab" aria-expanded={abierta} onClick={() => setAbierta(x => !x)}>
                             <span class="ks-titulo"><span key={titulo}>{titulo}</span></span>
                             <small />
                         </button>
                         <div class="ej-lista__cuerpo">
                             <div class="ej-lista__items">
-                                {(secciones || []).map(s => (
+                                {secciones.map(s => (
                                     <section key={s.nombre || "lista"} role="group" aria-label={s.nombre || titulo}>
                                         {s.nombre && <h3 style={{ "--k": k }}>{s.nombre}</h3>}
                                         {s.items.map(it => (
@@ -116,22 +109,6 @@
                                         ))}
                                     </section>
                                 ))}
-                                {ayuda && <p class="es-ayuda">{ayuda}</p>}
-
-                                {notas && notas.length > 0 && (
-                                    <section class="es-bloque es-notas" aria-label="Notas">
-                                        <h3 class="ks-titulo">Notas</h3>
-                                        <div style={{ "--n": notas.length }}>
-                                            {notas.map((n, i) => (
-                                                <span key={i} class={n.nota ? "" : "es-notas__nada"} title={n.titulo}>
-                                                    <i style={n.color ? { background: n.color, color: n.tinta } : undefined}>{n.nota || <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>}</i>
-                                                    <small>{n.grado || " "}</small>
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </section>
-                                )}
-
                                 {grados && grados.length > 0 && (
                                     <section class="es-bloque es-grados" aria-label="Grados">
                                         <h3 class="ks-titulo">Grados</h3>
@@ -145,18 +122,17 @@
                                         <div>
                                             {triadas.lista.map((g, i) => (
                                                 <button key={g.grado} type="button" aria-pressed={triadas.fijada === g.grado} style={{ "--t": g.color, "--tt": g.tinta, "--k": i }}
-                                                        title={`${g.romano} · ${g.triada}. Clic derecho o mantenla pulsada: abrirla en Arpegios o mandarla a Ejercicios`}
+                                                        title={`${g.romano} · ${g.triada}`}
                                                         onMouseEnter={() => triadas.onSenalar(g.grado)}
                                                         onClick={() => triadas.onFijar(g.grado)}
-                                                        onContextMenu={(e) => { e.preventDefault(); triadas.onMenu(g.grado, e.clientX, e.clientY); }}
-                                                        {...triadas.pulsacion(g.grado)}>
+                                                        >
                                                     <b>{g.romano}</b><span>{g.triada}</span>
                                                 </button>
                                             ))}
                                             <button type="button" aria-pressed={triadas.todas} style={{ "--k": 7 }} onClick={triadas.onTodas}><span>todas</span></button>
                                         </div>
                                         {triadas.fijada !== null && (
-                                            <KsBoton className="es-mandar" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); triadas.onMenu(triadas.fijada, r.right + 6, r.bottom - 150); }}>usar esta tríada…</KsBoton>
+                                            <KsBoton className="es-mandar" onClick={triadas.onAbrir}>abrir en Arpegios</KsBoton>
                                         )}
                                     </section>
                                 )}

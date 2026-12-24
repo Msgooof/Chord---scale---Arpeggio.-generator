@@ -10,7 +10,6 @@
 
 /* --- Los cuadritos --- */
 .es-tira { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.es-tira button { height: 52px; font: 400 24px/1 var(--k-font-title); padding-top: 4px; }
 .es-tira--formula button { height: 60px; padding: 0; align-content: center; gap: 5px; font: 600 14px/1 var(--k-font-ui); }
 .es-ico { width: 30px; height: 30px; overflow: visible; }
 .es-ico polygon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; transform-origin: 14px 14px; transition: transform 340ms var(--mv-rebote); }
@@ -18,18 +17,16 @@
 .es-tira button:hover .es-ico polygon { transform: rotate(30deg); }
 
 /* --- La lista y sus bloques --- */
-.es-lista--sola { grid-row: 1 / 3 !important; }
 .es-it { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 10px 12px 8px; font-size: 16px; }
 .es-it:hover { padding-left: 18px; }
 .es-it small { font: 600 14px/1 var(--k-font-ui); opacity: .72; }
 .es-it.ej-it--on { background: var(--c); }
 .es-it.ej-it--on small { opacity: 1; }
-.es-ayuda { margin: 8px 12px 0; font-size: 14px; line-height: 1.35; color: var(--k-text-muted); }
 .es-bloque { margin-top: 14px; animation: ej-casc 260ms var(--mv-panel) 80ms backwards; }
 .ej-lista__items .es-bloque > .ks-titulo { margin: 0; padding: 0; color: inherit; font: 400 19px/1.05 var(--k-font-title); animation: none; }
 
-/* Los grados y las notas llevan los colores del diagrama: en su mismo papel. */
-.es-grados, .es-notas { padding: 12px; background: var(--blanco); color: var(--tinta); }
+/* Los grados llevan los colores del diagrama: en su mismo papel. */
+.es-grados { padding: 12px; background: var(--blanco); color: var(--tinta); }
 .es-reloj { display: block; width: 100%; max-width: 232px; margin: 2px auto 0; text-anchor: middle; font: 700 13px var(--k-font-ui); }
 .es-reloj__aro { fill: none; stroke: color-mix(in srgb, var(--tinta) 22%, var(--blanco)); stroke-width: 1.5; }
 .es-reloj__forma { fill: color-mix(in srgb, var(--tinta) 7%, var(--blanco)); stroke: var(--tinta); stroke-width: 1.5; stroke-linejoin: round; animation: es-forma 420ms var(--mv-rebote); transform-origin: 108px 108px; }
@@ -37,12 +34,6 @@
 .es-reloj__grado { fill: var(--tinta); font-size: 15px; }
 .es-reloj__nota circle { transform-box: fill-box; transform-origin: center; animation: k7-brota 300ms var(--mv-rebote) calc(var(--k) * 26ms) backwards; }
 @keyframes es-forma { from { transform: rotate(-30deg) scale(.7); } }
-.es-notas > div { display: grid; grid-template-columns: repeat(min(var(--n), 7), minmax(0, 1fr)); gap: 8px 3px; margin-top: 10px; }
-.es-notas span { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; justify-items: center; gap: 5px; }
-.es-notas i { display: grid; place-items: center; width: 100%; max-width: 32px; aspect-ratio: 1; border-radius: 50%; background: var(--tinta); color: var(--blanco); font: 700 14px/1 var(--k-font-ui); }
-.es-notas .es-notas__nada i { background: transparent; color: var(--tinta); }
-.es-notas__nada svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; }
-.es-notas small { font: 600 14px/1 var(--k-font-ui); }
 
 /* Las tríadas: cada una con el color de su mancha en el mástil. */
 .es-triadas > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
@@ -95,7 +86,15 @@
 
 /* --- La pedalera: dos columnas si caben --- */
 .estudio .taller-pedalera { container-type: inline-size; }
-.estudio .taller-tocar .ks-tonica { flex: none; }
+.estudio .taller-tocar { justify-content: center; }
+.estudio .taller-tocar .ks-tonica { flex: none; width: 132px; height: 132px; }
+
+/* El instrumento: su dibujo encima del nombre, en la misma pantalla. */
+.taller-afinador .taller-instrumento .ks-lcd { height: 78px; }
+.taller-instrumento__dato { display: grid; justify-items: center; gap: 3px; animation: ks-funde 200ms; }
+.taller-instrumento__icono { width: 136px; max-width: 100%; height: 44px; fill: currentColor; animation: es-llega 320ms var(--mv-rebote); }
+.taller-instrumento__hueco { fill: var(--app-lcd-fondo); }
+@keyframes es-llega { from { transform: translateX(-22px) rotate(-5deg); } }
 @container (max-width: 399px) { .estudio .taller-pedales { grid-template-columns: minmax(0, 1fr); } }
 
 /* --- Lo que se hace con el diagrama, en la franja del logo --- */
@@ -129,9 +128,7 @@
 /* --- El teléfono: todo corre junto; el diagrama, entero --- */
 @media (max-width: 767px) {
     .estudio .ej-tira { display: grid; }
-    .es-tira button { height: 48px; }
     .es-tira--formula button { height: 58px; }
-    .es-lista--sola { grid-row: auto !important; }
     .es-pag { margin-top: 2px; }
     .es-pag .ej-cab { grid-template-columns: minmax(0, 1fr) auto auto auto; }
     .es-barra p { font-size: 14px; }
@@ -148,28 +145,29 @@
     .estudio .ej { grid-template-columns: 184px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; }
     .estudio .ej > .ej-pag { grid-area: 1 / 2 / 3 / 3; margin: 0; gap: 4px; }
     .estudio .ej > .ej-lista { grid-area: 2 / 1; max-height: none; min-height: 0; overflow-y: auto; }
-    .estudio .ej > .es-lista--sola { grid-area: 1 / 1 / 3 / 2 !important; }
     .estudio .ej-lista__cab { cursor: default; }
     .estudio .ej-lista__cab small::after { content: none; }
     .estudio .ej-lista__cuerpo { display: flex; }
     .estudio .ej-lista__items { overflow: visible; }
     .estudio .es-tira { display: grid; }
-    .es-tira button, .es-tira--formula button { height: 32px; }
-    .es-tira button { font-size: 18px; }
+    .es-tira--formula button { height: 32px; }
     .es-tira .es-ico { display: none; }
     .es-pag .ej-cab { min-height: 60px; padding: 4px 12px; }
     .es-pag .ej-play { width: 52px; height: 52px; gap: 0; font-size: 12px; }
     .es-pag .ej-play b { font-size: 18px; }
     .es-mesa { height: 300px; }
 }
-/* Los cinco cuadritos de Escalas también caen 3 + 2 en la columna estrecha. */
+/* Los cuadritos: seis caen 3 + 3 y cinco, 3 + 2. En el teléfono de pie, cinco van en una fila. */
+.es-tira--6 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 @media (min-width: 768px) {
-    .es-tira--formula[style*="--n: 5"], .es-tira--formula[style*="--n:5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .es-tira--formula > button:nth-child(-n+3):nth-last-child(n+3) { grid-column: span 2; }
-    .es-tira--formula > button:nth-child(n+4) { grid-column: span 3; }
-    .es-tira--formula > button:first-child:nth-last-child(3), .es-tira--formula > button:first-child:nth-last-child(3) ~ button { grid-column: auto; }
+    .es-tira--5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .es-tira--5 > button { grid-column: span 2; }
+    .es-tira--5 > button:nth-child(n+4) { grid-column: span 3; }
 }
+/* Acordes y Libre: sin columna, la hoja a todo lo ancho. */
+.estudio .es-sola { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.estudio .es-sola > .ej-pag { grid-area: 1 / 1; }
 @media (prefers-reduced-motion: reduce) {
-    .es-reloj__forma, .es-reloj__nota circle, .es-bloque, .es-barra p span { animation: none; }
+    .taller-instrumento__icono, .taller-instrumento__dato, .es-reloj__forma, .es-reloj__nota circle, .es-bloque, .es-barra p span { animation: none; }
     .es-ico polygon, .es-tira button:hover .es-ico polygon { transition: none; transform: none; }
 }

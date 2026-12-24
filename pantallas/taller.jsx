@@ -260,6 +260,8 @@
 
             // --- AUDIO INTERACTIVO Y ANIMACIÓN ---
             const [isPlayingSequence, setIsPlayingSequence] = useState(false);
+            const [pausaEn, setPausaEn] = useState(null);   // la nota por la que sigue tras la pausa
+            const toqueRef = useRef(null);
             /* Tempo en NEGRAS. Antes esto guardaba milisegundos entre notas,
              * así que subir el control retrasaba la música: al revés de lo que
              * dice cualquier metrónomo. Las secuencias suenan en corcheas. */
@@ -369,7 +371,6 @@
             /* Las tríadas de la tonalidad, dibujadas sobre la escala. `null`
              * en `gradoTriada` = ninguna señalada, y entonces se ven las siete
              * a la vez: el punto es ver cómo se solapan. */
-            const [letraForma, setLetraForma] = useState(null);     // Acordes: la letra abierta en la columna
             const [scaleTriads, setScaleTriads] = useState(false);
             /* Dos estados y no uno: `gradoTriada` es lo que se está viendo
              * AHORA —cambia con el ratón por encima— y `gradoFijado` es lo que
@@ -377,7 +378,6 @@
              * fijado, no a nada. */
             const [gradoTriada, setGradoTriada] = useState(null);
             const [gradoFijado, setGradoFijado] = useState(null);
-            const [menuTriada, setMenuTriada] = useState(null);   // { grado, x, y } en píxeles de pantalla
 
             /* Modo libre: el mástil entero pasa a ser pulsable y el recorrido lo
              * escribes tú, nota a nota, sin tener que elegir entre lo que
@@ -389,7 +389,7 @@
             const [guiaEscala, setGuiaEscala] = useState(false);
 
             /* El menú de clic derecho de una nota del mástil. Mismo trato que
-             * `menuFlecha` y `menuTriada`: coordenadas de pantalla, porque es
+             * `menuFlecha`: coordenadas de pantalla, porque es
              * donde ocurrió el clic. */
             const [menuNota, setMenuNota] = useState(null);
 
@@ -458,7 +458,6 @@
                 return i < 0 ? 0 : i;
             });
             const [nombreCanal, setNombreCanal] = useState(null); // null = no se está guardando
-            const [menuTipoTocar, setMenuTipoTocar] = useState(null);   // 0.9: la lista de escalas/arpegios
             useEffect(() => {
                 try { localStorage.setItem(CLAVE_CANALES, JSON.stringify(canales)); } catch (e) {}
             }, [canales]);
@@ -637,15 +636,14 @@
                  * también sale de él, y el rótulo del lienzo lo promete. Antes
                  * la guarda era sólo «hay un menú abierto», así que con el modo
                  * puesto y ningún menú no había nadie escuchando la tecla. */
-                if (!menuFlecha && menuTriada === null && !menuNota && !modoAMano) return;
+                if (!menuFlecha && !menuNota && !modoAMano) return;
                 const alPulsar = (e) => {
                     if (e.key !== "Escape") return;
                     /* Un Esc cierra UNA cosa, la de más arriba: si hay un menú
                      * abierto cierra el menú y deja el modo, que es lo que
                      * espera quien acaba de abrirlo por error. */
-                    if (menuFlecha || menuTriada !== null || menuNota) {
+                    if (menuFlecha || menuNota) {
                         setMenuFlecha(null);
-                        setMenuTriada(null);
                         setMenuNota(null);
                         return;
                     }
@@ -653,7 +651,7 @@
                 };
                 window.addEventListener("keydown", alPulsar);
                 return () => window.removeEventListener("keydown", alPulsar);
-            }, [menuFlecha, menuTriada, menuNota, modoAMano]);
+            }, [menuFlecha, menuNota, modoAMano]);
 
             /* Y se cierran al cambiar de apartado o de modo. Los tres se pintan
              * fuera de la rama del estudio —son capas sobre toda la ventana— así
@@ -661,7 +659,6 @@
              * flotando, con su backdrop tragándose los clics. */
             useEffect(() => {
                 setMenuFlecha(null);
-                setMenuTriada(null);
                 setMenuNota(null);
             }, [appView, appMode]);
 
@@ -2718,106 +2715,6 @@
                 showToast(`${g.romano} · ${g.triada}, ahora como arpegio`);
             };
 
-            /* Mandar una tríada a Ejercicios.
-             *
-             * Hay DOS cosas que se pueden querer mandar, y no son la misma:
-             *
-             *   TODO EL GRADO     las notas de ese grado en toda la ventana. Es
-             *                     el mapa: sirve para recorrer el mástil.
-             *   UNA AGRUPACIÓN    las notas de UNA de las manchas, la forma
-             *                     compacta que cabe en la mano. Es la posición:
-             *                     sirve para tocarla.
-             *
-             * Mandando siempre el grado entero salía el dibujo de la escala, que
-             * no es lo que se ve cuando miras una envolvente. Por eso el menú
-             * ofrece las dos, y una entrada por cada agrupación.
-             *
-             * Si el grado no forma ninguna de las cuatro tríadas que la app
-             * dibuja, el paso se guarda como LIBRE en vez de mentir con un
-             * preset que no es: un paso libre no promete fórmula ninguna.
-             */
-            const pasoDeTriada = (g, posiciones, sufijo) => {
-                const notas = posiciones.map(p => ({
-                    s: p.s,
-                    f: p.f,
-                    midi: p.f === 0
-                        ? stringBaseMIDI(p.s)
-                        : fretToMidi(stringBaseMIDI(p.s), startingFret, p.f)
-                }));
-                const recorrido = window.KharoTheory.buildNotePath(notas, pathCriterio, opcionesDelRecorrido());
-                const preset = window.KharoTheory.presetArpegioParaTriada(g.relativos);
-                // El índice del grado ENTRE LOS VISIBLES, que es como colorea
-                // el estudio. Antes se usaba `grado - 1` y no siempre coincidía.
-                const gi = Math.max(0, triadasVisibles.findIndex(x => x.grado === g.grado));
-
-                const paso = Song.createExerciseStep({
-                    tipo: preset ? "arpegio" : "libre",
-                    nombre: `${g.romano} · ${g.triada}${sufijo ? " " + sufijo : ""}`,
-                    instrument, tuning, tuningMidi,
-                    startingFret, numFrets,
-                    root: preset ? g.raizPitch : null,
-                    presetId: preset,
-                    path: recorrido,
-                    sweep: arpSweep,
-                    /* El color del grado, para que la ficha se dibuje con la
-                     * misma mancha que estabas mirando. `triadasVisibles` va en
-                     * orden de grado, así que el índice es `grado - 1`. */
-                    envolvente: { color: DEFAULT_STYLE.triadRingColors[gi % DEFAULT_STYLE.triadRingColors.length] }
-                });
-                /* La escena: TODA la escala de la ventana, con lo que no es de
-                 * la tríada apagado, para ver adónde se puede ir desde ella. Lo
-                 * que suena sigue siendo sólo la tríada (`path`). */
-                return {
-                    ...paso,
-                    escena: escenaDelEstudio({
-                        resaltar: new Set(posiciones.map(p => `${p.s}-${p.f}`)),
-                        envolventes: [{ color: gi, opacidad: 0.36, zonas: zonasDeUnGrado(posiciones) }],
-                        recorrido: null
-                    })
-                };
-            };
-
-            // Cómo se llama una agrupación: por los trastes REALES que ocupa,
-            // que es como se busca una posición en el mástil.
-            const nombreDeZona = (zona) => {
-                const abs = zona.map(p => startingFret + p.f - 1);
-                const desde = Math.min(...abs);
-                const hasta = Math.max(...abs);
-                return desde === hasta ? `(traste ${desde})` : `(trastes ${desde}-${hasta})`;
-            };
-
-            const mandarTriadaAEjercicio = (g, posiciones, sufijo) => {
-                if (!g || posiciones.length === 0) {
-                    showToast("Ese grado no cae en la ventana que se está viendo");
-                    return;
-                }
-                const paso = pasoDeTriada(g, posiciones, sufijo);
-                setExercise(prev => ({ ...prev, pasos: [...prev.pasos, paso] }));
-                setGradoTriada(null);
-                setGradoFijado(null);
-                setEjPestana("fichas"); setAppView("exercise");
-                setOpenPanel(null);
-                showToast(`«${paso.nombre}» añadido al ejercicio · ${paso.path.length} notas`);
-            };
-
-            /* Cada agrupación como un paso propio. Es la forma natural de
-             * estudiar un acorde por todo el mástil: la misma tríada, posición
-             * por posición, una detrás de otra. */
-            const mandarCadaAgrupacion = (g) => {
-                const zonas = zonasDeUnGrado(g.posiciones);
-                if (zonas.length === 0) {
-                    showToast("Ese grado no forma ninguna agrupación en esta ventana");
-                    return;
-                }
-                const pasos = zonas.map(z => pasoDeTriada(g, z, nombreDeZona(z)));
-                setExercise(prev => ({ ...prev, pasos: [...prev.pasos, ...pasos] }));
-                setGradoTriada(null);
-                setGradoFijado(null);
-                setEjPestana("fichas"); setAppView("exercise");
-                setOpenPanel(null);
-                showToast(`${pasos.length} ${pasos.length === 1 ? "agrupación añadida" : "agrupaciones añadidas"} al ejercicio`);
-            };
-
             const generateArpeggioRenderDots = () => {
                 if (appMode !== "arpeggio") return [];
                 const arpeggioDots = [];
@@ -2834,14 +2731,14 @@
                             const isRoot = relativeSemi === 0;
                             const label = scaleDisplayMode === "note" 
                                 ? NOTE_NAMES[notePitch] 
-                                : INTERVAL_DEGREES[relativeSemi];
+                                : gradoDeArpegio(arpeggioType, relativeSemi);
 
                             arpeggioDots.push({
                                 s: s,
                                 f: f,
                                 isRoot: isRoot,
                                 label: label,
-                                degreeStr: INTERVAL_DEGREES[relativeSemi]
+                                degreeStr: gradoDeArpegio(arpeggioType, relativeSemi)
                             });
                         }
                     }
@@ -2988,8 +2885,8 @@
                         s: pos.s,
                         f: pos.absFret - startingFret + 1,
                         isRoot: relativeSemi === 0,
-                        label: scaleDisplayMode === "note" ? NOTE_NAMES[notePitch] : INTERVAL_DEGREES[relativeSemi],
-                        degreeStr: INTERVAL_DEGREES[relativeSemi]
+                        label: scaleDisplayMode === "note" ? NOTE_NAMES[notePitch] : gradoDeArpegio(arpeggioType, relativeSemi),
+                        degreeStr: gradoDeArpegio(arpeggioType, relativeSemi)
                     };
                 });
 
@@ -3004,8 +2901,8 @@
                          * Antes ponía «T» y punto, así que en modo Notas
                          * escondía justo la información que se había pedido.
                          * Que es de tapping se ve por el aro a trazos. */
-                        label: scaleDisplayMode === "note" ? NOTE_NAMES[notePitch] : INTERVAL_DEGREES[relativeSemi],
-                        degreeStr: INTERVAL_DEGREES[relativeSemi],
+                        label: scaleDisplayMode === "note" ? NOTE_NAMES[notePitch] : gradoDeArpegio(arpeggioType, relativeSemi),
+                        degreeStr: gradoDeArpegio(arpeggioType, relativeSemi),
                         tap: true
                     });
                 }
@@ -3100,13 +2997,13 @@
                         const isRoot = relativeSemi === 0;
                         const label = scaleDisplayMode === "note" 
                             ? NOTE_NAMES[baseSemi] 
-                            : INTERVAL_DEGREES[relativeSemi];
+                            : gradoDeArpegio(arpeggioType, relativeSemi);
 
                         openNotes.push({
                             s: s,
                             isRoot: isRoot,
                             label: label,
-                            degreeStr: INTERVAL_DEGREES[relativeSemi]
+                            degreeStr: gradoDeArpegio(arpeggioType, relativeSemi)
                         });
                     }
                 }
@@ -3632,87 +3529,6 @@
                 aplicarAlRecorrido(base, base.slice().reverse());
             };
 
-            /* --- EL ATAJO: del mástil a un ejercicio ----------------------
-             * Hace una foto de la digitación con su recorrido y la mete como un
-             * paso más. Es aquí donde se monta la digitación, así que obligar a
-             * rehacerla en el otro apartado sería pedirla dos veces.
-             * -------------------------------------------------------------- */
-            /* 0.2: el paso se fabrica aquí y se manda donde diga el diálogo
-             * «¿Adónde va?» (confirmarMandar). */
-            const crearPasoDelMastil = (nombre) => {
-                // Con una tríada fijada en Escalas, lo que se manda es ESA tríada.
-                const triada = triadaFijada();
-                if (triada && triada.posiciones.length === 0) {
-                    showToast("Esa tríada no cae en la ventana que se está viendo");
-                    return null;
-                }
-                if (triada) return { ...pasoDeTriada(triada, triada.posiciones), ...(nombre ? { nombre } : {}) };
-
-                const recorrido = recorridoActual();
-                if (recorrido.length === 0) {
-                    showToast("No hay notas que practicar en esta ventana");
-                    return null;
-                }
-                const preset = appMode === "arpeggio"
-                    ? ARPEGGIO_PRESETS.find(x => x.id === arpeggioType)
-                    : SCALE_PRESETS.find(x => x.id === scaleType);
-                const raiz = appMode === "arpeggio" ? arpeggioRoot : scaleRoot;
-                const esLibre = appMode === "free";
-                const paso = Song.createExerciseStep({
-                    tipo: esLibre ? "libre" : (appMode === "scale" ? "escala" : "arpegio"),
-                    nombre: nombre || (esLibre
-                        ? `Libre · ${recorrido.length} notas`
-                        : NOTE_NAMES[raiz] + " " + (preset ? preset.name : "")),
-                    instrument, tuning, tuningMidi,
-                    startingFret, numFrets,
-                    root: esLibre ? null : raiz,
-                    presetId: esLibre ? null : (appMode === "scale" ? scaleType : arpeggioType),
-                    path: recorrido,
-                    // El sweep ya no es sólo de arpegios: una escala tocada con
-                    // economy picking cruza cuerdas con la misma pasada de púa.
-                    sweep: arpSweep
-                });
-                return { ...paso, escena: escenaDelEstudio() };
-            };
-
-            const crearPasoDeEjercicio = () => {
-                const recorrido = recorridoActual();
-                if (recorrido.length === 0) {
-                    showToast("No hay notas que practicar en esta ventana");
-                    return;
-                }
-
-                const preset = appMode === "arpeggio"
-                    ? ARPEGGIO_PRESETS.find(x => x.id === arpeggioType)
-                    : SCALE_PRESETS.find(x => x.id === scaleType);
-                const raiz = appMode === "arpeggio" ? arpeggioRoot : scaleRoot;
-
-                /* Un paso LIBRE no guarda ni tónica ni preset: las notas las has
-                 * elegido tú y no salen de ninguna fórmula. Guardar un `root`
-                 * cualquiera haría que la ficha coloreara como tónica una nota
-                 * que nadie ha señalado. */
-                const esLibre = appMode === "free";
-                const paso = Song.createExerciseStep({
-                    tipo: esLibre ? "libre" : (appMode === "scale" ? "escala" : "arpegio"),
-                    nombre: esLibre
-                        ? `Libre · ${recorrido.length} notas`
-                        : NOTE_NAMES[raiz] + " " + (preset ? preset.name : ""),
-                    instrument, tuning, tuningMidi,
-                    startingFret, numFrets,
-                    root: esLibre ? null : raiz,
-                    presetId: esLibre ? null : (appMode === "scale" ? scaleType : arpeggioType),
-                    path: recorrido,
-                    // El sweep ya no es sólo de arpegios: una escala tocada con
-                    // economy picking cruza cuerdas con la misma pasada de púa.
-                    sweep: arpSweep
-                });
-
-                setExercise(prev => ({ ...prev, pasos: [...prev.pasos, paso] }));
-                setEjPestana("fichas"); setAppView("exercise");
-                setOpenPanel(null);
-                showToast(`«${paso.nombre}» añadido al ejercicio`);
-            };
-
             /* El camino de vuelta: abrir un paso en el mástil para retocarlo.
              * Un ejercicio que no se puede corregir obliga a rehacerlo entero. */
             const cargarPasoEnMastil = (paso) => {
@@ -3773,9 +3589,33 @@
                 showToast("Recorrido automático restablecido");
             };
 
+            /* --- 0.24: PAUSA ------------------------------------------------
+             * `callar` corta lo que suena y lo que quedaba por sonar. `pausar`
+             * recuerda además por qué nota iba, para seguir desde ahí. Cambiar
+             * de sección, de escala, de tónica o de ventana calla y empieza de
+             * cero: el recorrido ya es otro. */
+            const callar = () => {
+                const toque = toqueRef.current;
+                if (!toque) return null;
+                toqueRef.current = null;
+                toque.relojes.forEach(clearTimeout);
+                synthInstance.callar(toque.grupo);
+                setIsPlayingSequence(false);
+                return toque;
+            };
+            const pausar = () => {
+                const toque = callar();
+                if (!toque || !toque.sigue) return;
+                const sigue = toque.desde + Math.floor((synthInstance.ctx.currentTime - toque.inicio) / toque.paso) + 1;
+                setPausaEn(sigue < toque.total ? sigue : null);
+            };
+            useEffect(() => { callar(); setPausaEn(null); },
+                [appView, appMode, scaleRoot, scaleType, arpeggioRoot, arpeggioType, startingFret, numFrets, instrument, tuning]);
+            useEffect(() => () => { callar(); }, []);
+
             // --- REPRODUCCIÓN SECUENCIAL DE AUDIO EN CADENA (PLAYBACK ENGINE) ---
             const triggerStrumOrSequence = () => {
-                if (isPlayingSequence) return;
+                if (isPlayingSequence) { pausar(); return; }
                 synthInstance.init();
 
                 let notesToPlay = [];
@@ -3840,19 +3680,21 @@
                  * se recorre a tempo. Son dos gestos distintos y por eso el
                  * paso entre notas no es el mismo. */
                 const paso = appMode === "chord" ? separacionRasgueo : segundosPorCorchea;
+                const total = notesToPlay.length;
+                const desde = pausaEn !== null && pausaEn < total ? pausaEn : 0;
+                setPausaEn(null);
 
-                notesToPlay.forEach((item, index) => {
+                const toque = { grupo: [], relojes: [], inicio: synthInstance.ctx.currentTime, paso, desde, total, sigue: appMode !== "chord" };
+                synthInstance.grupo = toque.grupo;
+                notesToPlay.slice(desde).forEach((item, index) => {
                     const delay = index * paso;
                     synthInstance.playNote(item.midi, 1.1, delay);
-
-                    setTimeout(() => {
-                        lanzarOnda(item.s, item.f);
-                    }, delay * 1000);
+                    toque.relojes.push(setTimeout(() => lanzarOnda(item.s, item.f), delay * 1000));
                 });
-
-                setTimeout(() => {
-                    setIsPlayingSequence(false);
-                }, notesToPlay.length * paso * 1000 + 400);
+                synthInstance.grupo = null;
+                // Hasta que se apaga la última nota, no cuando empieza: mientras suena, se puede pausar.
+                toque.relojes.push(setTimeout(() => { toqueRef.current = null; setIsPlayingSequence(false); }, ((total - desde - 1) * paso + 1.2) * 1000));
+                toqueRef.current = toque;
             };
 
             /* --- LEYENDA DINÁMICA DE INTERVALOS ---------------------------
@@ -3884,11 +3726,11 @@
                 const items = [];
                 activeIntervals.forEach((isActive, semitoneOffset) => {
                     if (isActive) {
-                        const degreeStr = INTERVAL_DEGREES[semitoneOffset];
+                        const degreeStr = appMode === "arpeggio" ? gradoDeArpegio(arpeggioType, semitoneOffset) : INTERVAL_DEGREES[semitoneOffset];
                         items.push({
                             semis: semitoneOffset,
                             degreeStr,
-                            degreeName: DEGREE_NAMES[semitoneOffset],
+                            degreeName: NOMBRES_TENSION[degreeStr] || DEGREE_NAMES[semitoneOffset],
                             degreeCorto: DEGREE_CORTOS[semitoneOffset],
                             noteName: NOTE_NAMES[(rootPitch + semitoneOffset) % 12],
                             color: getIntervalColor(degreeStr)
@@ -4410,234 +4252,6 @@
                 showToast("SVG para Illustrator descargado");
             };
 
-            /* --- PIEZAS QUE CAMBIAN DE SITIO SEGÚN LA PANTALLA -------------
-             *
-             * En escritorio la barra de estado enseña todo en fila. En móvil
-             * no cabe: apilada se comía un tercio de la pantalla, así que sólo
-             * quedan el nombre y el botón de sonar, y lo demás se despliega con
-             * el ⋯. Las piezas se declaran una vez y se colocan en los dos
-             * sitios: duplicar el JSX es garantizar que se desincronicen.
-             * --------------------------------------------------------------- */
-            const piezaModosVista = (clase) => {
-                if (!modoEditable) return null;
-                /* «Grados» sólo en Acordes: se cuentan respecto a la fundamental
-                 * del acorde detectado, y en Libre no hay acorde que detectar.
-                 * En Libre el nombre de la nota va siempre puesto, así que la
-                 * pieza no aparece. */
-                if (appMode === "free") return null;
-                const modos = [
-                    { id: "diagram", label: "Diagrama" },
-                    { id: "note", label: "Notas" },
-                    { id: "degree", label: "Grados" }
-                ];
-                return (
-                    <div class={`k-tabs ${clase || ""}`}>
-                        {modos.map(m => (
-                            <button
-                                key={m.id}
-                                onClick={() => setChordDisplayMode(m.id)}
-                                class={`k-tab k-text-xs ${chordDisplayMode === m.id ? "k-tab--active" : ""}`}
-                            >
-                                {m.label}
-                            </button>
-                        ))}
-                    </div>
-                );
-            };
-
-            const piezaVaciar = (clase) => {
-                if (!modoEditable) return null;
-                return (
-                    <button
-                        onClick={() => { clearAll(); }}
-                        class={`k-btn k-btn--outline k-btn--touch k-text-xs px-2.5 py-1.5 ${clase || ""}`}
-                    >
-                        Vaciar
-                    </button>
-                );
-            };
-
-            // El puente entre el mástil y la canción: guarda la digitación que
-            // hay puesta para poder usarla luego en una progresión.
-            const piezaGuardarAcorde = (clase) => {
-                if (appMode !== "chord") return null;
-                return (
-                    <button
-                        onClick={saveChordToLibrary}
-                        class={`k-btn k-btn--primary k-btn--touch k-text-xs px-2.5 py-1.5 ${clase || ""}`}
-                        title="Guardar esta digitación para usarla en una canción"
-                    >
-                        + Guardar acorde
-                    </button>
-                );
-            };
-
-            /* --- LEYENDA Y RECORRIDO, EN UN SOLO SITIO ---------------------
-             * Estos dos bloques son idénticos en Escalas y en Arpegios, y
-             * estaban COPIADOS palabra por palabra en los dos paneles: 82
-             * líneas duplicadas. Cada control nuevo del recorrido había que
-             * escribirlo dos veces, y bastaba olvidarse de una para que los
-             * dos modos dejaran de ofrecer lo mismo.
-             * --------------------------------------------------------------- */
-            const piezaLeyendaYRecorrido = () => (
-                <React.Fragment>
-                    {/* MEJORA: Interruptor de leyenda de intervalos.
-                        En Libre no hay grados que listar, así que no se pinta. */}
-                    <div class={"pt-2 border-t k-stroke-60 items-center justify-between " + (appMode === "free" ? "hidden" : "flex")}>
-                        <span class="k-text-sm font-semibold k-ink-muted">Mostrar Leyenda</span>
-                        <button
-                            onClick={() => setShowLegend(!showLegend)}
-                            class={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${showLegend ? 'k-fill-accent' : 'k-fill-raised'}`}
-                        >
-                            <span class={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow ring-0 k-switch-knob transition duration-200 ease-in-out ${showLegend ? 'translate-x-4' : 'translate-x-0'}`} />
-                        </button>
-                    </div>
-                    {/* --- RECORRIDO DE NOTAS ---
-                        En qué orden se tocan. Es lo que convierte
-                        el mapa en un ejercicio, así que manda a la
-                        vez sobre las flechas y sobre lo que suena. */}
-                    <div class="pt-2 border-t k-stroke-60 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="k-text-sm font-semibold k-ink-muted">Flechas del recorrido</span>
-                            <button
-                                onClick={() => setShowPath(!showPath)}
-                                class={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${showPath ? 'k-fill-accent' : 'k-fill-raised'}`}
-                            >
-                                <span class={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow ring-0 k-switch-knob transition duration-200 ease-in-out ${showPath ? 'translate-x-4' : 'translate-x-0'}`} />
-                            </button>
-                        </div>
-
-                        {showPath && (
-                            <div class="space-y-2">
-                                <div class="k-tabs">
-                                    <button
-                                        onClick={() => { setPathCriterio("digitacion"); setPathManual(null); }}
-                                        class={`k-tab k-text-xs ${!pathManual && pathCriterio === "digitacion" ? "k-tab--active" : ""}`}
-                                        title="Cuerda por cuerda, de la más grave a la más aguda"
-                                    >
-                                        Digitación
-                                    </button>
-                                    <button
-                                        onClick={() => { setPathCriterio("altura"); setPathManual(null); }}
-                                        class={`k-tab k-text-xs ${!pathManual && pathCriterio === "altura" ? "k-tab--active" : ""}`}
-                                        title="De la nota más grave a la más aguda"
-                                    >
-                                        Altura
-                                    </button>
-                                    <button
-                                        onClick={() => setEditandoPath(!editandoPath)}
-                                        class={`k-tab k-text-xs ${editandoPath ? "k-tab--active" : ""}`}
-                                        title="Tocar las notas en el orden que quieras"
-                                    >
-                                        A mano
-                                    </button>
-                                </div>
-
-                                {editandoPath && appMode !== "free" && (
-                                    <p class="k-text-xs" style={{ color: 'var(--k-highlight)' }}>
-                                        Toca las notas del mástil en el orden que quieras.
-                                        Tocar una que ya está la saca del recorrido.
-                                        Arrastra de una nota a otra para que vayan seguidas.
-                                    </p>
-                                )}
-
-                                {editandoPath && appMode === "free" && (
-                                    <p class="k-text-xs" style={{ color: 'var(--k-highlight)' }}>
-                                        Toca una nota y se añade al final del recorrido, aunque ya
-                                        estuviera: así se escriben notas pedal y vueltas atrás.
-                                        Arrastra de una a otra para que vayan seguidas, y usa el
-                                        clic derecho para quitar.
-                                    </p>
-                                )}
-
-                {/* El interruptor «Modo libre» vivía AQUÍ, a tres niveles de
-                                    profundidad: toolbar → panel → flechas encendidas. La parte
-                                    más libre de la app era la que no se veía. Ahora es una
-                                    pestaña, «Libre», al lado de Acordes. */}
-
-                                {/* --- CUÁNTAS NOTAS POR CUERDA ---
-                                    Sin tope, en un mástil de 20 trastes el
-                                    recorrido baja veinte notas por la misma
-                                    cuerda antes de cambiarse, y eso no lo toca
-                                    nadie: se practica bajando tres, saltando de
-                                    cuerda y siguiendo. Como mucho tres, y en
-                                    cualquier mástil. */}
-                                <div>
-                                    <span class="k-label block mb-1">Notas por cuerda</span>
-                                    <div class="k-tabs">
-                                        {[
-                                            { v: 1, label: "1" },
-                                            { v: 2, label: "2" },
-                                            { v: 3, label: "3" },
-                                            { v: 0, label: "Todas" }
-                                        ].map(op => (
-                                            <button
-                                                key={op.v}
-                                                onClick={() => { setPathNotasPorCuerda(op.v); setPathManual(null); }}
-                                                class={`k-tab k-text-xs ${!pathManual && pathNotasPorCuerda === op.v ? "k-tab--active" : ""}`}
-                                                title={op.v === 0
-                                                    ? "Sin tope: todas las notas que haya en la cuerda"
-                                                    : `Como mucho ${op.v} nota${op.v > 1 ? "s" : ""} por cuerda, y luego se cambia de cuerda`}
-                                            >
-                                                {op.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center justify-between">
-                                    <span class="k-text-sm font-semibold k-ink-muted" title="Sube y vuelve a bajar por el mismo camino, que es como se estudia">
-                                        Ida y vuelta
-                                    </span>
-                                    <button
-                                        onClick={() => { setPathRetorno(!pathRetorno); setPathManual(null); }}
-                                        class={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${pathRetorno ? 'k-fill-accent' : 'k-fill-raised'}`}
-                                    >
-                                        <span class={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow ring-0 k-switch-knob transition duration-200 ease-in-out ${pathRetorno ? 'translate-x-4' : 'translate-x-0'}`} />
-                                    </button>
-                                </div>
-
-                                <button
-                                    onClick={crearPasoDeEjercicio}
-                                    class="k-btn k-btn--outline w-full k-text-xs py-1.5"
-                                    title="Guardar esta digitación con su recorrido como un paso de ejercicio"
-                                >
-                                    → Crear ejercicio
-                                </button>
-
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="k-text-xs k-ink-faint">
-                                        {pathManual
-                                            ? `${pathManual.length} notas, a mano`
-                                            : `${recorridoActual().length} notas, automático`}
-                                    </span>
-                                    {pathManual && (
-                                        <button
-                                            onClick={reiniciarRecorrido}
-                                            class="k-btn k-btn--ghost k-text-xs px-2 py-1"
-                                        >
-                                            Reiniciar
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </React.Fragment>
-            );
-
-            /* --- SWEEP, FUERA DEL SUBMENÚ ----------------------------------
-             * Vivía dentro de Arpegios → Por cuerdas, a tres clics, cuando es
-             * de lo que más se enciende y se apaga. Y lo que dice no es de la
-             * agrupación: dice que cruzar de cuerda es parte del mismo
-             * movimiento de púa, así que las flechas van enteras en vez de a
-             * trazos. Eso vale igual en una escala tocada con economy picking,
-             * y por eso aquí también aparece en modo Escala.
-             *
-             * Sólo con las flechas encendidas: sin recorrido dibujado no
-             * gobierna nada que se vea, y un interruptor que no hace nada
-             * visible es peor que no tenerlo.
-             * --------------------------------------------------------------- */
             /* --- LA PISTA, VIVA ---------------------------------------------
              *
              * Era una frase fija —«Haz clic en cualquier nota para reproducir su
@@ -4673,75 +4287,6 @@
                         : "Clic derecho o pulsación larga sobre una flecha para cambiar el recorrido.";
                 }
                 return "Toca una nota para oírla.";
-            };
-
-            /* --- «A MANO», FUERA DEL CAJÓN -----------------------------------
-             *
-             * Era una pestaña dentro de un panel: un modo que cambia cómo se
-             * comporta el LIENZO, encendido desde un sitio que hay que abrir,
-             * cerrar y recordar. Ahora vive en la barra de estado, al lado de
-             * Sweep y con su misma regla de aparición, y el lienzo enseña que
-             * está encendido.
-             *
-             * La pestaña del panel se queda como espejo: quien la conoce la
-             * sigue encontrando donde estaba.
-             * ---------------------------------------------------------------- */
-            const piezaAMano = (clase) => {
-                if (appMode === "chord" || !showPath) return null;
-                return (
-                    <button
-                        onClick={() => setEditandoPath(v => !v)}
-                        aria-pressed={editandoPath}
-                        class={`k-btn k-btn--touch k-text-xs px-2.5 py-1.5 ${editandoPath ? "k-btn--primary" : "k-btn--outline"} ${clase || ""}`}
-                        title={editandoPath
-                            ? "Estás escribiendo el recorrido: toca las notas en orden o arrastra de una a otra. Esc para salir"
-                            : "Escribir el recorrido a mano: el orden lo pones tú, tocando las notas o arrastrando de una a otra"}
-                    >
-                        A mano
-                    </button>
-                );
-            };
-
-            const piezaSweep = (clase) => {
-                if (appMode === "chord" || !showPath) return null;
-                return (
-                    <button
-                        onClick={() => setArpSweep(v => !v)}
-                        aria-pressed={arpSweep}
-                        class={`k-btn k-btn--touch k-text-xs px-2.5 py-1.5 ${arpSweep ? "k-btn--primary" : "k-btn--outline"} ${clase || ""}`}
-                        title="Sweep: cruzar de cuerda es parte del mismo movimiento de púa, así que las flechas se dibujan enteras"
-                    >
-                        Sweep
-                    </button>
-                );
-            };
-
-            /* --- TRÍADAS, FUERA DEL SUBMENÚ --------------------------------
-             * Mismo caso que Sweep, y misma solución. La tira de tríadas ya
-             * vivía pegada al mástil, pero el interruptor que la enciende
-             * estaba a tres clics dentro del panel de Escala: había que abrir
-             * el panel, encenderla, cerrar el panel para ver el mástil, y
-             * repetirlo entero para apagarla.
-             *
-             * Desactivado cuando la escala no llega a siete notas: sin siete
-             * grados no hay terceras que apilar, y un botón que no puede hacer
-             * nada tiene que decirlo, no fallar en silencio.
-             * --------------------------------------------------------------- */
-            const piezaTriadasToggle = (clase) => {
-                if (appMode !== "scale") return null;
-                return (
-                    <button
-                        onClick={() => { setScaleTriads(!scaleTriads); setGradoTriada(null); setGradoFijado(null); setMenuTriada(null); }}
-                        disabled={!hayTriadasEnLaEscala}
-                        aria-pressed={scaleTriads}
-                        class={`k-btn k-btn--touch k-text-xs px-2.5 py-1.5 ${scaleTriads ? "k-btn--primary" : "k-btn--outline"} ${clase || ""}`}
-                        title={hayTriadasEnLaEscala
-                            ? "Los siete acordes que salen de la escala, para ver en qué se pisan"
-                            : "Esta escala no llega a siete notas: no hay terceras que apilar"}
-                    >
-                        Tríadas
-                    </button>
-                );
             };
 
             /* Los dos ± del mástil. Mismas propiedades, dos colocaciones: en
@@ -4848,19 +4393,6 @@
                 setAppView("song");
             };
 
-            const irAEjercicio = (idEjercicio) => {
-                const { exercises: lista0, exercise: abierto } = ultimasRef.current;
-                const lista = fundirEnLista(lista0, abierto);
-                const destino = lista.find(e => e.id === idEjercicio);
-                if (destino && destino.id !== abierto.id) {
-                    setExercises(lista);
-                    setExercise(destino);
-                    stopExercise();
-                }
-                setAppView("exercise");
-                setOpenPanel(null);
-            };
-
             const [mandar, setMandar] = useState(null);
 
             /* La pantalla de carga: un segundo al pasar del sitio a la app. El
@@ -4903,26 +4435,6 @@
             const abrirMandarAcordeExistente = (chord) => {
                 const seccion = activeSectionId || (song.sections[0] && song.sections[0].id);
                 setMandar({ tipo: "acorde", chord, existente: true, nombre: chord.name, destino: `${song.id}|${seccion}`, ir: false });
-            };
-
-            const nombrePasoPorDefecto = () => {
-                const triada = triadaFijada();
-                if (triada) return `${triada.romano} · ${triada.triada}`;
-                if (appMode === "free") return `Libre · ${recorridoActual().length} notas`;
-                const preset = appMode === "arpeggio"
-                    ? ARPEGGIO_PRESETS.find(x => x.id === arpeggioType)
-                    : SCALE_PRESETS.find(x => x.id === scaleType);
-                const raiz = appMode === "arpeggio" ? arpeggioRoot : scaleRoot;
-                return NOTE_NAMES[raiz] + " " + (preset ? preset.name : "");
-            };
-
-            // Desde el estudio, modos Escalas, Arpegios y Libre.
-            const abrirMandarPaso = () => {
-                if (recorridoActual().length === 0) {
-                    showToast("No hay notas que practicar en esta ventana");
-                    return;
-                }
-                setMandar({ tipo: "paso", nombre: nombrePasoPorDefecto(), destino: exercise.id, ir: false });
             };
 
             /* Un compás más con este acorde al final de una sección. Lo usan
@@ -5009,39 +4521,6 @@
                     return;
                 }
 
-                // --- Un paso de ejercicio ---
-                const paso = crearPasoDelMastil((m.nombre || "").trim() || nombrePasoPorDefecto());
-                if (!paso) return;
-
-                let idDestino = m.destino;
-                let titulo = exercise.title;
-                if (m.destino === exercise.id) {
-                    setExercise(prev => ({ ...prev, pasos: [...prev.pasos, paso] }));
-                } else if (m.destino === "nuevo") {
-                    const nuevo = Song.createExercise();
-                    nuevo.pasos = [paso];
-                    nuevo.title = paso.nombre;
-                    idDestino = nuevo.id;
-                    titulo = nuevo.title;
-                    const lista = [...fundirEnLista(exercises, exercise), nuevo];
-                    setExercises(lista);
-                    Song.saveExercises(lista);
-                    if (m.ir) setExercise(nuevo);
-                } else {
-                    const lista = fundirEnLista(exercises, exercise).map(e => e.id === m.destino ? { ...e, pasos: [...e.pasos, paso] } : e);
-                    const destino = lista.find(e => e.id === m.destino);
-                    titulo = destino ? destino.title : "el ejercicio";
-                    setExercises(lista);
-                    Song.saveExercises(lista);
-                    if (m.ir && destino) { stopExercise(); setExercise(destino); }
-                }
-                if (m.ir) {
-                    setEjPestana("fichas"); setAppView("exercise");
-                    setOpenPanel(null);
-                    showToast(`«${paso.nombre}» añadido a «${titulo}»`);
-                } else {
-                    showToast(`«${paso.nombre}» añadido a «${titulo}»`, { texto: "Ir allí", alPulsar: () => irAEjercicio(idDestino) });
-                }
             };
 
             // Los destinos que enseña el diálogo, según lo que se manda.
@@ -5065,19 +4544,7 @@
                     });
                     return grupos;
                 }
-                const lista = fundirEnLista(exercises, exercise);
-                return [{
-                    id: "ejercicios",
-                    titulo: null,
-                    opciones: [
-                        ...lista.map(e => ({
-                            id: e.id,
-                            label: e.title || "Sin título",
-                            detalle: `${e.id === exercise.id ? "el abierto · " : ""}${e.pasos.length} ${e.pasos.length === 1 ? "paso" : "pasos"}`
-                        })),
-                        { id: "nuevo", label: "Un ejercicio nuevo", detalle: "Empieza con este paso" }
-                    ]
-                }];
+                return [];
             };
 
             /* --- AYUDANTES DEL ESTUDIO (0.2) ------------------------------- */
@@ -5140,6 +4607,7 @@
              * panel: en esta versión la escala y el arpegio se quedan como
              * estén guardados. */
             // La leyenda de grados sólo existe en Escalas y Arpegios.
+            const hayFichas = exercise.pasos.length > 0 || exercises.some(e => e.pasos.length > 0);
             const conLeyenda = appMode === "scale" || appMode === "arpeggio";
             const PEDALES = [
                 ...(conLeyenda ? [{ id: "tocar", label: appMode === "scale" ? "Escala" : "Arpegio", icono: "tocar" }] : []),
@@ -5173,54 +4641,18 @@
              * pantalla, el nombre corto (lo de dentro del paréntesis si lo hay:
              * «Maj7», no «Séptima Mayor (Maj7)»); el largo va en el title. */
             const esEscala = appMode === "scale";
-            const listaTocar = esEscala ? SCALE_PRESETS : ARPEGGIO_PRESETS;
-            const tipoTocar = esEscala ? scaleType : arpeggioType;
             const raizTocar = esEscala ? scaleRoot : arpeggioRoot;
-            const ponerTipo = esEscala ? setScaleType : setArpeggioType;
             const ponerRaiz = esEscala ? setScaleRoot : setArpeggioRoot;
-            const presetTocar = listaTocar.find(p => p.id === tipoTocar);
-            const nombreLargoTocar = presetTocar ? presetTocar.name : "Personalizada";
-
             /* 0.14 · Escalas en dos niveles. En Básico, las flechas y la lista
              * recorren las 8 escalas de siempre; en Avanzado, los 7 modos de la
              * escala madre elegida (el número romano dice desde qué grado). */
             const avanzado = esEscala && nivelEscala === "avanzado";
-            const sitioModo = SITIO_MODO[scaleType] || { madre: "mayor", grado: 0 };
-            const madreActual = MADRES_ESCALA.find(m => m.id === sitioModo.madre);
             const familiaActual = familiaDe(scaleType);
-            const ordenTocar = !esEscala ? listaTocar.map(p => p.id)
-                : avanzado ? madreActual.modos.map(m => m[0])
-                : ESCALAS_BASICAS;
             const cambiarNivel = (n) => {
                 setNivelEscala(n);
                 if (n === "basico") setScaleType(escalaBasicaPara(scaleType));
                 else if (!SITIO_MODO[scaleType]) setScaleType(scaleType === "blues_major" || scaleType === "pentatonic_major" ? "major" : "minor");
             };
-            const cambiarMadre = (id) => {
-                const m = MADRES_ESCALA.find(x => x.id === id);
-                setScaleType(m.modos[SITIO_MODO[scaleType] ? sitioModo.grado : 0][0]);   // mismo grado, otra madre
-            };
-            /* El clic derecho sobre la pantalla del tipo abre la lista (la del
-             * nivel en el que se está), hacia abajo. */
-            const opcionesTipoTocar = ordenTocar.map(id => listaTocar.find(p => p.id === id)).filter(Boolean).map(p => ({
-                key: p.id,
-                label: `${p.id === tipoTocar ? "● " : ""}${avanzado ? `${ROMANOS[SITIO_MODO[p.id].grado]} · ` : ""}${p.name}`,
-                hacer: () => ponerTipo(p.id),
-                estilo: p.id === tipoTocar ? { fontWeight: 700 } : undefined
-            }));
-            const nombreCortoTocar = (() => {
-                if (avanzado && SITIO_MODO[scaleType]) return `${ROMANOS[sitioModo.grado]} · ${corteModo(scaleType)}`;
-                if (esEscala && familiaActual) {
-                    const v = familiaActual.variantes.find(x => x[0] === scaleType);
-                    return familiaActual.variantes.length > 1 ? `${familiaActual.id === "penta" ? "Penta" : familiaActual.label} ${v[1].toLowerCase()}` : familiaActual.label;
-                }
-                const m = nombreLargoTocar.match(/\(([^)]+)\)\s*$/);
-                return m ? m[1] : nombreLargoTocar.replace(/^(Modo|Escala)\s+/, "");
-            })();
-            const etiquetaTocar = !esEscala ? "Arpegio · clic derecho: lista"
-                : avanzado ? `Modo ${sitioModo.grado + 1} de la ${madreActual.id === "mayor" ? "mayor" : `menor ${madreActual.nombre.toLowerCase()}`}`
-                : "Escala · clic derecho: lista";
-
             const opcionesEtiqueta = appMode === "chord"
                 ? [
                     { id: "diagram", label: "Dedos", ayuda: "El número del dedo que pisa" },
@@ -5263,17 +4695,9 @@
                     <div class="taller-pedales">
                         {/* ============ ESCALA / ARPEGIO ============ */}
                         {conLeyenda && (
-                            <KsPedal id="taller-pedal-tocar" nombre={esEscala ? "Escala" : "Arpegio"} color="morado" ancho>
+                            <KsPedal id="taller-pedal-tocar" nombre="Tónica" color="morado" ancho>
                                 <div class="ks-fila-pedal taller-tocar">
                                     <KsTonica etiqueta="tónica" valor={raizTocar} nombres={NOTE_NAMES} onCambio={ponerRaiz} />
-                                    <KsPantalla
-                                        etiqueta={etiquetaTocar}
-                                        valor={nombreCortoTocar}
-                                        titulo={`${nombreLargoTocar} (clic derecho para ver la lista)`}
-                                        onAnterior={() => ponerTipo(ciclar(ordenTocar, tipoTocar, -1))}
-                                        onSiguiente={() => ponerTipo(ciclar(ordenTocar, tipoTocar, 1))}
-                                        onMenu={(r) => setMenuTipoTocar({ x: r.left, y: r.bottom + 4 })}
-                                    />
                                 </div>
                             </KsPedal>
                         )}
@@ -5299,9 +4723,16 @@
                                 </div>
                                 <KsPantalla etiqueta="Afinación" valor={nombreAfinacion(selectedTuningName)} titulo={selectedTuningName}
                                             onAnterior={() => girarAfinacion(-1)} onSiguiente={() => girarAfinacion(1)} />
-                                <KsPantalla etiqueta="Instrumento" valor={nombreInstrumento(instrument)}
-                                            onAnterior={() => setInstrument(ciclar(INSTRUMENT_ORDER, instrument, -1))}
-                                            onSiguiente={() => setInstrument(ciclar(INSTRUMENT_ORDER, instrument, 1))} />
+                                <div class="taller-instrumento">
+                                    <KsPantalla etiqueta="Instrumento" titulo={nombreInstrumento(instrument)}
+                                                onAnterior={() => setInstrument(ciclar(INSTRUMENT_ORDER, instrument, -1))}
+                                                onSiguiente={() => setInstrument(ciclar(INSTRUMENT_ORDER, instrument, 1))}>
+                                        <span class="taller-instrumento__dato" key={instrument}>
+                                            <IconoInstrumento id={instrument} />
+                                            <span>{nombreInstrumento(instrument)}</span>
+                                        </span>
+                                    </KsPantalla>
+                                </div>
                                 <KsPantalla etiqueta="Sonido" valor={(TIMBRES.find(t => t.id === timbre) || TIMBRES[0]).label}
                                             onAnterior={() => setTimbre(ciclar(TIMBRES.map(t => t.id), timbre, -1))}
                                             onSiguiente={() => setTimbre(ciclar(TIMBRES.map(t => t.id), timbre, 1))} />
@@ -5424,61 +4855,27 @@
                 setScaleTriads(v);
                 setGradoTriada(v ? 1 : null);
                 setGradoFijado(v ? 1 : null);
-                setMenuTriada(null);
             };
             /* --- 0.24: LA COLUMNA DEL ESTUDIO ---------------------------------
              * Los datos de `ColumnaEstudio` (estudio.jsx) para cada modo. */
             const conColor = (it) => ({ ...it, tinta: tintaLegibleSobre(it.color) });
-            const formasCaben = numStrings === 6 && instrument.startsWith("guitar")
-                && [40, 45, 50, 55, 59, 64].every((m, s) => stringBaseMIDI(s) === m);
-            const formaPuesta = appMode !== "chord" ? null : Object.keys(FORMAS_ACORDE).find(id => {
-                const f = formaAlMastil(id), clave = (l) => l.map(d => `${d.s}-${d.f}`).sort().join();
-                return startingFret === 1 && clave(f.dots) === clave(dots) && f.barres.length === barres.length
-                    && f.barres.every((b, i) => b.fret === barres[i].fret && b.fromString === barres[i].fromString && b.toString === barres[i].toString)
-                    && f.stringStates.every((e, s) => (e === "none" ? stringStates[s] !== "muted" || dots.some(d => d.s === s) : e === stringStates[s]));
-            }) || null;
-            const ponerForma = (id) => {
-                const f = formaAlMastil(id);
-                setDots(f.dots); setBarres(f.barres); setStringStates(f.stringStates);
-                setStartingFret(1);
-                if (numFrets < 5) setNumFrets(5);
-                setAutoUpdateTitle(true);
-            };
-            const notasDelAcorde = () => Array.from({ length: numStrings }, (_, s) => {
-                const cuerda = `${numStrings - s}.ª cuerda`;
+            // Las notas de la cabecera: las que suenan en Acordes, las puestas en Libre.
+            const notasDelAcorde = () => [...new Set(Array.from({ length: numStrings }, (_, s) => {
                 const dot = dots.find(d => d.s === s), barre = barres.find(b => s >= b.fromString && s <= b.toString);
                 const pisado = dot && barre ? Math.max(dot.f, barre.fret) : dot ? dot.f : barre ? barre.fret : null;
-                if (stringStates[s] === "muted" || (pisado === null && stringStates[s] !== "open")) return { titulo: `${cuerda}: no suena` };
-                const pc = (parseNoteToSemi(tuning[s]) + startingFret - 1 + (pisado || 0)) % 12;
-                const grado = Number.isInteger(detectedRootSemi) ? INTERVAL_DEGREES[(pc - detectedRootSemi + 12) % 12] : null;
-                const color = grado ? getIntervalColor(grado) : null;
-                return { nota: NOTE_NAMES[pc], grado, color, tinta: color ? tintaLegibleSobre(color) : null, titulo: cuerda };
-            });
-            const notasDeLibre = () => [...new Set(notasDelMapa().map(n => n.midi).sort((a, b) => a - b).map(m => m % 12))]
-                .map(pc => ({ nota: NOTE_NAMES[pc], titulo: NOTE_NAMES[pc] }));
-            const FAMILIAS_ARPEGIO = [
-                { id: "triadas", nombre: "Tríadas", intervalos: [0, 4, 7], ids: ["major", "minor", "dim", "aug"] },
-                { id: "sus", nombre: "Suspendidas", corto: "sus", intervalos: [0, 5, 7], ids: ["sus2", "sus4", "7sus4"] },
-                { id: "septimas", nombre: "Séptimas", intervalos: [0, 4, 7, 11], ids: ["maj7", "dom7", "min7", "m7b5", "dim7"] }
-            ];
+                if (stringStates[s] === "muted" || (pisado === null && stringStates[s] !== "open")) return null;
+                return NOTE_NAMES[(parseNoteToSemi(tuning[s]) + startingFret - 1 + (pisado || 0)) % 12];
+            }).filter(Boolean))];
+            const notasDeLibre = () => [...new Set(notasDelMapa().map(n => n.midi).sort((a, b) => a - b).map(m => NOTE_NAMES[m % 12]))];
+            // 1 3 5 7 9 11 13: en el orden en que se apila el arpegio.
+            const numeroDeGrado = (g) => parseInt(g.replace(/\D/g, ""), 10);
+            const gradosEnOrden = () => getLegendItems().sort((a, b) => numeroDeGrado(a.degreeStr) - numeroDeGrado(b.degreeStr));
             const cortoArpegio = (p) => { const m = p.name.match(/^(.*?)\s*\(([^)]+)\)$/); return m ? { nombre: m[1], dato: m[2] } : { nombre: p.name.replace(/^Tríada\s+/, ""), dato: "" }; };
-            const formula = (iv) => iv.map(i => INTERVAL_DEGREES[i]).join(" ");
+            const formula = (p) => p.intervals.map(i => gradoDeArpegio(p.id, i)).sort((a, b) => numeroDeGrado(a) - numeroDeGrado(b)).join(" ");
             const intervalosDe = (id) => SCALE_PRESETS.find(p => p.id === id).intervals;
             const triadasDeLaLista = hayTriadasEnLaEscala
                 ? window.KharoTheory.diatonicChords(scaleRoot, getActiveScaleIntervals().map((on, i) => (on ? i : -1)).filter(i => i >= 0)) : [];
             const columnaDelEstudio = () => {
-                if (appMode === "chord") {
-                    const letra = letraForma || (formaPuesta ? formaPuesta[0] : "C");
-                    return {
-                        titulo: formasCaben ? `${letra} para empezar` : "Acordes",
-                        cuadros: formasCaben ? LETRAS_FORMA.map(l => ({ id: l, nombre: l })) : null,
-                        cuadro: letra, onCuadro: setLetraForma,
-                        secciones: formasCaben ? [{ items: TIPOS_FORMA.map(t => ({ id: letra + t.id, nombre: t.nombre, dato: letra + t.id })) }] : [],
-                        elegido: formaPuesta, onElegir: ponerForma,
-                        ayuda: formasCaben ? "Pon una y cámbiale los dedos en el mástil." : "Las formas para empezar son de guitarra en afinación estándar. Aquí pon los dedos tú.",
-                        notas: notasDelAcorde()
-                    };
-                }
                 if (appMode === "scale") {
                     const cuadro = avanzado ? "modos" : familiaActual ? familiaActual.id : null;
                     return {
@@ -5509,27 +4906,24 @@
                                 if (scaleTriads && gradoFijado === null) { activarTriadas(false); return; }
                                 setScaleTriads(true); setGradoFijado(null); setGradoTriada(null);
                             },
-                            onMenu: (g, x, y) => { setScaleTriads(true); setGradoFijado(g); setGradoTriada(g); setMenuTriada({ grado: g, x, y }); },
-                            pulsacion: (g) => crearPulsacionLarga(pulsoLargoRef, (x, y) => { setScaleTriads(true); setGradoFijado(g); setGradoTriada(g); setMenuTriada({ grado: g, x, y }); })
+                            onAbrir: () => { const g = triadasVisibles.find(x => x.grado === gradoFijado); if (g) abrirTriadaComoArpegio(g); }
                         } : null
                     };
                 }
                 if (appMode === "arpeggio") {
                     const fam = FAMILIAS_ARPEGIO.find(f => f.ids.includes(arpeggioType)) || FAMILIAS_ARPEGIO[0];
                     return {
-                        titulo: fam.nombre,
+                        titulo: fam.titulo || fam.nombre,
                         cuadros: FAMILIAS_ARPEGIO.map(f => ({ ...f, corto: f.corto || f.nombre.toLowerCase() })),
                         cuadro: fam.id, onCuadro: (id) => { if (id !== fam.id) setArpeggioType(FAMILIAS_ARPEGIO.find(f => f.id === id).ids[0]); },
-                        secciones: [{ items: fam.ids.map(id => ({ id, ...cortoArpegio(ARPEGGIO_PRESETS.find(p => p.id === id)) })).map(x => ({ ...x, dato: x.dato || formula(ARPEGGIO_PRESETS.find(p => p.id === x.id).intervals) })) }],
+                        secciones: [{ items: fam.ids.map(id => ({ id, ...cortoArpegio(ARPEGGIO_PRESETS.find(p => p.id === id)) })).map(x => ({ ...x, dato: x.dato || formula(ARPEGGIO_PRESETS.find(p => p.id === x.id)) })) }],
                         elegido: arpeggioType, onElegir: setArpeggioType,
                         grados: showLegend ? getLegendItems().map(conColor) : null
                     };
                 }
-                return { titulo: "Libre", ayuda: "El mástil en blanco. Pon las notas que quieras, varias por cuerda si hace falta.", notas: notasDeLibre() };
+                return null;   // Acordes y Libre: solo el mástil (Carlos, 2026-12-23)
             };
-            const notasDeLaCabecera = appMode === "chord" ? [...new Set(notasDelAcorde().map(n => n.nota).filter(Boolean))].join("  ")
-                : appMode === "free" ? notasDeLibre().map(n => n.nota).join("  ")
-                : getLegendItems().map(i => i.noteName).join("  ");
+            const notasDeLaCabecera = (appMode === "chord" ? notasDelAcorde() : appMode === "free" ? notasDeLibre() : gradosEnOrden().map(i => i.noteName)).join("  ");
             const geoRatio = { width, height, paddingTop, paddingBottom, paddingLeft, paddingRight, gridWidth, gridHeight, stringSpacing, fretWeights, fretHeights, fretYPositions };
             const medH = diagramaHorizontal ? medidasHorizontal(geoRatio, fretNumPosition, dotRadiusStyle) : null;
             const ratioDiagrama = medH ? medH.ancho / medH.alto : width / height;
@@ -5643,7 +5037,7 @@
                                 )}
                                 {/* 0.8: lo que se hace con el diagrama sube a la franja
                                     del logo. Orden: Guardar · modo claro/oscuro · Pedalera. */}
-                                {appView === "studio" && (appMode === "chord" && !BIBLIOTECA_VISIBLE ? (
+                                {appView === "studio" && (appMode !== "chord" || !BIBLIOTECA_VISIBLE ? (
                                     <BotonPartido
                                         etiqueta="Exportar"
                                         icono="exportar"
@@ -5651,7 +5045,7 @@
                                         etiquetaMenu="Formatos"
                                         opciones={salidasDelEstudio}
                                     />
-                                ) : appMode === "chord" ? (
+                                ) : (
                                     <BotonPartido
                                         etiqueta="Guardar acorde"
                                         icono="guardar"
@@ -5659,14 +5053,6 @@
                                         activo={!!guardando}
                                         onClick={() => guardando ? setGuardando(null) : abrirGuardarAcorde()}
                                         extraPrincipal={{ "aria-haspopup": "dialog", "aria-expanded": !!guardando }}
-                                        etiquetaMenu="Exportar"
-                                        opciones={salidasDelEstudio}
-                                    />
-                                ) : (
-                                    <BotonPartido
-                                        etiqueta="Mandar a Ejercicios"
-                                        icono="ejercicios"
-                                        onClick={abrirMandarPaso}
                                         etiquetaMenu="Exportar"
                                         opciones={salidasDelEstudio}
                                     />
@@ -5767,9 +5153,9 @@
                     {/* --- APARTADO EJERCICIOS --- */}
                     {appView === "exercise" && (
                         <div class="k18-ej k20">
-                        {ejPestana === "biblioteca" ? (
+                        {ejPestana === "biblioteca" || !hayFichas ? (
                             <BibliotecaEjercicios bases={Array.from({ length: numStrings }, (_, s) => stringBaseMIDI(s))} 
-                                                  instrumento={instrument} banda={banda} destino={ejDestino} onAviso={showToast} onFichas={() => setEjPestana("fichas")} />
+                                                  instrumento={instrument} banda={banda} destino={ejDestino} onAviso={showToast} onFichas={hayFichas ? () => setEjPestana("fichas") : undefined} />
                         ) : (
                         <React.Fragment>
                         <div class="k-tabs k18-ej__pestanas" role="tablist" aria-label="Ejercicios">
@@ -5866,8 +5252,8 @@
                         ============================================================== */}
                     {appView === "studio" && (
                     <div class="k14 k14--pedalera banda estudio" style={{ "--c": `var(--seccion-${PLANO_ESTUDIO[appMode]})` }}>
-                        <div class="ej banda-ej" key={appMode}>
-                            <ColumnaEstudio {...columnaDelEstudio()} />
+                        <div class={`ej banda-ej${conLeyenda ? "" : " es-sola"}`} key={appMode}>
+                            {conLeyenda && <ColumnaEstudio {...columnaDelEstudio()} />}
 
                             <section class="ej-pag bi-pag es-pag" aria-label={chordName}>
                                 <header class="ej-cab">
@@ -5883,8 +5269,9 @@
                                     <button type="button" class="ks-icono-boton k14-solo-movil" onClick={() => alternarInspector(true)} aria-label="Abrir la pedalera">
                                         <Icono nombre="panel" tam={20} />
                                     </button>
-                                    <button type="button" class="ej-play" disabled={isPlayingSequence} onClick={triggerStrumOrSequence} aria-label={`${appMode === "chord" ? "Oír el acorde" : "Oír las notas"} (P)`}>
-                                        <b>▶</b><span>oír</span>
+                                    <button type="button" class="ej-play" onClick={triggerStrumOrSequence}
+                                            aria-label={`${isPlayingSequence ? "Pausar" : pausaEn !== null ? "Seguir donde iba" : appMode === "chord" ? "Oír el acorde" : "Oír las notas"} (P)`}>
+                                        <b key={isPlayingSequence}>{isPlayingSequence ? "❚❚" : "▶"}</b><span>{isPlayingSequence ? "pausa" : pausaEn !== null ? "seguir" : "oír"}</span>
                                     </button>
                                 </header>
 
@@ -6005,15 +5392,6 @@
                         mástil. En Libre es además la única forma de quitar una:
                         el clic izquierdo añade al recorrido y no puede hacer las
                         dos cosas. */}
-                    {menuTipoTocar && (appMode === "scale" || appMode === "arpeggio") && (
-                        <MenuContextualAccesible
-                            x={menuTipoTocar.x}
-                            y={menuTipoTocar.y}
-                            titulo={appMode === "scale" ? "Escala" : "Arpegio"}
-                            onCerrar={() => setMenuTipoTocar(null)}
-                            opciones={opcionesTipoTocar}
-                        />
-                    )}
                     {menuNota && (
                         <MenuContextualAccesible
                             x={menuNota.x}
@@ -6051,57 +5429,6 @@
                         />
                     )}
 
-                    {/* --- MENÚ DE UNA TRÍADA (clic derecho sobre su ficha) ---
-                        Fijar una tríada y hacer algo con ella son cosas
-                        distintas, así que son gestos distintos: el clic la deja
-                        puesta y esto decide qué hacer con ella.
-
-                        Mandar a Ejercicios tiene DOS lecturas y aquí están las
-                        dos: el grado entero —el mapa, para recorrer el mástil— y
-                        cada agrupación por separado —la forma que cabe en la
-                        mano, para tocarla—. Mandando siempre el grado entero
-                        salía el dibujo de la escala, que no es lo que se ve
-                        cuando miras una envolvente. */}
-                    {menuTriada !== null && (() => {
-                        const g = triadasVisibles.find(x => x.grado === menuTriada.grado);
-                        if (!g) return null;
-
-                        const zonas = zonasDeUnGrado(g.posiciones);
-
-                        const opciones = [
-                            {
-                                label: "Abrir en Arpegios",
-                                ayuda: "Verla en el mástil como arpegio, en el mismo sitio",
-                                hacer: () => abrirTriadaComoArpegio(g)
-                            }
-                        ];
-
-                        /* Dos formas de mandarla, no más (Carlos, 2026-10-04): la
-                         * tríada entera de la ventana, o una ficha por posición.
-                         * Mandar una sola agrupación suelta y «Quitar la
-                         * selección» (eso ya lo hace «Todas») se quitaron. */
-                        opciones.push({
-                            label: `Toda la tríada (${g.posiciones.length} notas)`,
-                            ayuda: "Todas sus notas en la ventana, con la escala alrededor",
-                            hacer: () => mandarTriadaAEjercicio(g, g.posiciones, "")
-                        });
-
-                        if (zonas.length > 1) opciones.push({
-                            label: `Cada posición, un paso (${zonas.length})`,
-                            ayuda: "Una ficha por cada forma que cabe en la mano",
-                            hacer: () => mandarCadaAgrupacion(g)
-                        });
-
-                        return (
-                            <MenuContextualAccesible
-                                x={menuTriada.x}
-                                y={menuTriada.y}
-                                titulo={`${g.romano} · ${g.triada}`}
-                                onCerrar={() => setMenuTriada(null)}
-                                opciones={opciones}
-                            />
-                        );
-                    })()}
 
                     {guardando && (
                         <PanelGuardarAcorde
@@ -6116,13 +5443,11 @@
                     )}
                     {mandar && (
                         <DialogoMandar
-                            titulo={mandar.tipo === "paso" ? "Mandar el recorrido" : (mandar.existente ? `Mandar «${mandar.chord.name}»` : "Guardar el acorde")}
-                            descripcion={mandar.tipo === "paso"
-                                ? "La digitación con su recorrido, como un paso que se practica a tu tempo."
-                                : (mandar.existente
-                                    ? "Se añade un compás con este acorde al final de la sección que elijas."
-                                    : "Se guarda en tu biblioteca y, si quieres, se añade ya a una canción.")}
-                            etiquetaNombre={mandar.existente ? null : (mandar.tipo === "paso" ? "Nombre del paso" : "Nombre del acorde")}
+                            titulo={mandar.existente ? `Mandar «${mandar.chord.name}»` : "Guardar el acorde"}
+                            descripcion={mandar.existente
+                                ? "Se añade un compás con este acorde al final de la sección que elijas."
+                                : "Se guarda en tu biblioteca y, si quieres, se añade ya a una canción."}
+                            etiquetaNombre={mandar.existente ? null : "Nombre del acorde"}
                             nombre={mandar.nombre}
                             onNombre={(v) => setMandar(prev => ({ ...prev, nombre: v }))}
                             grupos={gruposDeDestino()}
@@ -6130,8 +5455,8 @@
                             onValor={(v) => setMandar(prev => ({ ...prev, destino: v }))}
                             ir={mandar.ir}
                             onIr={mandar.tipo === "acorde" && mandar.destino === "biblio" ? null : (v) => setMandar(prev => ({ ...prev, ir: v }))}
-                            textoIr={mandar.tipo === "paso" ? "Ir al ejercicio después" : "Ir a la canción después"}
-                            textoAccion={mandar.tipo === "paso" ? "Mandar" : (mandar.destino === "biblio" ? "Guardar" : "Guardar y añadir")}
+                            textoIr="Ir a la canción después"
+                            textoAccion={mandar.destino === "biblio" ? "Guardar" : "Guardar y añadir"}
                             onAceptar={confirmarMandar}
                             onCerrar={() => setMandar(null)}
                         />

@@ -90,7 +90,48 @@
                 { id: "sus2", name: "Suspendida 2 (sus2)", intervals: [0, 2, 7] },
                 { id: "sus4", name: "Suspendida 4 (sus4)", intervals: [0, 5, 7] });
             ARPEGGIO_PRESETS.push({ id: "7sus4", name: "Séptima suspendida (7sus4)", intervals: [0, 5, 7, 10] });
+            /* 0.24: sextas, más séptimas y tensiones. `grados` dice cómo se
+             * llama una nota cuando no es su nombre de siempre: la misma altura
+             * es 2 en una escala y 9 en un acorde con séptima. */
+            ARPEGGIO_PRESETS.push(
+                { id: "9sus4", name: "Novena suspendida (9sus4)", intervals: [0, 2, 5, 7, 10], grados: { 2: "9" } },
+                { id: "add9", name: "Mayor con novena (add9)", intervals: [0, 2, 4, 7], grados: { 2: "9" } },
+                { id: "madd9", name: "Menor con novena (madd9)", intervals: [0, 2, 3, 7], grados: { 2: "9" } },
+                { id: "6", name: "Sexta (6)", intervals: [0, 4, 7, 9] },
+                { id: "m6", name: "Menor sexta (m6)", intervals: [0, 3, 7, 9] },
+                { id: "69", name: "Sexta y novena (6/9)", intervals: [0, 2, 4, 7, 9], grados: { 2: "9" } },
+                { id: "mMaj7", name: "Menor con séptima mayor (mMaj7)", intervals: [0, 3, 7, 11] },
+                { id: "maj7#5", name: "Séptima mayor aumentada (maj7#5)", intervals: [0, 4, 8, 11], grados: { 8: "#5" } },
+                { id: "7#5", name: "Dominante aumentada (7#5)", intervals: [0, 4, 8, 10], grados: { 8: "#5" } },
+                { id: "7b5", name: "Dominante bemol cinco (7b5)", intervals: [0, 4, 6, 10] },
+                { id: "maj9", name: "Novena mayor (maj9)", intervals: [0, 2, 4, 7, 11], grados: { 2: "9" } },
+                { id: "9", name: "Novena dominante (9)", intervals: [0, 2, 4, 7, 10], grados: { 2: "9" } },
+                { id: "m9", name: "Novena menor (m9)", intervals: [0, 2, 3, 7, 10], grados: { 2: "9" } },
+                { id: "7b9", name: "Dominante bemol nueve (7b9)", intervals: [0, 1, 4, 7, 10], grados: { 1: "b9" } },
+                { id: "7#9", name: "Dominante sostenido nueve (7#9)", intervals: [0, 3, 4, 7, 10], grados: { 3: "#9" } },
+                { id: "m11", name: "Oncena menor (m11)", intervals: [0, 2, 3, 5, 7, 10], grados: { 2: "9", 5: "11" } },
+                { id: "maj7#11", name: "Mayor sostenido once (maj7#11)", intervals: [0, 4, 6, 7, 11], grados: { 6: "#11" } },
+                { id: "7#11", name: "Dominante sostenido once (7#11)", intervals: [0, 4, 6, 7, 10], grados: { 6: "#11" } },
+                { id: "13", name: "Trecena dominante (13)", intervals: [0, 2, 4, 7, 9, 10], grados: { 2: "9", 9: "13" } },
+                { id: "maj13", name: "Trecena mayor (maj13)", intervals: [0, 2, 4, 7, 9, 11], grados: { 2: "9", 9: "13" } },
+                { id: "m13", name: "Trecena menor (m13)", intervals: [0, 2, 3, 7, 9, 10], grados: { 2: "9", 9: "13" } });
+            ARPEGGIO_PRESETS.find(p => p.id === "aug").grados = { 8: "#5" };
+            ARPEGGIO_PRESETS.find(p => p.id === "dim7").grados = { 9: "bb7" };
         }
+        const FAMILIAS_ARPEGIO = [
+            { id: "triadas", nombre: "Tríadas", intervalos: [0, 4, 7], ids: ["major", "minor", "dim", "aug"] },
+            { id: "sus", nombre: "Suspendidas", corto: "sus", intervalos: [0, 5, 7], ids: ["sus2", "sus4", "7sus4", "9sus4"] },
+            { id: "sextas", nombre: "Sextas", titulo: "Sextas y añadidas", intervalos: [0, 4, 7, 9], ids: ["6", "m6", "69", "add9", "madd9"] },
+            { id: "septimas", nombre: "Séptimas", intervalos: [0, 4, 7, 11], ids: ["maj7", "dom7", "min7", "m7b5", "dim7", "mMaj7", "maj7#5", "7#5", "7b5"] },
+            { id: "novenas", nombre: "Novenas", intervalos: [0, 2, 4, 7, 11], ids: ["maj9", "9", "m9", "7b9", "7#9"] },
+            { id: "trecenas", nombre: "11 y 13", titulo: "Oncenas y trecenas", intervalos: [0, 2, 4, 7, 9, 11], ids: ["m11", "maj7#11", "7#11", "maj13", "13", "m13"] }
+        ];
+        const NOMBRES_TENSION = { "b9": "Novena menor", "9": "Novena", "#9": "Novena aumentada", "11": "Oncena", "#11": "Oncena aumentada", "13": "Trecena", "#5": "Quinta aumentada", "bb7": "Séptima disminuida" };
+        // El grado de una nota dentro de un arpegio. `semi`: distancia a la tónica.
+        const gradoDeArpegio = (id, semi) => {
+            const p = ARPEGGIO_PRESETS.find(x => x.id === id);
+            return (p && p.grados && p.grados[semi]) || INTERVAL_DEGREES[semi];
+        };
 
         // --- NÚCLEO DE GEOMETRÍA (render-core.js) ---
         const {
@@ -383,6 +424,7 @@
                     curva.forEach(([t, semis]) => fuente.playbackRate.linearRampToValueAtTime(velocidad(semis), now + Math.max(0.001, t)));
                 }
                 const volumen = this.ctx.createGain();
+                if (this.grupo) { volumen.gain.value = 0; this.grupo.push(volumen); }
                 volumen.gain.setValueAtTime(0.75 * strength, now);
                 // La grabación decae sola; al acabar la nota se apaga en una cola corta.
                 volumen.gain.setTargetAtTime(0, now + Math.max(0.05, duration), 0.09);
@@ -440,7 +482,17 @@
                 return entrada;
             }
 
+            /* 0.24: mientras `grupo` es una lista, cada nota apunta en ella su
+             * volumen; `callar(lista)` las apaga todas, también las que aún no
+             * habían empezado. */
+            callar(grupo) {
+                grupo.callado = true;
+                if (!this.ctx) return;
+                const ya = this.ctx.currentTime;
+                grupo.forEach(g => { g.gain.cancelScheduledValues(ya); g.gain.setTargetAtTime(0, ya, 0.02); });
+            }
             playNote(midiNote, duration = 1.0, delay = 0, strength = 1, curva = null, juego = null, yaEsperada = false) {
+                const grupo = this.grupo;
                 this.init();
                 if (this.tocarMuestra(midiNote, duration, delay, strength, curva, juego)) return;
                 /* 0.3: una nota suelta (un traste que escribes, una cuerda que
@@ -450,7 +502,12 @@
                 const j = juego || this.juegoActivo();
                 const est = j && this.juegos && this.juegos[j];
                 if (!yaEsperada && est && !est.listo && !est.error && delay < 0.05) {
-                    this.esperarMuestras(j).then(() => this.playNote(midiNote, duration, 0, strength, curva, juego, true));
+                    this.esperarMuestras(j).then(() => {
+                        if (grupo && grupo.callado) return;
+                        this.grupo = grupo;
+                        this.playNote(midiNote, duration, 0, strength, curva, juego, true);
+                        this.grupo = null;
+                    });
                     return;
                 }
                 const now = this.ctx.currentTime + delay;
@@ -479,6 +536,8 @@
                 const gainWood = this.ctx.createGain();
                 const gainCore = this.ctx.createGain();
                 const gainClick = this.ctx.createGain();
+
+                if (grupo) grupo.push(gainWood, gainCore, gainClick);
 
                 const lowpass = this.ctx.createBiquadFilter();
                 lowpass.type = 'lowpass';
@@ -932,7 +991,7 @@
                 icono: "🎯",
                 titulo: "Ejercicios",
                 resumen: "Fichas de técnica a la velocidad que elijas.",
-                detalle: "Cada paso guarda su digitación, su recorrido y su instrumento, así que se abre semanas después tal cual lo dejaste. Se crean con un atajo desde Escalas, Arpegios y Libre."
+                detalle: "Cada paso guarda su digitación, su recorrido y su instrumento, así que se abre semanas después tal cual lo dejaste."
             }
         ];
 
@@ -1639,7 +1698,7 @@
                 ]
             },
             arpeggio: {
-                carrusel: "12 arpegios: tríadas, suspendidas y séptimas, con sus grados.",
+                carrusel: "33 arpegios, de la tríada a la trecena, con sus grados.",
                 titular: ["Un acorde sin prisa"],
                 clave: "Un arpegio suelta las notas del acorde de una en una.",
                 texto: "Aquí hay nueve, agrupados como se practican: por juegos de cuerdas, con sus inversiones y su tapping, o por posiciones a lo largo del mástil. Con sweep, las flechas siguen la púa.",
@@ -1682,7 +1741,7 @@
                 carrusel: "Fichas de técnica a la velocidad que elijas.",
                 titular: ["Semanas después,", "tal cual lo dejaste"],
                 clave: "Cada paso guarda su digitación, su recorrido y su instrumento.",
-                texto: "Ponle la velocidad que tus dedos aguanten hoy y súbela cuando te la pidan. Las fichas se crean con un atajo desde Escalas, Arpegios y Libre.",
+                texto: "Ponle la velocidad que tus dedos aguanten hoy y súbela cuando te la pidan.",
                 fotoCarrusel: { src: "", alt: "", pista: "Una ficha de ejercicio con sus pasos" },
                 fotos: [
                     { src: "", alt: "", pista: "Una ficha de técnica abierta, con sus pasos" }
@@ -3663,6 +3722,9 @@
         function colorDeGrado(est, grado) {
             const ic = est.intervalColors;
             if (!grado) return est.baseFingerColor;
+            // Las tensiones llevan el color de su grado de abajo: 9 = 2, 11 = 4, 13 = 6.
+            const tension = { "9": "2", "11": "4", "13": "6" }[grado.replace(/\D/g, "")];
+            if (tension) return ic[tension];
             if (grado.includes("1")) return ic["1"];
             if (grado.includes("2")) return ic["2"];
             if (grado.includes("3")) return ic["3"];
