@@ -242,27 +242,37 @@
 
         /* --- EL PASO ENTRE EL SITIO Y EL TALLER --------------------------------------
          * El color crece desde donde tocaste. En el centro, el círculo de la
-         * portada: el diagrama de la sección se dibuja, las notas entran una a una
-         * y el arco avanza mientras se monta la sección y llegan los sonidos de la
+         * portada con el icono de la sección, que se dibuja solo mientras el arco
+         * avanza, se monta la sección y llegan los sonidos de la
          * guitarra. Cuando está lista, el arco se cierra y todo se abre por el
          * centro. Los tiempos los lleva `conTelon`, en taller.jsx; al volver a la
          * portada van solo los aros, y con movimiento reducido no sale. */
-        const DIBUJO_TELON_TALLER = (() => {
-            // Un mástil con una nota por herramienta, cada una con su color.
-            const sitios = [[0, 5], [1, 3], [2, 4], [2, 1], [3, 2], [1, 0], [4, 5], [3, 0], [4, 3], [0, 2]];
-            const trazo = (clase, d) => `<path pathLength="1" class="${clase}" d="${d}"/>`;
-            return veces(6, i => trazo("l", `M22 ${32 + i * 15}H178`)).join("") + veces(6, t => trazo(t ? "l" : "f", `M${22 + t * 31.2} 32v75`)).join("")
-                + HERRAMIENTAS_INICIO.map((h, k) => `<circle class="p" cx="${37.6 + sitios[k][0] * 31.2}" cy="${32 + sitios[k][1] * 15}" r="7" style="fill:${COLOR_SECCION(h.id)}"/>`).join("");
-        })();
+        // El icono del Taller: un martillo y una clave de sol (48 × 48).
+        const ICONO_TALLER = (
+            <React.Fragment>
+                <g class="telon__martillo">
+                    <path d="M10.5 18v25h5V18" />
+                    <path d="M22 8.5H11C7 8.5 4.5 10.5 3.5 14.5c2.3-1.5 4.5-1.8 7-1.5v5H22z" />
+                </g>
+                <g class="telon__clave">
+                    <path d="M36 31.2C31.6 30.6 31.8 24.6 36.8 24.5C43.4 24.4 43.8 35.2 35.4 35.6C26.4 36 25.4 26.8 31.5 21.4C36 17.2 39.9 13.4 38.4 7.7C37.5 4.2 33.9 4.6 33.5 10C33.2 14.5 37 33 37.5 38.6C37.8 43.6 32.6 44.8 31 41.6" />
+                    <circle cx="32.4" cy="40" r="1.7" fill="currentColor" />
+                </g>
+            </React.Fragment>
+        );
 
         function Telon({ paso }) {
             const ref = React.useRef(null);
-            // Primero la rejilla; después las notas, en el orden en que se tocan.
+            // Los trazos se dibujan uno tras otro; lo relleno entra de un salto.
             React.useLayoutEffect(() => {
                 if (!ref.current) return;
-                const trazos = [...ref.current.querySelectorAll(".l, .f, .k")], notas = [...ref.current.querySelectorAll(".p")];
-                trazos.forEach((e, k) => e.style.setProperty("--d", Math.round(200 + 260 * k / trazos.length) + "ms"));
-                notas.forEach((e, k) => e.style.setProperty("--d", Math.round(400 + 480 * k / notas.length) + "ms"));
+                const piezas = [...ref.current.querySelectorAll("path, rect, circle, ellipse")];
+                piezas.forEach((e, k) => {
+                    const lleno = e.getAttribute("fill") === "currentColor";
+                    e.classList.add(lleno ? "p" : "l");
+                    if (!lleno) e.setAttribute("pathLength", 1);
+                    e.style.setProperty("--d", Math.round(260 + 340 * k / piezas.length) + "ms");
+                });
             }, []);
             return (
                 <div class={`telon telon--${paso.fase}`} role="status" aria-label={paso.nombre ? `Abriendo ${paso.nombre}` : "Volviendo al inicio"}
@@ -278,7 +288,9 @@
                                     <circle cx="300" cy="300" r="284" class="telon__arco" pathLength="100" transform="rotate(-90 300 300)" />
                                     <g class="telon__giro"><circle cx="300" cy="16" r="15" fill="currentColor" /></g>
                                 </svg>
-                                <svg ref={ref} class="telon__dibujo" viewBox="0 0 200 140" dangerouslySetInnerHTML={{ __html: paso.dibujo }} />
+                                <svg ref={ref} class="telon__icono" viewBox={paso.icono ? "0 0 24 24" : "0 0 48 48"} strokeWidth={paso.icono ? 1.5 : 2.3}>
+                                    {paso.icono ? ICONOS_RAIL[paso.icono] : ICONO_TALLER}
+                                </svg>
                             </div>
                             <p class="telon__nombre">{[...paso.nombre].map((l, k) => <span key={k} style={{ animationDelay: 170 + k * 28 + "ms" }}>{l}</span>)}</p>
                         </div>
