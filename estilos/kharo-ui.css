@@ -1,0 +1,1556 @@
+/* ==========================================================================
+ * kharo-ui.css · LOS COMPONENTES DE KHARO (prefijo .ks-).
+ * Aprobado el 2026-11-29, con el Drone 0.21 de referencia (decisiones.md).
+ *
+ * Solo consume tokens: --k-* (theme.css), y --plano-*, --grado-*, --seccion-*,
+ * --app-*, --forma-* y --motion-* (tokens-app.css, generado por construir.js).
+ *
+ * En una línea: botones cuadrados y en minúscula, sin celdas grises; la mesa
+ * es un panel; el mundo del pedal es redondo y es el único con sombra (dura);
+ * lo elegido va en el color de su sección; el lima es solo lo que suena.
+ *
+ * Limpio el 2026-11-29: sin declaraciones muertas. Las secciones 37-43 y
+ * 70-73 son estados que se quedan al final porque ganan a reglas de arriba.
+ * ========================================================================== */
+
+/* --- 0 · Las variables del sistema (derivadas, ningún color nuevo) -------------- */
+/* En :root también, para que las piezas funcionen sueltas en la app (0.22). */
+:root,
+.ks-nuevo,
+.ks {
+    --ks-celda: color-mix(in srgb, var(--k-text) 9%, var(--k-surface));
+    --ks-celda-hover: color-mix(in srgb, var(--k-text) 24%, var(--k-surface));
+    --ks-filete: color-mix(in srgb, var(--k-text) 16%, transparent);
+    --ks-punto: color-mix(in srgb, var(--k-text) 18%, var(--k-surface));
+    --ks-tinta: var(--k-marker-ink);
+    --ks-papel: var(--k-surface);
+    --ks-curva: cubic-bezier(.2, .8, .2, 1);
+    --ks-rapido: .15s;
+    --ks-panel: .25s;
+    --ks-alto: 44px;
+    --ks-alto-grande: 52px;
+    --ks-alto-compacto: 36px;
+    font-family: var(--k-font-ui);
+    color: var(--k-text);
+}
+:where(.ks-nuevo, .ks) :where(button, input, select, textarea) { font-family: inherit; }
+.ks-nuevo :focus-visible { outline: 2px solid var(--k-text); outline-offset: 2px; }
+
+/* --- 1 · Rótulo ---------------------------------------------------------------- */
+.ks-rot { font: 600 12px/1.2 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--k-text-muted); }
+.ks-rot--tinta { color: var(--k-text); }
+.ks-rot--suave { color: var(--k-text-faint); }
+.ks-rot--papel { color: var(--ks-papel); }
+/* solo sobre cobalto */
+
+/* --- 2 · Título y cifra (Fjalla, MAYÚSCULAS) ----------------------------------- */
+.ks-titulo { margin: 0; font: 400 28px/1 var(--k-font-title); text-transform: uppercase; color: var(--k-text); }
+.ks-titulo--renglon { font-size: 34px; }
+.ks-titulo--cifra { font-size: 112px; line-height: .85; }
+.ks-titulo--marcador { display: inline-block; padding: 6px 10px 2px; background: var(--k-marker); color: var(--ks-tinta); }
+/* El cifrado NO se pasa a mayúsculas: «m7» y «M7» son acordes distintos. */
+.ks-cifrado { text-transform: none; }
+
+/* --- 3 · Filete ----------------------------------------------------------------- */
+.ks-filete { display: block; height: 2px; border: 0; margin: 0; background: var(--ks-filete); }
+.ks-filete--tinta { background: var(--k-text); }
+.ks-filete--vertical { width: 2px; height: auto; align-self: stretch; }
+
+/* --- 4 · Muestra de color y LED (la marca mínima) -------------------------------- */
+.ks-muestra { display: inline-block; width: 12px; height: 12px; flex: none; background: var(--c, var(--ks-punto)); color: var(--ks-tinta); }
+.ks-led { display: inline-block; width: 10px; height: 10px; flex: none; background: var(--ks-celda-hover); }
+.ks-led--encendido { background: var(--k-text); }
+.ks-led--ahora { background: var(--k-marker); }
+
+/* --- 5 · Botón ------------------------------------------------------------------ */
+.ks-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: var(--ks-alto);
+    padding: 2px 16px 0;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--ks-rapido), color var(--ks-rapido), opacity var(--ks-rapido);
+}
+.ks-boton--principal:hover:not(:disabled) { background: var(--k-accent-hover); }
+.ks-boton--peligro:hover:not(:disabled) { background: var(--aviso); opacity: .85; }
+.ks-boton:disabled { opacity: .45; cursor: default; }
+.ks-boton--grande { height: var(--ks-alto-grande); padding: 2px 22px 0; }
+.ks-boton--compacto { height: var(--ks-alto-compacto); padding: 2px 12px 0; }
+.ks-boton svg { width: 18px; height: 18px; flex: none; margin-top: -2px; }
+
+/* --- 6 · Botón de icono ------------------------------------------------------------ */
+.ks-icono-boton {
+    display: inline-grid;
+    place-items: center;
+    width: var(--ks-alto);
+    height: var(--ks-alto);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--k-text);
+    cursor: pointer;
+    transition: background-color var(--ks-rapido);
+}
+.ks-icono-boton:disabled { opacity: .45; cursor: default; }
+.ks-icono-boton--compacto { width: var(--ks-alto-compacto); height: var(--ks-alto-compacto); }
+.ks-icono-boton--grande { width: var(--ks-alto-grande); height: var(--ks-alto-grande); background: var(--k-text); color: var(--ks-papel); }
+.ks-icono-boton--grande:hover:not(:disabled) { background: var(--k-text); opacity: .85; }
+.ks-icono-boton svg { width: 20px; height: 20px; }
+
+/* --- 7 · Chip ------------------------------------------------------------------- */
+.ks-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    border: 0;
+    border-radius: 0;
+    color: var(--k-text);
+    font: 600 14px/1 var(--k-font-ui);
+    white-space: nowrap;
+    transition: background-color var(--ks-rapido);
+}
+button.ks-chip { cursor: pointer; }
+.ks-chip--filtro, .ks-chip--etiqueta { font-size: 12px; }
+.ks-chip--etiqueta::before { content: "#"; color: var(--k-text-faint); }
+.ks-chip--vacio { background: transparent; outline: 2px solid var(--ks-filete); outline-offset: -2px; color: var(--k-text-faint); }
+.ks-chip__quitar {
+    margin-right: -6px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: 400 16px/1 var(--k-font-ui);
+}
+
+/* --- 8 · Opción, segmentado y pestañas: la misma celda ---------------------------- */
+.ks-seg { display: flex; border-top: 2px solid var(--ks-filete); border-bottom: 2px solid var(--ks-filete); }
+.ks-seg--vertical { flex-direction: column; border: 0; }
+.ks-opcion {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color var(--ks-rapido), color var(--ks-rapido);
+}
+.ks-seg--vertical .ks-opcion + .ks-opcion { border-left: 0; }
+.ks-seg--vertical .ks-opcion { text-align: left; }
+.ks-opcion:hover { color: var(--k-text); }
+/* Pestañas: la celda lleva número y subtexto, y puede estar «hecha». */
+.ks-pestanas { display: flex; }
+.ks-pestanas .ks-opcion { height: auto; padding: 10px 14px 8px; display: grid; gap: 4px; text-align: left; justify-items: start; }
+.ks-pestanas .ks-opcion b { font: 400 22px/1 var(--k-font-title); letter-spacing: 0; }
+.ks-pestanas .ks-opcion small { font: 400 12px/1.2 var(--k-font-ui); letter-spacing: 0; text-transform: none; }
+.ks-opcion--hecha { color: var(--k-text-faint); }
+.ks-opcion--hecha b::after { content: " ✓"; }
+/* Piel pantalla: la misma celda dentro de un pedal. */
+.ks-seg--pantalla { background: var(--app-lcd-fondo); border-color: transparent; }
+.ks-seg--pantalla .ks-opcion { color: var(--app-lcd-tenue); font: 400 19px/1 var(--k-font-lcd, VT323, monospace); letter-spacing: .04em; }
+.ks-seg--pantalla .ks-opcion + .ks-opcion { border-left-color: color-mix(in srgb, var(--app-lcd-tinta) 14%, transparent); }
+.ks-seg--pantalla .ks-opcion:hover { background: transparent; color: var(--app-lcd-tinta); }
+
+/* --- 9 · Globo ------------------------------------------------------------------ */
+.ks-globo {
+    display: block;
+    max-width: 220px;
+    padding: 8px 10px 7px;
+    border-radius: 0;
+    background: var(--k-text);
+    color: var(--ks-papel);
+    font: 400 12px/1.4 var(--k-font-ui);
+    letter-spacing: 0;
+    text-transform: none;
+}
+.ks-globo--rotulo { font-weight: 600; letter-spacing: .2em; text-transform: uppercase; padding: 6px 8px 4px; white-space: nowrap; }
+.ks-globo b { display: block; font: 600 12px var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 4px; }
+
+/* --- 10 · Campo ----------------------------------------------------------------- */
+.ks-campo {
+    height: var(--ks-alto);
+    width: 100%;
+    min-width: 0;
+    padding: 2px 12px 0;
+    border: 0;
+    border-bottom: 2px solid var(--ks-filete);
+    border-radius: 0;
+    color: var(--k-text);
+    font: 400 14px/1 var(--k-font-ui);
+    transition: border-color var(--ks-rapido), background-color var(--ks-rapido);
+}
+.ks-campo::placeholder { color: var(--k-text-faint); }
+.ks-campo:focus { outline: none; border-bottom-color: var(--k-text); }
+.ks-campo:disabled { opacity: .45; }
+.ks-campo-caja { display: grid; gap: 6px; }
+
+/* --- 11 · Interruptor (cuadrado) -------------------------------------------------- */
+.ks-interruptor {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--ks-celda-hover);
+    cursor: pointer;
+    transition: background-color var(--ks-rapido);
+}
+.ks-interruptor::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: var(--k-surface);
+    transition: transform var(--ks-panel) var(--ks-curva);
+}
+.ks-interruptor[aria-checked="true"]::after { transform: translateX(20px); background: var(--ks-tinta); }
+.ks-interruptor-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: var(--ks-alto);
+    border-bottom: 2px solid var(--ks-filete);
+}
+
+/* --- 12 · Pedal (solo para alojar los mandos; el organismo es la ronda 4) ---------- */
+.ks-pedal { --p: var(--plano-azul); width: 200px; background: var(--p); color: var(--ks-tinta); display: grid; gap: 0; }
+.ks-pedal__cabeza { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 12px 6px; }
+.ks-pedal__nombre { font: 400 22px/1 var(--k-font-title); text-transform: uppercase; }
+.ks-pedal__mandos { display: flex; justify-content: space-around; align-items: flex-start; gap: 8px; padding: 6px 8px 12px; }
+.ks-pedal .ks-rot { color: var(--ks-tinta); }
+
+/* --- 13 · Perilla (redonda: decisión del 2026-11-26) ------------------------------- */
+.ks-mando { display: grid; justify-items: center; gap: 6px; }
+.ks-perilla { --giro: 0deg; position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: ns-resize; }
+.ks-perilla::after { content: ""; position: absolute; transform: rotate(var(--giro)); transition: transform var(--ks-panel) var(--ks-curva); }
+.ks-perilla--grande { width: 56px; height: 56px; }
+.ks-perilla__valor { text-align: center; }
+
+/* --- 14 · Pisador ---------------------------------------------------------------- */
+.ks-pisador {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: var(--ks-alto-grande);
+    padding: 2px 12px 0;
+    border: 0;
+    background: var(--ks-tinta);
+    cursor: pointer;
+}
+.ks-pisador:disabled { opacity: .45; cursor: default; }
+
+/* --- 15 · Pantalla de pedal (la única LCD y el único sitio de VT323) ---------------- */
+.ks-lcd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: var(--ks-alto);
+    padding: 0 4px;
+    background: var(--app-lcd-fondo);
+    color: var(--app-lcd-tinta);
+    font: 400 22px/1 VT323, monospace;
+    letter-spacing: .04em;
+}
+.ks-lcd button {
+    width: 32px;
+    height: 36px;
+    border: 0;
+    background: transparent;
+    color: var(--app-lcd-tenue);
+    font: 400 20px/1 VT323, monospace;
+    cursor: pointer;
+}
+.ks-lcd button:hover { color: var(--app-lcd-tinta); }
+.ks-lcd__valor { flex: 1; text-align: center; }
+.ks-lcd small { font-size: 16px; color: var(--app-lcd-tenue); }
+.ks-lcd--ahora .ks-lcd__valor { background: var(--k-marker); color: var(--ks-tinta); }
+
+/* --- 16 · Pegatina (redonda) ---------------------------------------------------- */
+.ks-pegatina {
+    width: 112px;
+    height: 112px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+    background: var(--k-text);
+    color: var(--k-surface);
+    cursor: pointer;
+}
+.ks-pegatina b { font: 400 30px/1 var(--k-font-title); text-transform: uppercase; }
+.ks-pegatina span { font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; }
+.ks-pegatina[aria-pressed="true"] { background: var(--k-marker); color: var(--ks-tinta); }
+
+/* --- 17 · Ficha de grado (la obra: el color es el del grado) ---------------------- */
+.ks-ficha-grado {
+    display: inline-grid;
+    place-items: center;
+    background: var(--g, var(--ks-celda));
+    color: var(--k-surface);
+    font: 700 15px/1 var(--k-font-ui);
+}
+.ks-ficha-grado.ks-tinta { color: var(--ks-tinta); }
+.ks-ficha-grado--vacia { background: transparent; outline: 2px solid var(--ks-filete); outline-offset: -2px; color: var(--k-text-faint); }
+.ks-ficha-grado--mal { outline: 3px solid var(--aviso); outline-offset: -3px; }
+:root, .ks-nuevo, .ks { --ks-texto: var(--k-text); }
+/* la tinta de la página, para invertir (menú) */
+
+/* --- 18 · Icono (máscara: toma el color de la letra) ---------------------------- */
+.ks-ico {
+    display: inline-block;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    -webkit-mask: var(--src) center / contain no-repeat;
+    mask: var(--src) center / contain no-repeat;
+}
+
+/* --- 19 · Color de sección (P-05…P-16: un plano por sección, ningún hex) -------- */
+.ks-sec--acordes { --sec: var(--plano-azul); }
+.ks-sec--escalas { --sec: var(--plano-cian); }
+.ks-sec--arpegios { --sec: var(--plano-morado); }
+.ks-sec--drops { --sec: var(--plano-hierba); }
+.ks-sec--libre { --sec: var(--plano-rosa); }
+.ks-sec--cancion { --sec: var(--plano-lavanda); }
+.ks-sec--ejercicios { --sec: var(--plano-amarillo); }
+.ks-sec--biblioteca { --sec: var(--plano-celeste); }
+.ks-sec--metronomo { --sec: var(--plano-coral); }
+.ks-sec--drone { --sec: var(--plano-verde); }
+.ks-sec--escucha { --sec: var(--plano-naranja); }
+.ks-sec--banda { --sec: var(--plano-fucsia); }
+
+/* --- 20 · Deslizador (el átomo P1 que faltaba) ----------------------------------- */
+.ks-deslizador { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; }
+.ks-deslizador::-webkit-slider-runnable-track { height: 4px; background: var(--ks-celda-hover); }
+.ks-deslizador::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 24px;
+    margin-top: -10px;
+    border: 0;
+    border-radius: 0;
+    background: var(--k-text);
+}
+.ks-deslizador::-moz-range-track { height: 4px; background: var(--ks-celda-hover); }
+.ks-deslizador::-moz-range-progress { height: 4px; background: var(--k-text); }
+.ks-deslizador::-moz-range-thumb { width: 12px; height: 24px; border: 0; border-radius: 0; background: var(--k-text); }
+.ks-deslizador-caja { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; }
+.ks-deslizador-caja output { min-width: 32px; text-align: right; font: 400 22px/1 var(--k-font-title); }
+
+/* --- 21 · Botón partido: acción y menú pegados, separados por el fondo ----------- */
+.ks-partido { display: inline-flex; gap: 2px; }
+.ks-partido > .ks-icono-boton { background: var(--k-accent); color: var(--k-accent-ink); }
+.ks-partido > .ks-icono-boton:hover:not(:disabled) { background: var(--k-accent-hover); }
+.ks-partido .ks-ico { width: 18px; height: 18px; }
+
+/* --- 22 · Tocar: play, velocidad y volumen en una sola pieza ---------------------- */
+.ks-tocar { display: inline-flex; align-items: stretch; gap: 2px; }
+.ks-tocar__play {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--ks-alto-grande);
+    padding: 2px 18px 0 14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--k-text);
+    color: var(--ks-papel);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.ks-tocar__play .ks-ico { margin-top: -2px; }
+.ks-tocar__play[aria-pressed="true"] { background: var(--k-marker); color: var(--ks-tinta); }
+.ks-tocar__play:disabled { opacity: .45; cursor: default; }
+.ks-tocar .ks-seg { border: 0; gap: 2px; }
+.ks-tocar .ks-opcion { flex: none; height: var(--ks-alto-grande); padding: 2px 12px 0; }
+.ks-tocar .ks-opcion + .ks-opcion { border-left: 0; }
+.ks-tocar .ks-opcion:hover { background: var(--ks-celda-hover); }
+.ks-tocar > .ks-icono-boton { width: var(--ks-alto-grande); height: var(--ks-alto-grande); }
+
+/* --- 23 · Selector rotativo: la perilla y sus posiciones alrededor ---------------- */
+.ks-rotativo { --r: 50px; position: relative; width: calc(var(--r) * 2 + 44px); height: calc(var(--r) * 2 + 36px); display: grid; place-items: center; }
+.ks-rotativo .ks-perilla { width: 56px; height: 56px; }
+.ks-rotativo__pos {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    min-width: 24px;
+    border: 0;
+    background: transparent;
+    text-align: center;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1));
+    font: 600 12px/1 var(--k-font-ui);
+    color: var(--ks-tinta);
+    opacity: .6;
+    cursor: pointer;
+}
+.ks-rotativo__pos[aria-checked="true"] { opacity: 1; background: var(--ks-tinta); color: var(--p, var(--k-surface)); }
+.ks-rotativo--doce { --r: 62px; }
+
+/* --- 24 · Paso numérico: − valor + y ‹ valor › ------------------------------------- */
+.ks-paso { display: inline-flex; align-items: stretch; gap: 2px; }
+.ks-paso > .ks-icono-boton:hover:not(:disabled) { background: var(--ks-celda-hover); }
+.ks-paso__valor { min-width: 92px; display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 10px 10px 0; }
+.ks-paso__valor b { font: 400 28px/1 var(--k-font-title); text-transform: uppercase; }
+.ks-paso__valor small { font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--k-text-muted); }
+
+/* --- 25 · Mando, fila de mandos y fila de pedal ------------------------------------ */
+.ks-pedal .ks-seg { border-color: color-mix(in srgb, var(--ks-tinta) 18%, transparent); }
+.ks-pedal .ks-seg:not(.ks-seg--pantalla) .ks-opcion { color: var(--ks-tinta); }
+.ks-pedal .ks-seg:not(.ks-seg--pantalla) .ks-opcion + .ks-opcion { border-left-color: color-mix(in srgb, var(--ks-tinta) 18%, transparent); }
+.ks-pedal .ks-seg:not(.ks-seg--pantalla) .ks-opcion:hover { background: color-mix(in srgb, var(--ks-tinta) 10%, transparent); }
+.ks-mando__valor { font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--ks-tinta); }
+.ks-fila-mandos {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+    justify-items: center;
+    align-items: start;
+    gap: 8px;
+    padding: 10px 8px 12px;
+}
+.ks-fila-pedal { display: flex; align-items: center; gap: 12px; padding: 10px 12px 12px; }
+.ks-fila-pedal > .ks-seg, .ks-fila-pedal > .ks-lcd { flex: 1; min-width: 0; }
+.ks-fila-pedal__dos { flex: 1; display: grid; gap: 6px; }
+.ks-fila-pedal .ks-seg--pantalla .ks-opcion { padding: 2px 4px 0; text-overflow: clip; }
+/* Las filas del pedal se separan con un filete de tinta suave, nunca con una caja. */
+.ks-pedal > * + .ks-fila-mandos,
+.ks-pedal > * + .ks-fila-pedal,
+.ks-pedal > * + .ks-pedal__lcd {
+    border-top: 2px solid color-mix(in srgb, var(--ks-tinta) 14%, transparent);
+}
+.ks-pedal__lcd { padding: 10px 12px; }
+.ks-pedal__cabeza > div { display: grid; gap: 6px; }
+.ks-pedal__sub { font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--ks-tinta); opacity: .7; }
+.ks-pedal--ancho { width: 100%; }
+
+/* --- 26 · Fila: dato, acción, plegable y menú ------------------------------------- */
+.ks-lista { display: grid; width: 100%; }
+.ks-fila {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ks-alto);
+    width: 100%;
+    padding: 2px 4px 0 8px;
+    margin: 0;
+    border: 0;
+    border-bottom: 2px solid var(--ks-filete);
+    border-radius: 0;
+    background: transparent;
+    color: var(--k-text);
+    font: 400 14px/1.3 var(--k-font-ui);
+    text-align: left;
+    transition: background-color var(--ks-rapido);
+}
+button.ks-fila { cursor: pointer; }
+button.ks-fila:hover:not(:disabled) { background: var(--ks-celda); }
+.ks-fila__rot { font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--k-text-muted); }
+.ks-fila__texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-fila__valor { margin-left: auto; font: 400 22px/1 var(--k-font-title); text-transform: uppercase; }
+.ks-fila__atajo { margin-left: auto; font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; color: var(--k-text-faint); }
+.ks-fila__signo { margin-left: auto; width: 24px; text-align: center; font: 400 22px/1 var(--k-font-title); }
+.ks-fila--ahora, button.ks-fila--ahora:hover { background: var(--k-marker); color: var(--ks-tinta); }
+.ks-fila--ahora .ks-fila__rot, .ks-fila--ahora .ks-fila__atajo { color: var(--ks-tinta); }
+.ks-fila:disabled, .ks-fila--desactivada { opacity: .45; cursor: default; }
+.ks-fila__cuerpo { padding: 8px 8px 14px; border-bottom: 2px solid var(--ks-filete); font: 400 14px/1.5 var(--k-font-ui); color: var(--k-text-muted); }
+
+/* --- 27 · Escalera de progreso ------------------------------------------------------ */
+.ks-escalera { display: inline-flex; align-items: center; gap: 12px; }
+.ks-escalera__pasos { display: flex; gap: 2px; }
+.ks-escalera__paso { width: 18px; height: 10px; background: var(--ks-celda-hover); }
+.ks-escalera__paso--hecho { background: var(--k-text); }
+
+/* --- 28 · Cabecera de mesa: título, subtítulo y acciones en una línea -------------- */
+.ks-cab-mesa { display: grid; gap: 10px; width: 100%; }
+.ks-cab-mesa__linea { display: flex; align-items: baseline; gap: 16px; min-width: 0; }
+.ks-cab-mesa__linea > .ks-titulo { flex: none; }
+.ks-cab-mesa__linea > .ks-rot { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-cab-mesa__acciones { margin-left: auto; display: flex; align-items: center; gap: 2px; align-self: center; flex: none; }
+
+/* --- 29 · Selector de tríadas -------------------------------------------------------- */
+.ks-triadas { display: grid; width: 176px; border-top: 2px solid var(--k-text); }
+.ks-triadas .ks-opcion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--ks-alto);
+    padding: 2px 8px 0;
+    text-align: left;
+    border-bottom: 2px solid var(--ks-filete);
+}
+.ks-triadas .ks-opcion + .ks-opcion { border-left: 0; }
+.ks-triadas .ks-ficha-grado { letter-spacing: 0; }
+.ks-triadas .ks-opcion__acorde { font: 600 14px/1 var(--k-font-ui); letter-spacing: 0; text-transform: none; }
+.ks-triadas > .ks-boton { margin-top: 10px; }
+.ks-triadas--tira { width: 100%; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 0; border-bottom: 2px solid var(--k-text); }
+.ks-triadas--tira .ks-opcion { flex-direction: column; justify-content: center; height: auto; padding: 10px 4px 8px; gap: 8px; border-bottom: 0; }
+.ks-triadas--tira .ks-opcion + .ks-opcion { border-left: 2px solid var(--ks-filete); }
+.ks-triadas--tira > .ks-boton { margin: 0 0 0 8px; align-self: center; }
+
+/* --- 30 · Botón del raíl ------------------------------------------------------------- */
+.ks-rail-boton {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--k-text);
+    cursor: pointer;
+    transition: background-color var(--ks-rapido);
+}
+.ks-rail-boton:hover { background: var(--ks-celda); }
+/* Abierto: su sección pinta el botón entero. Un color por cosa; el lima queda para lo que suena. */
+.ks-rail-boton[aria-current="page"], .ks-rail-boton[aria-current="page"]:hover { background: var(--sec); color: var(--ks-tinta); }
+/* Sonando: un LED lima en la esquina, separado por una línea del color del fondo. */
+.ks-rail-boton--sonando::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    background: var(--k-marker);
+    outline: 2px solid var(--k-surface);
+}
+.ks-rail-boton__nombre { display: none; font: 600 14px/1 var(--k-font-ui); letter-spacing: 0; text-transform: none; }
+
+/* El nombre, al dejar el ratón encima (un cuarto de segundo, para no parpadear al cruzar el raíl). */
+.ks-rail-boton__globo {
+    position: absolute; left: calc(100% + 10px); top: 50%; z-index: 40; padding: 8px 10px 6px;
+    background: var(--k-text); color: var(--k-surface); font: 600 14px/1 var(--k-font-ui); white-space: nowrap;
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-4px, -50%);
+    transition: opacity .12s, transform .12s, visibility 0s .12s;
+}
+.ks-rail-boton:hover .ks-rail-boton__globo, .ks-rail-boton:focus-visible .ks-rail-boton__globo {
+    opacity: 1; visibility: visible; transform: translate(0, -50%);
+    transition: opacity .12s .25s, transform .12s .25s, visibility 0s .25s;
+}
+.ks-barra .ks-rail-boton__globo { display: none; }
+
+/* --- 31 · Raíl (columna) y barra del teléfono --------------------------------------- */
+.ks-rail { display: flex; flex-direction: column; width: 64px; height: 100%; padding: 8px 4px; gap: 2px; align-items: center; background: var(--k-surface); }
+.ks-rail__grupo { display: grid; gap: 2px; justify-items: center; }
+.ks-rail__grupo + .ks-rail__grupo::before { content: ""; width: 32px; height: 2px; margin: 6px 0; background: var(--ks-filete); }
+.ks-rail__pie { margin-top: auto; }
+.ks-barra { display: flex; width: 100%; border-top: 2px solid var(--k-text); background: var(--k-surface); }
+.ks-barra .ks-rail-boton { flex: 1 1 0; width: auto; min-width: 0; height: 56px; }
+/* En el teléfono la sección abierta crece y dice su nombre; las demás, solo icono. */
+.ks-barra .ks-rail-boton[aria-current="page"] { flex: 2.8 1 0; grid-auto-flow: column; gap: 8px; }
+.ks-barra .ks-rail-boton[aria-current="page"] .ks-rail-boton__nombre { display: block; padding-top: 2px; }
+
+/* --- 32 · Cabecera de la app ---------------------------------------------------------- */
+.ks-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 64px;
+    padding: 0 12px 0 16px;
+    border-bottom: 2px solid var(--k-text);
+    background: var(--k-surface);
+}
+.ks-cabecera__marca { font: 400 28px/1 var(--k-font-title); text-transform: uppercase; padding-top: 4px; color: var(--k-text); text-decoration: none; }
+.ks-cabecera__nav { display: flex; gap: 2px; margin-left: 24px; }
+.ks-cabecera__nav a { display: flex; align-items: center; height: 36px; padding: 2px 12px 0; color: var(--k-text-muted); text-decoration: none; }
+.ks-cabecera__nav a:hover { background: var(--ks-celda); color: var(--k-text); }
+.ks-cabecera__nav a[aria-current="page"] { background: var(--k-text); color: var(--ks-papel); }
+.ks-cabecera__acciones { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.ks-cabecera--telefono { height: 52px; padding: 0 4px 0 12px; }
+.ks-cabecera--telefono .ks-cabecera__marca { font-size: 22px; }
+
+/* --- 33 · Menú: lo que flota es tinta (sin sombra y sin borde, como el globo) --------- */
+.ks-menu {
+    --k-text: var(--ks-papel);
+    --ks-filete: color-mix(in srgb, var(--ks-papel) 16%, transparent);
+    --ks-celda: color-mix(in srgb, var(--ks-papel) 12%, var(--ks-texto));
+    --ks-celda-hover: color-mix(in srgb, var(--ks-papel) 24%, var(--ks-texto));
+    --k-text-muted: color-mix(in srgb, var(--ks-papel) 72%, var(--ks-texto));
+    --k-text-faint: color-mix(in srgb, var(--ks-papel) 50%, var(--ks-texto));
+    display: grid;
+    width: 260px;
+    padding: 4px 0;
+    background: var(--ks-texto);
+    color: var(--ks-papel);
+}
+.ks-menu > .ks-rot { padding: 12px 12px 8px; }
+.ks-menu .ks-fila { padding-left: 12px; padding-right: 12px; }
+.ks-menu > .ks-fila:last-child { border-bottom: 0; }
+.ks-menu .ks-fila + .ks-rot, .ks-menu__bloque + .ks-rot { border-top: 2px solid var(--ks-filete); }
+.ks-menu__bloque { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px 12px 12px; }
+
+.ks-menu .ks-fila[aria-checked="true"] { background: var(--sec, var(--plano-azul)); color: var(--ks-tinta); }
+.ks-menu .ks-fila[aria-checked="true"] .ks-fila__atajo { color: var(--ks-tinta); }
+.ks-menu .ks-fila:disabled { opacity: .45; }
+
+/* --- 34 · Pedal y pedalera: pedales apilados, separados por el color del fondo --------- */
+.ks-pedalera { display: grid; width: 300px; background: var(--k-surface); }
+.ks-pedalera__cabeza {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding-left: 4px;
+    border-bottom: 2px solid var(--k-text);
+    margin-bottom: 8px;
+}
+.ks-pedalera__cabeza .ks-titulo { font-size: 22px; padding-top: 3px; }
+.ks-pedalera__cabeza .ks-icono-boton { margin-left: auto; }
+.ks-pedalera .ks-pedal { width: 100%; }
+.ks-pedalera--hoja { width: 375px; padding: 0 12px 12px; border-top: 2px solid var(--k-text); }
+.ks-pedalera__asa { justify-self: center; width: 40px; height: 4px; margin: 10px 0 0; background: var(--ks-filete); }
+.ks-pedalera__fila { display: grid; grid-template-columns: 1fr 1fr; }
+.ks-pedalera__fila .ks-pedal { width: auto; }
+
+/* --- 35 · Ventana del mástil: el mástil entero y en lima lo que ves --------------------- */
+.ks-ventana { display: grid; gap: 6px; width: 100%; }
+.ks-ventana svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ks-ventana__cuerda { stroke: var(--k-text-faint); stroke-width: 1; }
+.ks-ventana__traste { stroke: var(--ks-filete); stroke-width: 2; }
+.ks-ventana__ceja { stroke: var(--k-text); stroke-width: 4; }
+.ks-ventana__punto { fill: var(--ks-punto); }
+.ks-ventana__nota { fill: var(--k-text); }
+.ks-ventana__marco ~ .ks-ventana__nota--dentro { fill: var(--ks-tinta); }
+.ks-ventana__num { font: 600 12px var(--k-font-ui); fill: var(--k-text-faint); }
+.ks-ventana--vertical { width: 72px; }
+
+/* --- 36 · Mesa del estudio --------------------------------------------------------------- */
+.ks-mesa {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr) 72px;
+    grid-template-rows: auto 1fr auto;
+    gap: 16px 24px;
+    width: 100%;
+    padding: 14px 20px;
+    background: var(--k-surface);
+}
+.ks-mesa > .ks-cab-mesa { grid-column: 1 / -1; }
+.ks-mesa__lienzo { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 360px; }
+.ks-mesa__lienzo > svg { width: 220px; height: auto; }
+.ks-mesa__abajo { grid-column: 1 / -1; display: flex; align-items: center; gap: 2px; padding-top: 12px; border-top: 2px solid var(--ks-filete); }
+.ks-mesa__abajo .ks-tocar { margin-left: auto; }
+:root,
+.ks-nuevo,
+.ks {
+    --sec: var(--plano-azul);
+    --ks-sombra-c: var(--ks-tinta);
+    --ks-sombra: 0 3px 0 var(--ks-sombra-c);
+    --ks-sombra-baja: 0 1px 0 var(--ks-sombra-c);
+    --ks-sombra-pedal: 0 3px 0 color-mix(in srgb, var(--ks-tinta) 45%, transparent);
+}
+
+/* --- 37 · Estados: pulsado y encendido ------------------------------------------- */
+.ks-boton:not(.ks-boton--fantasma),
+.ks-icono-boton--lleno,
+.ks-icono-boton--grande,
+.ks-tocar__play,
+.ks-paso > .ks-icono-boton,
+.ks-pegatina {
+    transition: background-color var(--ks-rapido), color var(--ks-rapido), transform .08s, box-shadow .08s;
+}
+.ks-boton:disabled, .ks-icono-boton:disabled, .ks-tocar__play:disabled { box-shadow: none; }
+/* Un botón encendido se queda hundido. */
+
+/* --- 38 · Estados: lo elegido en el color de la sección; el lima, solo lo que suena ------------ */
+.ks-boton[aria-pressed="true"],
+.ks-boton--activo,
+.ks-boton[aria-pressed="true"]:hover,
+.ks-boton--activo:hover,
+.ks-icono-boton[aria-pressed="true"],
+.ks-icono-boton[aria-pressed="true"]:hover,
+.ks-chip[aria-pressed="true"],
+.ks-chip[aria-pressed="true"]:hover,
+.ks-chip--elegido,
+.ks-opcion[aria-pressed="true"],
+.ks-opcion[aria-selected="true"],
+.ks-opcion[aria-pressed="true"]:hover,
+.ks-opcion[aria-selected="true"]:hover,
+.ks-partido > .ks-icono-boton[aria-expanded="true"],
+.ks-fila--elegida,
+button.ks-fila--elegida:hover {
+    background: var(--sec);
+    color: var(--ks-tinta);
+}
+.ks-interruptor[aria-checked="true"] { background: var(--sec); }
+.ks-escalera__paso--ahora { background: var(--sec); }
+.ks-ventana__marco { fill: var(--sec); }
+/* Dentro de la pantalla, lo elegido lleva el color del pedal; el lima, lo que suena. */
+.ks-seg--pantalla .ks-opcion[aria-pressed="true"] { background: var(--p, var(--sec)); color: var(--ks-tinta); }
+/* En el menú (tinta), lo elegido también es su sección. */
+.ks-menu .ks-chip[aria-pressed="true"] { background: var(--sec); color: var(--ks-tinta); }
+
+/* --- 39 · El pedal (versión C, aprobada el 2026-11-29) ------------------------------------
+ * Cuadrado, plano y sin sombra; los pedales se tocan, separados solo por una línea del color
+ * del fondo (2 px). De Prime se queda lo táctil: la perilla clara con aro y su sombra dura,
+ * los botones redondos del pedal y el botón redondo del pisador. Rótulos en minúscula y
+ * valores en Josefin 700 (la letra redondita). */
+.ks-pedal { border-radius: 0; box-shadow: none; }
+.ks-pedalera { gap: 2px; padding-bottom: 0; }
+.ks-pedalera__fila { gap: 2px; }
+.ks-pedal > * + .ks-fila-mandos,
+.ks-pedal > * + .ks-fila-pedal,
+.ks-pedal > * + .ks-pedal__lcd {
+    border-top-color: color-mix(in srgb, var(--ks-tinta) 14%, transparent);
+}
+.ks-pedal .ks-rot { font: 600 13px/1.2 var(--k-font-ui); letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--ks-tinta) 80%, transparent); }
+.ks-pedal__sub { font: 400 14px/1.2 var(--k-font-ui); letter-spacing: 0; text-transform: none; opacity: .75; }
+/* La perilla de Prime: disco claro, aro de tinta, muesca de tinta y sombra dura (la única sombra). */
+.ks-perilla { background: var(--plano-claro); border: 2px solid var(--ks-tinta); box-shadow: var(--forma-sombra-perilla, 0 2px 0 var(--ks-tinta)); }
+.ks-perilla::after { top: 3px; width: 3px; height: 13px; left: calc(50% - 1.5px); background: var(--ks-tinta); border-radius: 2px; transform-origin: 50% 17px; }
+.ks-rotativo .ks-perilla::after, .ks-perilla--grande::after { height: 17px; transform-origin: 50% 23px; }
+/* El valor, en la letra redondita. */
+.ks-perilla__valor { min-width: 0; padding: 0; background: transparent; font: 700 14px/1.2 var(--k-font-ui); color: var(--ks-tinta); }
+/* El valor que es una nota: un círculo del color de su grado. */
+.ks-perilla__valor--grado {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 3px 0 0;
+    border-radius: 50%;
+    background: var(--g);
+    color: var(--blanco);
+    font-size: 13px;
+}
+.ks-perilla__valor--grado.ks-tinta { color: var(--ks-tinta); }
+/* Los botones del pedal: de la familia de la perilla (redondos, claros, con aro y su sombra). */
+.ks-pedal .ks-icono-boton {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--plano-claro);
+    border: 2px solid var(--ks-tinta);
+    color: var(--ks-tinta);
+    box-shadow: var(--forma-sombra-perilla, 0 2px 0 var(--ks-tinta));
+}
+.ks-pedal .ks-icono-boton:hover:not(:disabled) { background: var(--plano-claro); }
+.ks-pedal .ks-icono-boton:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.ks-pedal .ks-icono-boton[aria-pressed="true"],
+.ks-pedal .ks-icono-boton[aria-pressed="true"]:hover {
+    background: var(--ks-tinta);
+    color: var(--plano-claro);
+    transform: translateY(2px);
+    box-shadow: none;
+}
+.ks-pedal .ks-icono-boton .ks-ico { width: 18px; height: 18px; }
+/* El LED es un cuadrado: apagado, encendido (tinta) y suena (lima). */
+.ks-led { border-radius: 0; }
+.ks-pedal .ks-led { background: color-mix(in srgb, var(--ks-tinta) 25%, transparent); }
+.ks-pedal .ks-led--encendido { background: var(--ks-tinta); }
+.ks-pedal .ks-led--ahora { background: var(--k-marker); box-shadow: none; }
+/* El interruptor dentro del pedal: cuadrado, de tinta. */
+.ks-pedal .ks-interruptor { border-radius: 0; border: 0; background: color-mix(in srgb, var(--ks-tinta) 22%, transparent); width: 44px; height: 24px; }
+.ks-pedal .ks-interruptor::after { top: 3px; left: 3px; border-radius: 0; background: var(--plano-claro); }
+.ks-pedal .ks-interruptor[aria-checked="true"] { background: var(--ks-tinta); }
+.ks-pedal .ks-interruptor[aria-checked="true"]::after { background: var(--p, var(--plano-claro)); }
+/* El selector del pedal: el segmentado de tinta; la elegida, llena de tinta con la letra del color del pedal. */
+.ks-pedal .ks-seg:not(.ks-seg--pantalla) { box-shadow: inset 0 0 0 2px var(--ks-tinta); }
+.ks-pedal .ks-seg:not(.ks-seg--pantalla) .ks-opcion[aria-pressed="true"] { background: var(--ks-tinta); color: var(--p); box-shadow: none; }
+/* El pisador: una franja cuadrada de tinta con su botón redondo. Al pisar, baja. */
+.ks-pisador {
+    width: calc(100% - 24px);
+    margin: 6px 12px 12px;
+    border-top: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transition: transform .08s;
+}
+.ks-pisador:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.ks-pisador .ks-led { width: 14px; height: 14px; border-radius: 50%; box-shadow: none; }
+/* La pantalla, cuadrada. */
+.ks-pedal .ks-lcd, .ks-pedal .ks-seg--pantalla { border-radius: 0; overflow: hidden; }
+.ks-rotativo__pos { border-radius: 0; padding: 4px 6px 1px; }
+
+/* --- 40 · Fichas de grado: círculos ----------------------------------------------------- */
+.ks-ficha-grado { min-width: 28px; height: 28px; padding: 3px 7px 0; border-radius: 14px; }
+
+/* --- 41 · La rueda de la tónica: la de Prime, sin cambiar (solo tokens) ---------------------- */
+.ks-tonica { position: relative; width: 132px; height: 132px; flex: none; }
+.ks-tonica .ks-perilla { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+.ks-tonica .ks-perilla::after { transform-origin: 50% 15px; height: 12px; }
+.ks-tonica__nota {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-width: 24px;
+    height: 22px;
+    padding: 3px 3px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: color-mix(in srgb, var(--ks-tinta) 60%, transparent);
+    font: 700 12px/1 var(--k-font-ui);
+    cursor: pointer;
+}
+.ks-tonica__nota:hover { color: var(--ks-tinta); }
+.ks-tonica__nota[aria-checked="true"] { background: none; color: var(--p, var(--plano-claro)); }
+/* La nota elegida se marca con su sección del anillo (como la raíz en el anillo del Drone). */
+.ks-tonica__anillo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ks-tonica__anillo path { fill: transparent; stroke: none; transition: fill .15s; }   /* solo se ve la elegida */
+.ks-tonica__anillo path.on { fill: var(--ks-tinta); }
+
+/* --- 42 · Selector de tríadas: la lista de Prime, cuadrada y con el color del grado ----------- */
+.ks-triadas2 { display: grid; gap: 4px; width: 148px; }
+.ks-triadas2 > .ks-rot { margin-bottom: 4px; }
+.ks-triada {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 10px 0 6px;
+    border: 0;
+    border-radius: 0;
+    color: var(--k-text);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color var(--ks-rapido), transform .08s, box-shadow .08s;
+}
+.ks-triada .ks-ficha-grado { flex: none; font: 400 15px/1 var(--k-font-title); padding-top: 2px; letter-spacing: 0; }
+.ks-triada__acorde { font: 600 14px/1 var(--k-font-ui); padding-top: 2px; }
+/* Señalada: la fila entera en el color de su grado (un color por cosa, nada de lima). */
+.ks-triada--senalada, .ks-triada--senalada:hover { background: var(--g); color: var(--blanco); }
+.ks-triada--senalada.ks-tinta, .ks-triada--senalada.ks-tinta:hover { color: var(--ks-tinta); }
+.ks-triada--senalada .ks-ficha-grado { background: var(--k-surface); color: var(--k-text); }
+/* Fijada: hundida, con aro de tinta y sombra dura. */
+.ks-triada[aria-checked="true"] { outline: 2px solid var(--k-text); outline-offset: -2px; }
+.ks-triada--todas { padding-left: 10px; padding-top: 2px; }
+.ks-triadas2 > .ks-boton { margin-top: 8px; }
+/* En el teléfono: círculos (fichas redondas de 44 con el acorde debajo). */
+.ks-triada-circulo {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--k-text);
+    cursor: pointer;
+    font: 600 14px/1 var(--k-font-ui);
+}
+.ks-triada-circulo .ks-ficha-grado {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    padding-top: 3px;
+    font: 400 18px/1 var(--k-font-title);
+    transition: transform .08s, box-shadow .08s;
+}
+.ks-triada-circulo[aria-checked="true"] .ks-ficha-grado { outline: 2px solid var(--k-text); outline-offset: 2px; transform: translateY(2px); box-shadow: none; }
+
+/* --- 43 · Piano: un teclado de verdad, plano, con las fichas de grado en las teclas ---------- */
+.ks-piano { display: grid; gap: 8px; }
+.ks-piano__octavas { display: flex; gap: 2px; }
+.ks-piano__octavas .ks-rot { flex: 1; padding-left: 2px; }
+.ks-piano__teclas { position: relative; display: flex; gap: 2px; padding: 2px 2px 6px; background: var(--ks-tinta); }
+.ks-tecla {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 196px;
+    padding: 8px 0 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    border-radius: 0;
+    background: var(--blanco);
+    color: var(--ks-tinta);
+    box-shadow: inset 0 -8px 0 color-mix(in srgb, var(--ks-tinta) 14%, transparent);
+    cursor: pointer;
+    transition: background-color .08s, box-shadow .08s, transform .08s;
+}
+.ks-tecla:hover { background: color-mix(in srgb, var(--ks-tinta) 6%, var(--blanco)); }
+.ks-tecla kbd { font: 600 12px/1 var(--k-font-ui); letter-spacing: .1em; color: color-mix(in srgb, var(--ks-tinta) 55%, transparent); }
+.ks-tecla__nota {
+    font: 600 12px/1 var(--k-font-ui);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--ks-tinta) 70%, transparent);
+}
+.ks-tecla .ks-ficha-grado { margin-top: auto; margin-bottom: 8px; }
+.ks-tecla:not(.ks-tecla--negra) kbd { min-height: 12px; margin-top: 8px; }
+.ks-tecla:not(.ks-tecla--negra) { justify-content: flex-end; padding-bottom: 14px; }
+.ks-tecla--fuera { background: color-mix(in srgb, var(--ks-tinta) 10%, var(--blanco)); cursor: default; }
+.ks-tecla--fuera .ks-tecla__nota { opacity: .45; }
+/* Las negras: tinta, más cortas, montadas encima. */
+.ks-tecla--negra {
+    position: absolute;
+    top: 2px;
+    width: calc(var(--w) * .58);
+    height: 106px;
+    margin-left: calc(var(--w) * -.29);
+    left: var(--x);
+    background: var(--ks-tinta);
+    color: var(--plano-claro);
+    z-index: 1;
+    padding: 6px 0 8px;
+    box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--plano-claro) 18%, var(--ks-tinta));
+    outline: 2px solid var(--ks-tinta);
+}
+.ks-tecla--negra:hover { background: var(--ks-tinta); }
+.ks-tecla--negra { justify-content: flex-end; gap: 6px; }
+.ks-tecla--negra .ks-tecla__nota { display: none; }
+.ks-tecla--negra .ks-ficha-grado { margin: 0; }
+.ks-tecla--negra kbd, .ks-tecla--negra .ks-tecla__nota { color: color-mix(in srgb, var(--plano-claro) 60%, transparent); }
+/* Suena: la tecla baja y se pone lima (es lo único lima del teclado). */
+.ks-tecla--suena,
+.ks-tecla--suena:hover {
+    background: var(--k-marker);
+    transform: translateY(3px);
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ks-tinta) 20%, transparent);
+}
+.ks-tecla--suena .ks-tecla__nota, .ks-tecla--suena kbd { color: var(--ks-tinta); }
+/* Teclado de grados (Oído): siete teclas cuadradas con sombra dura. */
+.ks-grados { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.ks-grado {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 10px 4px 10px;
+    border: 0;
+    border-radius: 0;
+    color: var(--k-text);
+    cursor: pointer;
+    transition: transform .08s, box-shadow .08s, background-color var(--ks-rapido);
+}
+.ks-grado--suena, .ks-grado--suena:hover { color: var(--ks-tinta); }
+.ks-grado:disabled { opacity: .45; box-shadow: none; cursor: default; }
+.ks-grado .ks-ficha-grado { width: 40px; height: 40px; border-radius: 50%; font: 400 20px/1 var(--k-font-title); padding-top: 3px; }
+.ks-grado small { font: 600 12px/1.2 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; text-align: center; color: inherit; opacity: .75; }
+.ks-grado kbd { font: 600 12px/1 var(--k-font-ui); color: var(--k-text-faint); }
+:root, .ks-nuevo, .ks { --ks-sombra-lado: 4px 4px 0 var(--ks-tinta); }
+/* lo que se levanta (diálogo, tarjeta arrastrada) */
+
+/* --- 44 · Ficha numerada ------------------------------------------------------------- */
+.ks-numerada { display: inline-flex; align-items: center; gap: 12px; }
+.ks-numerada__n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding-top: 4px;
+    font: 400 20px/1 var(--k-font-title);
+    text-transform: uppercase;
+}
+.ks-numerada--ahora .ks-numerada__n { background: var(--sec); color: var(--ks-tinta); }
+.ks-numerada--hecha .ks-numerada__n { background: var(--k-text); color: var(--ks-papel); }
+.ks-numerada--hecha .ks-numerada__n::after { content: "✓"; font: 700 12px var(--k-font-ui); margin-left: 2px; }
+.ks-numerada__t { font: 400 14px/1.3 var(--k-font-ui); }
+
+/* --- 45 · Golpe y rejilla de rasgueo --------------------------------------------------- */
+.ks-rasgueo { display: grid; grid-template-columns: repeat(var(--n, 8), 40px); gap: 2px; }
+.ks-rasgueo__pulso { text-align: center; font: 600 12px/1 var(--k-font-ui); letter-spacing: .1em; color: var(--k-text-faint); padding-bottom: 6px; }
+.ks-rasgueo__pulso--tiempo { color: var(--k-text); }
+.ks-golpe {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    color: var(--k-text);
+    font: 400 22px/1 var(--k-font-title);
+    cursor: pointer;
+}
+.ks-golpe .ks-ico { width: 22px; height: 22px; }
+.ks-golpe--nada { color: transparent; }
+.ks-golpe--silencio::before { content: "×"; font: 600 18px/1 var(--k-font-ui); color: var(--k-text-muted); }
+.ks-golpe--punteo::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.ks-golpe--acento { color: var(--ks-papel); }
+.ks-golpe--ahora { color: var(--ks-tinta); }
+/* En el pedal, con piel de pantalla. */
+.ks-rasgueo--pantalla { padding: 8px; gap: 2px; background: var(--app-lcd-fondo); border-radius: 0; grid-template-columns: repeat(var(--n, 8), 1fr); }
+.ks-rasgueo--pantalla .ks-rasgueo__pulso { font: 400 16px/1 VT323, monospace; color: var(--app-lcd-tenue); padding: 0; }
+.ks-rasgueo--pantalla .ks-golpe { width: auto; height: 32px; background: transparent; color: var(--app-lcd-tinta); font: 400 22px/1 VT323, monospace; }
+.ks-rasgueo--pantalla .ks-golpe--ahora { background: var(--k-marker); color: var(--ks-tinta); }
+.ks-rasgueo--pantalla .ks-golpe--acento { background: color-mix(in srgb, var(--app-lcd-tinta) 22%, transparent); }
+
+/* --- 46 · Tiempo del compás: casilla y barra (el mismo dato) --------------------------- */
+.ks-tiempos { display: flex; gap: 2px; align-items: flex-end; }
+.ks-tiempo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 4px 0 0;
+    border: 0;
+    font: 400 20px/1 var(--k-font-title);
+    cursor: pointer;
+    color: var(--k-text);
+}
+.ks-tiempo--fuerte { background: var(--k-text); color: var(--ks-papel); }
+.ks-tiempo--mudo { background: transparent; outline: 2px solid var(--ks-filete); outline-offset: -2px; color: var(--k-text-faint); }
+.ks-tiempo.ks-tiempo--ahora { background: var(--k-marker); color: var(--ks-tinta); outline: 0; box-shadow: none; }   /* gana a cualquier peso */
+.ks-tiempos--barra .ks-tiempo { width: 28px; height: calc(var(--peso) * 12px); padding: 0; }
+
+/* --- 47 · Casilla ------------------------------------------------------------------------- */
+.ks-casilla { display: inline-flex; align-items: center; gap: 10px; font: 400 14px/1.3 var(--k-font-ui); cursor: pointer; }
+.ks-casilla__caja {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    box-shadow: inset 0 0 0 2px var(--k-text);
+    color: transparent;
+    font: 700 14px/1 var(--k-font-ui);
+}
+.ks-casilla--hecha .ks-casilla__caja { background: var(--k-text); color: var(--ks-papel); }
+.ks-casilla--hecha .ks-casilla__texto { color: var(--k-text-muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* --- 48 · Aviso ----------------------------------------------------------------------------- */
+.ks-aviso {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 4px 6px 4px 14px;
+    background: var(--ks-texto);
+    color: var(--ks-papel);
+    font: 400 14px/1.3 var(--k-font-ui);
+}
+.ks-aviso .ks-led { background: var(--k-marker); }
+.ks-aviso .ks-boton { margin-left: auto; background: transparent; color: inherit; box-shadow: none; }
+.ks-aviso--error { background: var(--aviso); color: var(--ks-tinta); }
+.ks-aviso--error .ks-led { background: var(--ks-tinta); }
+
+/* --- 49 · Estado vacío ---------------------------------------------------------------------- */
+.ks-vacio { display: grid; justify-items: start; gap: 12px; padding: 28px 24px; border-top: 2px solid var(--k-text); width: 100%; }
+.ks-vacio--centrado { justify-items: center; text-align: center; }
+.ks-vacio__ico { display: grid; place-items: center; width: 52px; height: 52px; }
+.ks-vacio__ico .ks-ico { width: 26px; height: 26px; }
+.ks-vacio .ks-titulo { color: var(--k-text-muted); }
+.ks-vacio p { margin: 0; max-width: 40ch; font: 400 14px/1.5 var(--k-font-ui); color: var(--k-text-muted); }
+
+/* --- 50 · Sonando: la tarjeta flotante (tinta, como lo que flota) ----------------------------- */
+.ks-sonando { display: flex; align-items: center; gap: 12px; width: 300px; padding: 8px 6px 8px 0; background: var(--ks-texto); color: var(--ks-papel); }
+.ks-sonando > .ks-muestra { width: 8px; height: auto; align-self: stretch; margin: -8px 0; }
+.ks-sonando__que { display: grid; gap: 6px; min-width: 0; flex: 1; }
+.ks-sonando__que b { font: 400 22px/1 var(--k-font-title); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ks-sonando__que .ks-rot { color: color-mix(in srgb, var(--ks-papel) 70%, var(--ks-texto)); }
+.ks-sonando .ks-icono-boton { color: var(--ks-papel); }
+.ks-sonando .ks-icono-boton:hover { background: color-mix(in srgb, var(--ks-papel) 14%, var(--ks-texto)); }
+.ks-sonando--pausa .ks-led { background: color-mix(in srgb, var(--ks-papel) 30%, var(--ks-texto)); }
+.ks-pila { display: grid; gap: 2px; }
+
+/* --- 51 · Leyenda --------------------------------------------------------------------------- */
+.ks-leyenda { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.ks-leyenda--vertical { flex-direction: column; align-items: flex-start; gap: 8px; }
+.ks-leyenda__it { display: inline-flex; align-items: center; gap: 8px; }
+.ks-leyenda .ks-ficha-grado { min-width: 22px; height: 22px; font-size: 12px; padding: 3px 5px 0; }
+
+/* --- 52 · Tira deslizable --------------------------------------------------------------------- */
+.ks-tira { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; }
+.ks-tira__pista { display: flex; gap: 12px; overflow: hidden; flex: 1; padding: 2px 0 6px; }
+.ks-tira > .ks-icono-boton { flex: none; }
+
+/* --- 53 · Ficha de acorde (se arrastra: sombra dura) ----------------------------------------- */
+.ks-ficha-acorde {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    width: 92px;
+    padding: 10px 6px 8px;
+    border: 0;
+    background: var(--k-surface);
+    color: var(--k-text);
+    cursor: grab;
+}
+.ks-ficha-acorde svg { width: 56px; height: auto; }
+.ks-ficha-acorde b { font: 400 20px/1 var(--k-font-title); }
+.ks-ficha-acorde--elegida { background: var(--sec); color: var(--ks-tinta); }
+.ks-ficha-acorde--arrastrando { transform: translate(-2px, -4px) rotate(-3deg); box-shadow: inset 0 0 0 2px var(--ks-tinta), var(--ks-sombra-lado); }
+
+/* --- 54 · Acorde en el compás ---------------------------------------------------------------- */
+.ks-compas { display: grid; gap: 8px; align-content: start; min-height: 104px; padding: 10px 10px 10px; background: var(--k-surface); border-left: 0; }
+.ks-compas__cab { display: flex; align-items: center; gap: 8px; }
+.ks-compas__cab b { font: 400 30px/1 var(--k-font-title); padding-top: 3px; }
+.ks-compas__pulsos { display: flex; gap: 2px; }
+.ks-compas__pulsos i { flex: 1; height: 8px; }
+.ks-compas__ayuda { font: 600 12px/1 var(--k-font-ui); letter-spacing: .2em; text-transform: uppercase; color: var(--k-text-muted); }
+.ks-compas--ahora { background: var(--k-marker); color: var(--ks-tinta); }
+.ks-compas--ahora .ks-compas__pulsos i { background: color-mix(in srgb, var(--ks-tinta) 18%, transparent); }
+.ks-compas--ahora .ks-compas__pulsos i.ks-hecho { background: var(--ks-tinta); }
+.ks-compas--ahora .ks-compas__ayuda { color: var(--ks-tinta); }
+.ks-compas--sigue { box-shadow: inset 0 4px 0 var(--k-text); }
+.ks-compas--oculto .ks-compas__cab b { color: transparent; background: var(--ks-celda); min-width: 60px; }
+.ks-compas--silencio .ks-compas__cab b { color: var(--k-text-faint); }
+
+/* --- 55 · Progresión ----------------------------------------------------------------------------- */
+.ks-progresion {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    border-top: 2px solid var(--k-text);
+    border-bottom: 2px solid var(--k-text);
+}
+.ks-progresion--cajas { gap: 10px; background: transparent; border: 0; }
+.ks-progresion--cajas .ks-compas { box-shadow: inset 0 0 0 2px var(--k-text); }
+.ks-progresion--cajas .ks-compas--ahora { box-shadow: none; }
+
+/* --- 56 · Medidor: aguja de cents y barra de nivel ------------------------------------------------- */
+.ks-medidor { display: grid; gap: 8px; width: 100%; }
+.ks-medidor__escala { position: relative; height: 56px; display: flex; justify-content: space-between; }
+.ks-medidor__escala > i { width: 2px; background: var(--ks-filete); }
+.ks-medidor__centro { position: absolute; left: calc(50% - 20px); width: 40px; top: 0; bottom: 0; background: var(--ks-celda-hover); }
+.ks-medidor__aguja {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 6px;
+    margin-left: -3px;
+    left: calc(50% + var(--c, 0) * 1%);
+    background: var(--k-text);
+    transition: left .15s;
+}
+.ks-medidor--afinada .ks-medidor__centro { background: var(--k-marker); }
+.ks-medidor--lejos .ks-medidor__aguja { background: var(--aviso); }
+.ks-medidor__cifras { display: flex; justify-content: space-between; font: 600 12px/1 var(--k-font-ui); letter-spacing: .1em; color: var(--k-text-faint); }
+.ks-nivel { display: flex; gap: 2px; height: 14px; }
+.ks-nivel i { flex: 1; background: var(--ks-celda); }
+.ks-nivel i.ks-on { background: var(--k-text); }
+.ks-nivel i.ks-pico { background: var(--aviso); }
+
+/* --- 57 · Rodillo (el del Drone; el marco es la sección, y lima cuando suena) -------------------- */
+.ks-rodillo { --h: 50px; width: 300px; display: grid; gap: 8px; }
+.ks-rodillo__ventana {
+    position: relative;
+    height: calc(var(--h) * 5);
+    overflow: hidden;
+    border-top: 2px solid var(--ks-filete);
+    border-bottom: 2px solid var(--ks-filete);
+}
+.ks-rodillo__marco { position: absolute; left: 0; right: 0; top: calc(var(--h) * 2); height: var(--h); background: var(--sec); }
+.ks-rodillo--suena .ks-rodillo__marco { background: var(--k-marker); }
+.ks-rodillo__it {
+    position: relative;
+    height: var(--h);
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    font: 400 34px/1 var(--k-font-title);
+    text-transform: uppercase;
+    color: var(--k-text-faint);
+    opacity: .5;
+}
+.ks-rodillo__it small { font: 600 12px var(--k-font-ui); letter-spacing: .15em; margin-left: 12px; }
+.ks-rodillo__it--es { color: var(--ks-tinta); opacity: 1; }
+
+/* --- 58 · Logro ----------------------------------------------------------------------------------- */
+.ks-logro {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 0;
+    border-top: 2px solid var(--k-text);
+    border-bottom: 2px solid var(--ks-filete);
+}
+.ks-logro p { margin: 6px 0 0; font: 400 16px/1.4 var(--k-font-ui); }
+.ks-logro--hecho p { color: var(--k-text-muted); }
+
+/* --- 59 · Tabla ----------------------------------------------------------------------------------- */
+.ks-tabla { width: 100%; border-collapse: collapse; font: 400 14px/1.3 var(--k-font-ui); }
+.ks-tabla th {
+    text-align: left;
+    padding: 0 10px 8px 0;
+    font: 600 12px/1 var(--k-font-ui);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--k-text-muted);
+    border-bottom: 2px solid var(--k-text);
+}
+.ks-tabla td { padding: 12px 10px 10px 0; border-bottom: 2px solid var(--ks-filete); vertical-align: top; }
+.ks-tabla td b { display: block; font: 400 22px/1 var(--k-font-title); text-transform: uppercase; }
+.ks-tabla td small { display: block; margin-top: 6px; font: 400 12px/1.4 var(--k-font-ui); color: var(--k-text-muted); }
+.ks-tabla tr.ks-elegida td { background: color-mix(in srgb, var(--sec) 22%, var(--k-surface)); }
+
+/* --- 60 · Transporte ----------------------------------------------------------------------------- */
+.ks-transporte { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ks-transporte .ks-lcd { width: 200px; }
+.ks-icono-boton--grande[aria-pressed="true"] { background: var(--k-text); color: var(--ks-papel); }
+.ks-icono-boton--grande[aria-pressed="true"]:hover {
+    background: var(--k-text);
+    color: var(--ks-papel);
+    transform: translateY(2px);
+    box-shadow: var(--ks-sombra-baja);
+}
+
+/* --- 61 · Casilla de respuesta (Oído) ------------------------------------------------------------- */
+.ks-respuesta {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 64px;
+    padding-top: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--k-text);
+    box-shadow: inset 0 0 0 2px var(--ks-filete);
+    font: 400 28px/1 var(--k-font-title);
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.ks-respuesta--elegida { background: var(--sec); color: var(--ks-tinta); box-shadow: none; }
+.ks-respuesta--bien { background: var(--plano-verde); color: var(--ks-tinta); box-shadow: none; }
+.ks-respuesta--bien::after { content: "✓"; position: absolute; top: 4px; right: 6px; font: 700 12px var(--k-font-ui); }
+.ks-respuesta--mal { background: var(--aviso); color: var(--ks-tinta); box-shadow: none; text-decoration: line-through; text-decoration-thickness: 3px; }
+.ks-respuesta--suena { background: var(--k-marker); color: var(--ks-tinta); box-shadow: none; }
+.ks-respuesta__era {
+    position: absolute;
+    right: -14px;
+    top: -14px;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    padding-top: 3px;
+    white-space: nowrap;
+    letter-spacing: 0;
+    background: var(--k-text);
+    color: var(--ks-papel);
+    font: 600 12px/1 var(--k-font-ui);
+    text-decoration: none;
+}
+
+/* --- 62 · Partitura de Oído -------------------------------------------------------------------- */
+.ks-partitura { display: flex; flex-wrap: wrap; gap: 0; width: 100%; padding: 16px 0 8px; }
+.ks-partitura__compas { display: flex; gap: 8px; padding: 0 14px; border-left: 2px solid var(--k-text); }
+.ks-partitura__compas:last-child { border-right: 6px double var(--k-text); }
+
+/* --- 63 · Capa: diálogo, hoja y popover ------------------------------------------------------- */
+.ks-velo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 320px;
+    padding: 24px;
+    background: color-mix(in srgb, var(--ks-tinta) 40%, var(--k-bg));
+}
+.ks-dialogo { display: grid; gap: 14px; width: 380px; padding: 18px 18px 18px; background: var(--k-surface); color: var(--k-text); }
+.ks-dialogo__cab { display: flex; align-items: flex-start; gap: 12px; }
+.ks-dialogo__cab .ks-titulo { flex: 1; }
+.ks-dialogo p { margin: 0; font: 400 14px/1.5 var(--k-font-ui); color: var(--k-text-muted); }
+.ks-dialogo__pie { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; }
+.ks-hoja { display: grid; gap: 12px; width: 375px; padding: 0 14px 16px; background: var(--k-surface); border-top: 2px solid var(--ks-tinta); }
+.ks-hoja__asa { justify-self: center; width: 40px; height: 4px; margin-top: 10px; background: var(--ks-filete); }
+.ks-popover {
+    width: 260px;
+    padding: 14px;
+    display: grid;
+    gap: 10px;
+    background: var(--ks-texto);
+    color: var(--ks-papel);
+    --k-text: var(--ks-papel);
+    --ks-celda: color-mix(in srgb, var(--ks-papel) 12%, var(--ks-texto));
+    --ks-filete: color-mix(in srgb, var(--ks-papel) 16%, transparent);
+    --k-text-muted: color-mix(in srgb, var(--ks-papel) 72%, var(--ks-texto));
+}
+
+/* --- 64 · Tarjeta y grupo ------------------------------------------------------------------------ */
+.ks-tarjeta { display: grid; grid-template-rows: auto 1fr; width: 240px; color: var(--k-text); }
+.ks-tarjeta__cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--c, var(--ks-celda));
+    color: var(--ks-tinta);
+}
+.ks-tarjeta__cab .ks-rot { color: var(--ks-tinta); }
+.ks-tarjeta__cuerpo { display: grid; gap: 10px; }
+.ks-tarjeta__cuerpo .ks-titulo { font-size: 22px; }
+.ks-tarjeta__mini { display: grid; place-items: center; height: 92px; }
+.ks-tarjeta__mini svg { height: 76px; width: auto; }
+.ks-tarjeta__pie { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ks-tarjeta__pie .ks-icono-boton { margin-left: auto; }
+.ks-tarjeta--hecha .ks-tarjeta__mini { opacity: .55; }
+.ks-tarjeta--hecha .ks-tarjeta__cuerpo { color: var(--k-text-muted); }
+.ks-tarjeta--hecha .ks-tarjeta__cuerpo .ks-titulo { color: var(--k-text-muted); }
+.ks-tarjeta--lista { grid-template-rows: none; grid-template-columns: 8px 1fr; width: 100%; }
+.ks-tarjeta--lista .ks-tarjeta__cab { min-height: 0; padding: 0; }
+.ks-tarjeta--lista .ks-tarjeta__cuerpo { grid-template-columns: 1fr auto; align-items: center; }
+.ks-grupo { display: grid; gap: 14px; width: 100%; }
+.ks-grupo__cab { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--k-text); }
+.ks-grupo__cab .ks-muestra { width: 16px; height: 16px; }
+.ks-grupo__cab .ks-escalera { margin-left: auto; }
+.ks-grupo__rejilla { display: flex; flex-wrap: wrap; gap: 14px; padding-bottom: 4px; }
+
+/* --- 65 · Metrónomo ------------------------------------------------------------------------------ */
+.ks-metronomo { display: grid; grid-template-columns: auto 1fr; gap: 18px 28px; align-items: center; width: 100%; }
+.ks-metronomo > .ks-tiempos { grid-column: 1 / -1; }
+.ks-rueda { position: relative; display: grid; justify-items: start; width: 220px; }
+.ks-rueda span { font: 400 40px/1 var(--k-font-title); color: var(--k-text-faint); opacity: .4; padding-left: 8px; }
+.ks-rueda b {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 8px 0;
+    background: var(--sec);
+    color: var(--ks-tinta);
+    font: 400 84px/1 var(--k-font-title);
+}
+.ks-rueda b small { font: 600 12px var(--k-font-ui); letter-spacing: .2em; }
+/* Mientras suena, la franja sigue en coral: el lima es solo el tiempo que suena. */
+.ks-metronomo__mandos { display: grid; gap: 14px; }
+.ks-metronomo__fila { display: flex; align-items: center; gap: 10px; }
+
+/* --- 66 · Afinador ------------------------------------------------------------------------------- */
+.ks-afinador { display: grid; justify-items: center; gap: 14px; width: 420px; }
+.ks-afinador .ks-titulo--cifra { line-height: .9; }
+.ks-afinador__cuerdas { display: flex; gap: 10px; }
+.ks-cuerda {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding-top: 4px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--plano-claro);
+    color: var(--ks-tinta);
+    box-shadow: inset 0 0 0 2px var(--ks-tinta), 0 2px 0 var(--ks-tinta);
+    font: 400 20px/1 var(--k-font-title);
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.ks-cuerda--ahora { background: var(--sec); transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--ks-tinta); }
+.ks-cuerda--afinada { background: var(--ks-tinta); color: var(--plano-claro); }   /* ya afinada: hecha, no suena */
+.ks-cuerda--afinada::after { content: ""; }
+
+/* --- 67 · EQ de grados: siete bandas del color de su grado --------------------------------------- */
+.ks-eq { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; width: 100%; padding: 10px; }
+.ks-eq__banda { display: grid; justify-items: center; gap: 8px; }
+.ks-eq__carril {
+    position: relative;
+    width: 100%;
+    max-width: 30px;
+    height: var(--alto, 120px);
+    background: color-mix(in srgb, var(--ks-tinta) 12%, transparent);
+    border-radius: 0;
+}
+.ks-eq__nivel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--v) * 1%);
+    background: var(--g);
+    border-radius: 0;
+    box-shadow: inset 0 0 0 2px var(--ks-tinta);
+}
+.ks-eq__tirador {
+    position: absolute;
+    left: -5px;
+    right: -5px;
+    bottom: calc(var(--v) * 1% - 7px);
+    height: 14px;
+    border-radius: 7px;
+    background: var(--plano-claro);
+    box-shadow: inset 0 0 0 2px var(--ks-tinta), 0 2px 0 var(--ks-tinta);
+}
+.ks-eq .ks-ficha-grado { min-width: 26px; height: 26px; font-size: 13px; }
+.ks-eq--oido { --alto: 180px; }
+
+/* --- 70 · La voz de los controles: Josefin 600 14, en minúscula ------------------ */
+.ks-boton,
+.ks-opcion,
+.ks-chip--filtro,
+.ks-chip--etiqueta,
+.ks-tocar__play,
+.ks-pisador,
+.ks-triada--todas,
+.ks-cabecera__nav a {
+    font: 600 14px/1 var(--k-font-ui);
+    letter-spacing: 0;
+    text-transform: none;
+}
+.ks-chip--etiqueta::before { letter-spacing: 0; }
+
+/* --- 71 · Sin sombra fuera del pedal ------------------------------ */
+.ks-boton:not(.ks-boton--fantasma),
+.ks-icono-boton--lleno,
+.ks-icono-boton--grande,
+.ks-tocar__play,
+.ks-paso > .ks-icono-boton,
+.ks-pegatina,
+.ks-ficha-acorde,
+.ks-aviso--error,
+.ks-triada[aria-checked="true"],
+.ks-triada-circulo .ks-ficha-grado,
+.ks-respuesta__era {
+    box-shadow: none;
+}
+.ks-boton[aria-pressed="true"],
+.ks-tocar__play[aria-pressed="true"],
+.ks-boton:not(.ks-boton--fantasma):active:not(:disabled),
+.ks-icono-boton--lleno:active:not(:disabled),
+.ks-icono-boton--grande:active:not(:disabled),
+.ks-icono-boton--grande[aria-pressed="true"],
+.ks-tocar__play:active:not(:disabled),
+.ks-paso > .ks-icono-boton:active:not(:disabled),
+.ks-pegatina:active,
+.ks-grado:active:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+}
+.ks-grado--suena { transform: none; }
+.ks-paso, .ks-tocar, .ks-transporte, .ks-grados { padding-bottom: 0; }
+
+/* --- 72 · Sin celdas grises ------------------------------------------------------- */
+/* Botón: principal cobalto, secundario TINTA llena, fantasma texto. */
+.ks-boton { background: var(--k-text); color: var(--ks-papel); }
+.ks-boton:hover:not(:disabled) { background: color-mix(in srgb, var(--k-text) 82%, var(--ks-papel)); }
+.ks-boton--fantasma { background: transparent; color: var(--k-text); }
+.ks-boton--fantasma:hover:not(:disabled) { background: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.ks-boton--principal { background: var(--k-accent); color: var(--k-accent-ink); }
+.ks-boton--peligro { background: var(--aviso); color: var(--ks-tinta); }
+/* Botón de icono: sin fondo nunca; el lleno pasa a tinta. */
+.ks-icono-boton:hover:not(:disabled) { background: transparent; color: var(--k-text); opacity: .7; }
+.ks-icono-boton--lleno { background: var(--k-text); color: var(--ks-papel); }
+.ks-icono-boton--lleno:hover:not(:disabled) { background: var(--k-text); color: var(--ks-papel); opacity: .85; }
+.ks-paso > .ks-icono-boton, .ks-tocar > .ks-icono-boton, .ks-tocar .ks-opcion { background: transparent; }
+/* Segmentado: un grupo con aro de tinta, opciones de texto y la elegida llena de color. */
+.ks-seg { border: 0; box-shadow: inset 0 0 0 2px var(--k-text); padding: 0; gap: 0; }
+.ks-seg--vertical { box-shadow: none; border-left: 0; }
+.ks-opcion { color: var(--k-text); height: 40px; padding: 2px 14px 0; }
+.ks-opcion + .ks-opcion { border-left: 0; }
+.ks-seg--vertical .ks-opcion + .ks-opcion { border-top: 0; }
+.ks-opcion:hover { background: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.ks-seg .ks-opcion[aria-pressed="true"], .ks-seg .ks-opcion[aria-pressed="true"]:hover { box-shadow: inset 0 0 0 2px var(--k-text); text-decoration: none; }
+.ks-tocar .ks-seg { box-shadow: none; }
+.ks-tocar .ks-opcion[aria-pressed="true"] { background: var(--k-text); color: var(--ks-papel); box-shadow: none; }
+.ks-pestanas { border-bottom: 2px solid var(--k-text); box-shadow: none; }
+.ks-pestanas .ks-opcion[aria-selected="true"] { box-shadow: none; }
+/* La pantalla del pedal conserva su cristal. */
+.ks-seg--pantalla { box-shadow: none; }
+.ks-seg--pantalla .ks-opcion[aria-pressed="true"] { box-shadow: none; }
+/* Chip: texto con su muestra; sin fondo hasta que se elige. */
+.ks-chip { background: transparent; padding: 2px 8px 0; box-shadow: inset 0 0 0 2px var(--ks-filete); }
+.ks-chip.ks-cifrado:not([aria-pressed="true"]):not(.ks-chip--elegido) { box-shadow: none; padding-left: 0; padding-right: 10px; }
+button.ks-chip:hover { background: transparent; box-shadow: inset 0 0 0 2px var(--k-text); }
+.ks-chip[aria-pressed="true"], .ks-chip--elegido { box-shadow: none; }
+/* Campo: sin fondo, solo la línea de abajo. */
+.ks-campo { background: transparent; border-bottom-color: var(--k-text); padding-left: 0; }
+.ks-campo:hover { background: transparent; }
+/* Lo demás que era celda. */
+.ks-paso__valor, .ks-numerada__n, .ks-golpe, .ks-tarjeta__mini, .ks-vacio__ico, .ks-triada, .ks-grado { background: transparent; }
+.ks-numerada__n { box-shadow: inset 0 0 0 2px var(--ks-filete); }
+.ks-numerada--ahora .ks-numerada__n, .ks-numerada--hecha .ks-numerada__n { box-shadow: none; }
+.ks-golpe { box-shadow: inset 0 -2px 0 var(--ks-filete); }
+.ks-golpe--acento { background: var(--k-text); }
+.ks-golpe--ahora { background: var(--k-marker); }
+.ks-tiempo--normal { background: color-mix(in srgb, var(--k-text) 45%, var(--k-surface)); color: var(--ks-papel); }
+.ks-tiempo--suave { background: transparent; box-shadow: inset 0 0 0 2px var(--k-text); color: var(--k-text); }
+.ks-tiempo--mudo { outline-color: var(--ks-filete); }
+.ks-triada:hover { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.ks-grado { box-shadow: inset 0 0 0 2px var(--ks-filete); }
+.ks-grado:hover { background: transparent; box-shadow: inset 0 0 0 2px var(--k-text); }
+.ks-grado--suena, .ks-grado--suena:hover { background: var(--k-marker); box-shadow: none; }
+
+/* --- 73 · Menos filetes, más aire ----------------------------------------------------- */
+.ks-lista { border-top: 0; }
+.ks-fila { border-bottom-color: color-mix(in srgb, var(--k-text) 9%, transparent); }
+.ks-cab-mesa__linea { min-height: 44px; }
+.ks-progresion { background: transparent; border: 0; gap: 0; }
+.ks-progresion .ks-compas { background: transparent; }
+.ks-progresion .ks-compas + .ks-compas { box-shadow: inset 2px 0 0 var(--ks-filete); }
+.ks-progresion .ks-compas--ahora { background: var(--k-marker); box-shadow: none; }
+.ks-progresion .ks-compas--sigue { box-shadow: inset 2px 0 0 var(--ks-filete), inset 0 4px 0 var(--k-text); }
+.ks-compas__pulsos i { background: var(--ks-filete); }
+/* La tarjeta: sin aro ni sombra. Franja de su familia arriba, aire y nada más. */
+.ks-tarjeta { box-shadow: none; background: transparent; }
+.ks-tarjeta__cab { min-height: 8px; padding: 0; box-shadow: none; }
+.ks-tarjeta__cab .ks-rot { display: none; }
+.ks-tarjeta__cuerpo { padding: 14px 0 0; }
+.ks-tarjeta--elegida { box-shadow: none; }
+.ks-tarjeta--elegida .ks-tarjeta__cab { min-height: 14px; }
+/* El diálogo: papel con aro de tinta, sin sombra. El velo hace el resto. */
+.ks-dialogo { box-shadow: inset 0 0 0 2px var(--ks-tinta); }
+/* El pisador es un objeto de pedal: su letra es clara en las dos pieles. */
+.ks-pisador { color: var(--plano-claro); }
+.ks-pisador .ks-led { background: var(--plano-claro); }
+.ks-pisador[aria-pressed="true"] .ks-led { background: var(--k-marker); }
+/* La mesa como panel, igual que la del Drone (lo único grande que se redondea fuera del pedal). */
+.ks-mesa-panel { background: var(--k-surface); border-radius: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ks-nuevo *, .ks * { transition: none !important; }
+}
+
+/* --- 74 · Interruptor con su fila y número (0.24, propuesta: nacen con el Metrónomo) -----------
+ * La fila entera es el botón (más fácil de tocar). Encendida, debajo van sus datos. */
+.ks-interruptor-fila { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 0; min-height: 0; border-bottom: 2px solid var(--ks-filete); }
+.ks-interruptor-fila__boton {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    width: 100%; min-height: var(--ks-alto); padding: 2px 0 0; border: 0; background: transparent; color: inherit;
+    font: 600 14px/1 var(--k-font-ui); text-align: left; cursor: pointer;
+}
+.ks-interruptor-fila__boton[aria-checked="true"] .ks-interruptor { background: var(--sec); }
+.ks-interruptor-fila__boton[aria-checked="true"] .ks-interruptor::after { transform: translateX(20px); background: var(--ks-tinta); }
+.ks-interruptor-fila__datos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 0 0 12px; font: 400 14px/1 var(--k-font-ui); }
+.ks-pedal .ks-interruptor-fila { border-bottom-color: color-mix(in srgb, var(--ks-tinta) 14%, transparent); }
+.ks-pedal .ks-interruptor-fila__boton[aria-checked="true"] .ks-interruptor { background: var(--ks-tinta); }
+.ks-pedal .ks-interruptor-fila__boton[aria-checked="true"] .ks-interruptor::after { background: var(--p, var(--plano-claro)); }
+.ks-numero { display: inline-flex; align-items: baseline; gap: 4px; font: 600 14px/1 var(--k-font-ui); }
+.ks-numero .ks-campo { width: 64px; height: 34px; padding: 2px 6px 0; background: transparent; color: inherit; font-weight: 700; text-align: center; -moz-appearance: textfield; }
+.ks-numero .ks-campo::-webkit-outer-spin-button, .ks-numero .ks-campo::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ks-pedal .ks-numero .ks-campo { border-bottom-color: color-mix(in srgb, var(--ks-tinta) 35%, transparent); }
+.ks-pedal .ks-numero .ks-campo:focus { border-bottom-color: var(--ks-tinta); }
+
+/* --- 75 · Color como perilla y banda de color (0.24, propuesta: nacen con la Pedalera) ---------
+ * El disco es el de la perilla (aro de tinta y su sombra dura), pintado del color que
+ * elige quien dibuja. El color es de la obra: llega en --c. El input va encima, invisible. */
+.ks-color { cursor: pointer; }
+.ks-color__disco {
+    position: relative;
+    display: block;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--c);
+    border: 2px solid var(--ks-tinta);
+    box-shadow: var(--forma-sombra-perilla, 0 2px 0 var(--ks-tinta));
+}
+.ks-color input, .ks-banda-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.ks-color:focus-within .ks-color__disco, .ks-banda-color:focus-within .ks-banda-color__barra { outline: 2px solid var(--ks-tinta); outline-offset: 2px; }
+.ks-banda-color { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.ks-banda-color__barra { position: relative; display: block; width: 100%; height: 64px; background: var(--c); box-shadow: inset 0 0 0 2px var(--ks-tinta); }
+.ks-banda-color__grado { font: 700 14px/1 var(--k-font-ui); color: var(--ks-tinta); }
+/* La pantalla con la letra de quien dibuja: la fuente llega en --letra. */
+.ks-lcd__letra { font-family: var(--letra); font-size: 16px; }
+/* El rótulo de un botón redondo del pedal, debajo, como el de la perilla. */
+.ks-mando--boton { gap: 6px; }

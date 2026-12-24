@@ -1,0 +1,101 @@
+/* ==========================================================================
+ * biblioteca.css · La Biblioteca. Escondida desde la 0.24 (BIBLIOTECA_VISIBLE,
+ * en comun.jsx). Conserva el diseño anterior.
+ * ========================================================================== */
+.k3-bib { flex: 1; min-height: 0; overflow-y: auto; background-color: var(--k-bg); }
+.k3-bib__cabeza { position: sticky; top: 0; z-index: 20; display: grid; gap: var(--k-space-3); padding: var(--k-space-3); background-color: var(--k-surface); border-bottom: 1px solid var(--k-divider); }
+@media (min-width: 768px) {
+    .k3-bib__cabeza { padding: var(--k-space-4) var(--k-space-5) var(--k-space-3); }
+}
+.k3-bib__fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-space-2) var(--k-space-3); }
+.k3-bib__total { font-size: var(--k-text-sm); color: var(--k-text-muted); }
+.k3-bib__buscar { flex: 1 1 240px; display: flex; align-items: center; gap: var(--k-space-2); min-height: var(--k-touch); padding: 0 var(--k-space-3); border-radius: var(--k-radius-pill); border: 1px solid var(--k-border); background-color: var(--k-surface-raised); color: var(--k-text-muted); }
+.k3-bib__buscar:focus-within { outline: 2px solid var(--k-accent); outline-offset: 1px; }
+.k3-bib__buscar input { flex: 1; min-width: 0; min-height: 40px; border: 0; background: transparent; color: var(--k-text); font-size: var(--k-text-md); outline: none; }
+.k3-bib__orden select { min-height: var(--k-touch); padding: 0 var(--k-space-3); border-radius: var(--k-radius-md); }
+.k3-bib__filtros { display: flex; gap: var(--k-space-2); overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.k3-filtro { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 var(--k-space-3); border-radius: var(--k-radius-pill); border: 1px solid var(--k-divider); background-color: var(--k-surface-raised); color: var(--k-text-muted); font-size: var(--k-text-sm); font-weight: 700; white-space: nowrap; cursor: pointer; }
+@media (max-width: 767px) {
+    .k3-filtro { min-height: var(--k-touch); }
+}
+.k3-filtro:hover { color: var(--k-text); border-color: var(--k-border); }
+.k3-filtro--activo,
+.k3-filtro--activo:hover { background-color: var(--k-text); border-color: var(--k-text); color: var(--k-bg); }
+.k3-filtro__n { font-weight: 600; font-size: var(--k-text-xs); opacity: 0.75; }
+.k3-filtro--etiqueta { font-weight: 600; }
+.k3-bib__sep { flex: none; width: 1px; align-self: stretch; margin: 4px 2px; background-color: var(--k-divider); }
+.k3-bib__seleccion { position: sticky; top: 0; z-index: 19; display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-space-2); padding: var(--k-space-2) var(--k-space-3); background-color: var(--k-accent-soft); border-bottom: 1px solid var(--k-divider); color: var(--k-text); }
+@media (min-width: 768px) {
+    .k3-bib__seleccion { padding: var(--k-space-2) var(--k-space-5); }
+}
+.k3-bib__cuerpo { display: grid; gap: var(--k-space-5); padding: var(--k-space-4) var(--k-space-3) var(--k-space-6); max-width: 1520px; margin: 0 auto; width: 100%; }
+@media (min-width: 768px) {
+    .k3-bib__cuerpo { padding: var(--k-space-5) var(--k-space-5) var(--k-space-6); }
+}
+.k3-bib__seccion { display: grid; gap: var(--k-space-3); min-width: 0; }
+.k3-bib__subtitulo { font-size: var(--k-text-xs); font-weight: 800; letter-spacing: var(--k-tracking-label); text-transform: uppercase; color: var(--k-text-muted); }
+.k3-bib__rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--k-space-3); }
+@media (max-width: 479px) {
+    .k3-bib__rejilla,
+        .k3-bib__rejilla--recientes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--k-space-2); }
+}
+.k3-bib__rejilla--recientes { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.k3-bib__lista { display: grid; gap: 6px; }
+.k3-bib__vacio { display: grid; justify-items: start; gap: var(--k-space-3); padding: var(--k-space-6) var(--k-space-4); border-radius: var(--k-radius-xl); border: 1px dashed var(--k-border); color: var(--k-text-muted); }
+.k3-item { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: var(--k-radius-xl); background-color: var(--k-surface); border: 1px solid var(--k-divider); box-shadow: var(--k-shadow-panel); transition: border-color .12s, box-shadow .12s; }
+.k3-item:hover { border-color: var(--k-border); }
+.k3-item--elegido,
+.k3-item--elegido:hover { border-color: var(--k-accent); box-shadow: 0 0 0 2px var(--k-accent-soft), var(--k-shadow-panel); }
+.k3-item__mini { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--k-radius-xl) var(--k-radius-xl) 0 0; overflow: hidden; }
+.k3-mini { position: relative; display: grid; place-items: center; height: 150px; padding: var(--k-space-2); background-color: #fff; border-bottom: 1px solid var(--k-divider); overflow: hidden; }
+:root[data-theme="oscuro"] .k3-mini { background-color: var(--k-surface-raised); }
+.k3-mini svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
+.k3-mini--cancion { background-color: var(--k-bg-deep); place-items: center; }
+.k3-mini__acordes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 var(--k-space-2); }
+.k3-mini__acorde { padding: 4px 10px; border-radius: var(--k-radius-md); background-color: var(--k-surface-raised); border: 1px solid var(--k-divider); font-family: var(--k-font-title); font-size: 18px; color: var(--k-text); }
+.k3-mini__acorde--mas { font-family: var(--k-font-ui); font-size: var(--k-text-sm); font-weight: 700; color: var(--k-text-muted); }
+.k3-mini__vacio { font-size: var(--k-text-sm); color: var(--k-text-faint); font-style: italic; }
+.k3-mini__mas { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: var(--k-radius-pill); background-color: var(--k-text); color: var(--k-bg); font-size: var(--k-text-xs); font-weight: 800; }
+.k3-item__cuerpo { display: grid; gap: 4px; padding: var(--k-space-3); padding-right: 84px; min-width: 0; }
+.k3-item--rejilla .k3-item__cuerpo { padding-right: var(--k-space-3); }
+.k3-item__tipo { display: flex; align-items: center; gap: 6px; font-size: var(--k-text-xs); font-weight: 800; letter-spacing: var(--k-tracking-label); text-transform: uppercase; color: var(--k-text-muted); }
+.k3-item__abierto { padding: 1px 6px; border-radius: var(--k-radius-pill); background-color: var(--k-marker); color: var(--k-marker-ink); letter-spacing: 0; text-transform: none; }
+.k3-item__titulo { margin: 0; font-size: var(--k-text-lg); font-weight: 700; line-height: 1.25; min-width: 0; }
+.k3-item__abrir { display: block; width: 100%; min-height: 32px; padding: 0; border: 0; background: none; color: var(--k-text); font: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.k3-item__abrir:hover { color: var(--k-accent); text-decoration: underline; text-underline-offset: 3px; }
+.k3-item__renombrar { width: 100%; min-height: 36px; padding: 0 var(--k-space-2); font-weight: 700; }
+.k3-item__resumen { margin: 0; font-size: var(--k-text-sm); color: var(--k-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k3-item__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 2px; }
+.k3-item__fecha { font-size: var(--k-text-xs); color: var(--k-text-faint); margin-left: auto; }
+.k3-etiqueta { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--k-radius-pill); background-color: var(--k-accent-soft); color: var(--k-text); font-size: var(--k-text-xs); font-weight: 700; }
+.k3-etiqueta--quitar button { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: -4px; border: 0; border-radius: 50%; background: none; color: var(--k-text-muted); cursor: pointer; }
+.k3-etiqueta--quitar button:hover { background-color: rgba(var(--k-shadow-rgb), 0.1); color: var(--k-text); }
+.k3-etiqueta--sugerida { min-height: 36px; padding: 0 12px; border: 1px dashed var(--k-border); background: none; cursor: pointer; }
+.k3-etiquetas-editor { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--k-space-3); }
+.k3-item__acciones { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; padding: 2px; border-radius: var(--k-radius-lg); background-color: rgba(var(--k-surface-rgb), 0.92); }
+.k3-item--lista .k3-item__acciones { top: 50%; transform: translateY(-50%); }
+.k3-item__elegir { position: absolute; top: 8px; left: 8px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--k-radius-md); background-color: rgba(var(--k-surface-rgb), 0.92); opacity: 0; transition: opacity .12s; cursor: pointer; }
+.k3-item__elegir input { width: 18px; height: 18px; accent-color: var(--k-accent); cursor: pointer; }
+.k3-item:hover .k3-item__elegir,
+.k3-item:focus-within .k3-item__elegir,
+.k3-item__elegir--visible,
+.k3-item--elegido .k3-item__elegir { opacity: 1; }
+@media (hover: none) {
+    .k3-item__elegir { opacity: 1; width: 44px; height: 44px; }
+}
+.k3-item--lista { flex-direction: row; align-items: center; }
+.k3-item--lista .k3-item__elegir { position: static; opacity: 1; flex: none; margin-left: var(--k-space-2); }
+.k3-item--lista .k3-item__cuerpo { flex: 1; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: center; gap: var(--k-space-3); padding-top: var(--k-space-2); padding-bottom: var(--k-space-2); }
+.k3-item--lista .k3-item__pie { margin: 0; flex-wrap: nowrap; }
+@media (max-width: 767px) {
+    .k3-item--lista .k3-item__cuerpo { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+.k3-usos { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.k3-usos__enlace { display: flex; align-items: center; gap: var(--k-space-2); width: 100%; min-height: var(--k-touch); padding: 0 var(--k-space-2); border-radius: var(--k-radius-md); border: 0; background: none; color: var(--k-text); font-weight: 600; text-align: left; cursor: pointer; }
+.k3-usos__enlace:hover { background-color: var(--k-accent-soft); }
+.k3-usos__enlace .k-chip { margin-left: auto; }
+@media (max-width: 767px) {
+    .k3-item__abrir { min-height: var(--k-touch); }
+    .k3-bib__buscar input { min-height: var(--k-touch); }
+    .k3-bib .k2-seg__op { min-width: var(--k-touch); }
+}

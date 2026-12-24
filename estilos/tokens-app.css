@@ -1,0 +1,130 @@
+/* tokens-app.css · GENERADO por .claude/skills/kharo-sistema/scripts/construir.js
+   desde tokens/kharo.tokens.json (2026-11-29). No editar a mano: edita el JSON y reconstruye. */
+/* La piel de la app: Prime la carga después de theme.css. */
+:root {
+  --papel: #F3F1EC;  /* Fondo en pantalla. En impreso NO existe: papel blanco y diagramas en blanco. */
+  --papel-2: #E7E4DC;  /* Fondo alterno: cajas de objetivo, módulos en grabación. */
+  --tinta: #101114;  /* Texto, líneas, trastes, filetes. Tinta oscura sobre cualquier color plano. */
+  --gris: #5C6069;  /* Texto secundario, notas, rótulos de ficha. */
+  --blanco: #FFFFFF;  /* Casillas para escribir; texto sobre puntos de grado oscuros. */
+  --cobalto: #2B53A0;
+  --azul-kharo: #2B53A0;
+  --lima: #ACEC00;
+  --aviso: #E5484D;  /* Error / no cabe. Comparte valor con plano.rojo (ver inventario). */
+  --plano-azul: #4C7DFF;
+  --plano-naranja: #F0882E;
+  --plano-cian: #1FB5C9;
+  --plano-rosa: #E2508A;
+  --plano-amarillo: #E8B820;
+  --plano-morado: #8B6CEF;
+  --plano-rojo: #E5484D;
+  --plano-lavanda: #A391FF;
+  --plano-coral: #FF7A6B;
+  --plano-verde: #2DBE8C;
+  --plano-celeste: #9AD0F5;
+  --plano-rosa-palido: #F7C8D8;
+  --plano-hierba: #4FD36A;  /* Pista 02 · Drops (23-nov-2026). Contraste con tinta 9,76:1. */
+  --plano-fucsia: #E060D9;  /* Pista 12 · Chord melody (23-nov-2026). Contraste con tinta 6,15:1. */
+  --plano-claro: #F3F4F6;  /* Pedal claro (EQ, Ampli). */
+  --grado-1: #DC2626;
+  --grado-2: #F97316;
+  --grado-3: #EAB308;
+  --grado-4: #A855F7;
+  --grado-5: #2563EB;
+  --grado-6: #06B6D4;
+  --grado-7: #DB2777;
+  --funcion-tonica: #4C7DFF;
+  --funcion-subdominante: #E8B820;
+  --funcion-dominante: #FF7A6B;
+  --pista-10: #9AD0F5;
+  --pista-11: #F7C8D8;
+  --pista-12: #E060D9;
+  --pista-00: #A391FF;
+  --pista-01: #4C7DFF;
+  --pista-02: #4FD36A;
+  --pista-03: #F0882E;
+  --pista-04: #FF7A6B;
+  --pista-05: #2DBE8C;
+  --pista-06: #E2508A;
+  --pista-07: #8B6CEF;
+  --pista-08: #E8B820;
+  --pista-09: #1FB5C9;
+  --pista-en-grabacion: #E7E4DC;
+  --seccion-acordes: #4C7DFF;
+  --seccion-escalas: #1FB5C9;
+  --seccion-arpegios: #8B6CEF;
+  --seccion-drops: #4FD36A;
+  --seccion-libre: #E2508A;
+  --seccion-cancion: #A391FF;
+  --seccion-ejercicios: #E8B820;
+  --seccion-biblioteca: #9AD0F5;
+  --seccion-metronomo: #FF7A6B;
+  --seccion-drone: #2DBE8C;
+  --seccion-escucha: #F0882E;
+  --seccion-banda: #E060D9;
+  --color-fondo: #F3F1EC;
+  --color-fondo-alterno: #E7E4DC;
+  --color-texto: #101114;
+  --color-texto-suave: #5C6069;
+  --color-filete: #101114;
+  --color-marca: #2B53A0;
+  --color-ahora: #ACEC00;
+  --color-error: #E5484D;
+  --display: "Fjalla One", Oswald, Impact, sans-serif;
+  --texto: "Josefin Sans", "Century Gothic", "Segoe UI", sans-serif;
+  --pantalla: VT323, monospace;
+  --tp-base: 19px;
+  --tp-rotulo: 13px;
+  --tp-sello: 11px;
+  --forma-radio: 0;
+  --forma-filete: 2px;  /* Línea de tinta entre filas. Impreso: 0.75pt. */
+  --forma-filete-print: 0.75pt;
+  --forma-filete-fino-print: 0.4pt;
+  --forma-separacion: 2px;  /* Formas vecinas se separan con una línea del color del fondo, no con borde. */
+  --forma-sombra: none;
+  --forma-tactil: 44px;
+  --forma-boton-alto: 52px;
+  --forma-lado: clamp(20px, 4vw, 56px);  /* Margen lateral de la portada. */
+  --forma-radio-mesa: 16px;  /* La mesa es un panel, como la del Drone (2026-11-29). */
+  --forma-radio-pedal: 0;
+  --forma-sombra-perilla: 0 2px 0 #101114;
+  --motion-curva-suave: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-curva-panel: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-curva-rebote: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --motion-rapido: 150ms;
+  --motion-medio: 350ms;
+  --motion-entrada: 700ms;
+  --motion-pulsar: 80ms;  /* La respuesta al pulsar: baja 1 px y vuelve. */
+  --motion-elegir: 150ms;  /* El color de lo elegido entra barriendo. */
+  --motion-latido: 1.04;  /* Escala del latido al tempo (más en el uno). */
+  --app-claro-bg: #F2EEE5;
+  --app-claro-surface: #FBF9F4;
+  --app-claro-text: #16181D;
+  --app-claro-accent: #1E3FE6;
+  --app-claro-marker: #ACEC00;
+  --app-grafito-bg: #121317;
+  --app-grafito-deep: #0C0D10;
+  --app-grafito-surface: #1A1B20;
+  --app-grafito-raised: #24262C;
+  --app-grafito-text: #EEF0F3;
+  --app-grafito-muted: #B4B9C2;
+  --app-lcd-fondo: #0E1014;
+  --app-lcd-tinta: #EAF0FF;
+  --app-lcd-tenue: #8E97A8;
+}
+/* El oscuro es grafito neutro, nunca café (decisiones 2026-10-07). */
+:root[data-theme="oscuro"] {
+  --k-bg: #121317;
+  --k-bg-deep: #0C0D10;
+  --k-surface: #1A1B20;
+  --k-surface-raised: #24262C;
+  --k-text: #EEF0F3;
+  --k-text-muted: #B4B9C2;
+  --k-text-faint: color-mix(in srgb, #EEF0F3 62%, #1A1B20);
+  --k-bg-rgb: 18, 19, 23;
+  --k-surface-rgb: 26, 27, 32;
+  --k-border-rgb: 180, 185, 194;
+  --k-border: color-mix(in srgb, #EEF0F3 40%, #1A1B20);
+  --k-border-strong: #B4B9C2;
+  --k-divider: color-mix(in srgb, #EEF0F3 12%, transparent);
+}

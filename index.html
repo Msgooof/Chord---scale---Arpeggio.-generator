@@ -42,7 +42,7 @@
          (tonejs-instruments, CC BY 3.0); ver CreditoSonidos. Si falta, la app suena con su sintetizador de siempre. -->
     <script src="vendor/tone.js"></script>
     <!-- Sistema de diseño. theme.css son los TOKENS (qué colores y medidas) y
-         ui.css la capa de componentes .k-* (cómo se combinan). Van en archivos
+         base.css la capa de componentes .k-* (cómo se combinan). Van en archivos
          aparte para que meter otro sistema de diseño más adelante sea
          reemplazarlos, sin tocar ni una línea de este archivo.
          Ojo: NO gobiernan el diagrama exportado — eso lo manda el usuario con
@@ -63,40 +63,18 @@
         } catch (e) {}
     </script>
     <link rel="stylesheet" href="estilos/theme.css">
-    <link rel="stylesheet" href="estilos/ui.css">
-    <!-- 0.3: sólo lo que añade esta prueba (la Biblioteca). -->
-    <link rel="stylesheet" href="estilos/ui-v03.css">
-    <!-- 0.4: las características de la portada contadas como Apple. -->
-    <link rel="stylesheet" href="estilos/ui-v04.css">
-    <!-- 0.5: la barra del Taller (wireframe 2 + botón partido). -->
-    <link rel="stylesheet" href="estilos/ui-v05.css">
-    <!-- 0.6: la pedalera en el panel del Taller (wireframes-pedalera.html). -->
-    <link rel="stylesheet" href="estilos/ui-v06.css">
-    <link rel="stylesheet" href="estilos/ui-v09.css">
-    <link rel="stylesheet" href="estilos/ui-v10.css">
-    <!-- 0.11: la letra pixelada de las pantallas de los pedales (OFL). Para Prime, mejor guardarla en vendor/fonts. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
-    <link rel="stylesheet" href="estilos/ui-v11.css">
-    <link rel="stylesheet" href="estilos/ui-v12.css">
-    <link rel="stylesheet" href="estilos/ui-v13.css">
-    <!-- 0.14: Escucha (la guitarra por la interfaz de audio). -->
-    <link rel="stylesheet" href="estilos/ui-v14.css">
-    <!-- 0.17: un solo sistema (Banda con las piezas de Acordes y Escalas) y la teoría. -->
-    <link rel="stylesheet" href="estilos/ui-v17.css">
-    <!-- 0.18: Drops en mapa y la biblioteca de ejercicios. -->
-    <link rel="stylesheet" href="estilos/ui-v18.css">
-    <!-- 0.19: Oído. -->
-    <link rel="stylesheet" href="estilos/ui-v19.css">
-    <!-- 0.20: Ejercicios pulidos (rutas por objetivo, «Lo tengo», sigue por aquí). -->
-    <link rel="stylesheet" href="estilos/ui-v20.css">
-    <!-- 0.21: el drone con rodillo y pedalera; Josefin en los textos. -->
     <link rel="preload" href="vendor/fonts/JosefinSans-400-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="estilos/ui-v21.css">
+    <!-- Lo de antes de la 0.24, ya podado: lo común, la portada y las dos secciones
+         escondidas. Se cargan antes que el sistema para que este mande. -->
+    <link rel="stylesheet" href="estilos/base.css">
+    <link rel="stylesheet" href="estilos/portada.css">
+    <link rel="stylesheet" href="estilos/biblioteca.css">
+    <link rel="stylesheet" href="estilos/cancion.css">
     <link rel="stylesheet" href="estilos/diagrama.css">
     <!-- 0.24 · El sistema (aprobado el 2026-11-29): tokens de la app, las piezas
-         .ks-* y su movimiento. Va el último: las pantallas que ya se mudaron
-         solo usan esto. Las ui-vNN.css de arriba se van yendo con su pantalla. -->
+         .ks-* y su movimiento. Va después de lo anterior: las pantallas de la app usan esto. -->
     <link rel="stylesheet" href="estilos/tokens-app.css">
     <link rel="stylesheet" href="estilos/kharo-ui.css">
     <link rel="stylesheet" href="estilos/kharo-movimiento.css">

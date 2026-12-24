@@ -12,11 +12,11 @@ v18.html
 v22.html
 ui-v22.css
 oido-core-v22.js
-tokens-app.css
-kharo-ui.css
-kharo-movimiento.css
-kharo-movimiento.js
-kharo-pulso.js
+/tokens-app.css
+/kharo-ui.css
+/kharo-movimiento.css
+/kharo-movimiento.js
+/kharo-pulso.js
 # ui-v16.css: lo sustituyó ui-v17.css. tab-core.js: lo usa solo v15 (las tablaturas salieron en la 0.14).
 ui-v16.css
 tab-core.js

@@ -1,6 +1,0 @@
-/* 0.24 · El dictado de oído se mudó a oido.css. Aquí solo queda la portada. */
-/* --- La portada: Taller y Oído, uno al lado del otro ----------------------- */
-.kp-entradas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-.kp-entradas .k-btn { padding: 14px 20px; font-size: var(--k-text-lg); }
-.kp-entradas__oido { background-color: var(--k-marker); color: var(--k-marker-ink); }
-.kp-entradas__oido:hover:not(:disabled) { background-color: var(--k-marker-soft); }

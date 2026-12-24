@@ -23,6 +23,18 @@ Aparte, y **todavía sin integrar**, hay un tercer generador para piano (§15).
 
 ## 2. Estructura de archivos
 
+**Desde la 0.24** la app se escribe en piezas y se compila con `node herramientas/construir.mjs`:
+
+- `componentes/`: las piezas del sistema (`Ks*`) y lo común.
+- `pantallas/`: una por sección. `taller.jsx` las monta.
+- `nucleo/`: música y datos, sin interfaz.
+- `estilos/`: `tokens-app.css` (generado, no se edita), `kharo-ui.css` (las piezas `.ks-*`), `ventanas.css` (lo que flota) y una hoja por pantalla. `base.css`, `portada.css`, `biblioteca.css` y `cancion.css` guardan lo anterior a la 0.24, ya podado (era `ui.css` y las `ui-vNN.css`): ahí no se añade nada.
+- `app.js` y `componentes.js` son generados.
+
+Para revisar un cambio: `node herramientas/capturas.mjs . <carpeta>` antes y después, y `python herramientas/comparar.py`. Para quitar CSS sin uso: `python herramientas/podar.py --mirar <hoja>`.
+
+Lo que sigue describe la estructura anterior:
+
 ```
 Kharo strings/
 ├── index.html                     ← la app. Estructura y comportamiento

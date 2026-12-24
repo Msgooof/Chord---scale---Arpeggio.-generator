@@ -12,7 +12,7 @@
  *
  * Qué NO sabe este archivo:
  *   - qué notas suena un acorde   → eso lo resuelve theory-core
- *   - de qué color se pinta nada  → eso lo deciden theme.css y ui.css
+ *   - de qué color se pinta nada  → eso lo deciden theme.css y base.css
  *   - cómo se dibuja un mástil    → eso es render-core
  *
  * Por qué vive fuera de index.html: la maquetación de la hoja necesita saber

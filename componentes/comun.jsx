@@ -156,7 +156,7 @@
         /* 0.9: sólo letras sans-serif y libres (licencia OFL), guardadas en
          * vendor/fonts/ para que se vean igual en cualquier equipo y sin
          * conexión. `archivos` = [archivo, peso] de cada .woff2 (sólo el
-         * subconjunto latino, con acentos); `ui-v09.css` las declara y la
+         * subconjunto latino, con acentos); `base.css` las declara y la
          * exportación incrusta la elegida (`incrustarFuente`). */
         const FONTS_LIST = [
             { id: "Inter, sans-serif", name: "Inter (Limpia)", familia: "Inter", archivos: [["Inter-400-800.woff2", "400 800"]] },
@@ -2227,7 +2227,7 @@
          * puede escribir sin nombre. Antes cada grupo estaba hecho a mano y a
          * cada uno le faltaba algo distinto.
          *
-         * Estilos en ui.css (clases .k2-*).
+         * Estilos en base.css (clases .k2-*).
          * ================================================================== */
 
         // Un id estable por instancia, para atar etiquetas y ayudas.

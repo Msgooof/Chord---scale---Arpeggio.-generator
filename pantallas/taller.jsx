@@ -4267,7 +4267,7 @@
                         ? "Toca una nota para quitarla. Clic derecho o pulsación larga sobre una flecha, más opciones."
                         : "Clic derecho o pulsación larga sobre una flecha para cambiar el recorrido.";
                 }
-                return "Toca una nota para oírla.";
+                return appMode === "free" ? "Toca una casilla para poner una nota y tócala otra vez para quitarla." : "Toca una nota para oírla.";
             };
 
             /* Los dos ± del mástil. Mismas propiedades, dos colocaciones: en

@@ -1,0 +1,160 @@
+/* =============================================================================
+ * kharo-movimiento.css · LAS MICROINTERACCIONES DE KHARO (propuesta, 2026-11-29)
+ *
+ * Juguetonas con medida: cada gesto dura un tiempo o menos y nunca estorba al
+ * tocar. El lenguaje es el de los videos (skill kharo-motion): curvas PANEL,
+ * SUAVE y REBOTE de los tokens, tiempos en compases y lo que encaja rebota.
+ *
+ * Va DESPUÉS de kharo-ui.css. Solo consume --motion-* (tokens) y --pulso-dur
+ * (lo escribe kharo-pulso.js). Con prefers-reduced-motion: solo color.
+ * ========================================================================== */
+:root {
+    --mv-rebote: var(--motion-curva-rebote, cubic-bezier(.3, 1.6, .5, 1));
+    --mv-panel: var(--motion-curva-panel, cubic-bezier(.2, .8, .2, 1));
+    --mv-suave: var(--motion-curva-suave, cubic-bezier(.2, .7, .2, 1));
+    --mv-pulsar: var(--motion-pulsar, 80ms);
+    --mv-elegir: var(--motion-elegir, 150ms);
+    --mv-medio: var(--motion-medio, 350ms);
+    --mv-paso: 125ms;                                 /* semicorchea a 120: lo que entra escalonado */
+    --pulso-dur: .5s;                                 /* un tiempo a 120; lo cambia kharo-pulso.js */
+    --mv-latido: var(--motion-latido, 1.04);
+}
+
+/* --- 1 · Pulsar: baja 1 px y vuelve con rebote ------------------------------------ */
+.ks-boton, .ks-icono-boton, .ks-opcion, .ks-chip, .ks-triada, .ks-grado, .ks-respuesta, .ks-tecla,
+.ks-rail-boton, .ks-tocar__play, .ks-ficha-acorde, .ks-cuerda, .ks-golpe, .ks-tiempo, .ks-fila {
+    transition-property: background-color, color, box-shadow, opacity, transform;
+    transition-duration: var(--mv-elegir), var(--mv-elegir), var(--mv-elegir), var(--mv-elegir), 220ms;
+    transition-timing-function: ease, ease, ease, ease, var(--mv-rebote);
+}
+:is(.ks-boton, .ks-icono-boton, .ks-opcion, .ks-chip, .ks-triada, .ks-grado, .ks-respuesta, .ks-rail-boton,
+    .ks-tocar__play, .ks-ficha-acorde, .ks-golpe, .ks-tiempo, button.ks-fila):active:not(:disabled) {
+    transform: translateY(1px) scale(.97);
+    transition-duration: var(--mv-pulsar);
+    transition-timing-function: ease-out;
+}
+
+/* --- 2 · Elegir: el color de la sección entra desde el borde ------------------------- */
+@keyframes ks-llena {
+    from { box-shadow: inset 0 0 0 0 var(--sec, var(--plano-azul)); background-color: transparent; }
+    to   { box-shadow: inset 0 0 0 24px var(--sec, var(--plano-azul)); background-color: transparent; }
+}
+.ks-opcion[aria-pressed="true"], .ks-opcion[aria-selected="true"], .ks-chip[aria-pressed="true"],
+.ks-boton[aria-pressed="true"], .ks-fila--elegida, .ks-respuesta--elegida {
+    animation: ks-llena var(--mv-elegir) var(--mv-panel);
+}
+/* El segmentado con marca que se desliza (kharo-movimiento.js la pinta encima). */
+.ks-seg { position: relative; }
+.ks-seg__marca {
+    position: absolute; z-index: 0; pointer-events: none; background: var(--sec, var(--plano-azul));
+    transition: transform 260ms var(--mv-rebote), width 260ms var(--mv-rebote);
+}
+.ks-seg--deslizante .ks-opcion { position: relative; z-index: 1; }
+.ks-seg--deslizante .ks-opcion[aria-pressed="true"] { background: transparent; animation: none; }
+
+/* --- 3 · Perilla: gira con inercia y la muesca se pasa un poco ----------------------- */
+.ks-perilla::after { transition: transform 320ms var(--mv-rebote); }
+.ks-perilla:active { transform: scale(.96); }
+.ks-perilla { transition: transform 160ms var(--mv-rebote); }
+
+/* --- 4 · Pisador y pedal: se hunde, el LED destella, el pedal hace «tunc» ------------- */
+@keyframes ks-destello { 0% { transform: scale(1.7); filter: brightness(1.3); } 100% { transform: scale(1); filter: none; } }
+@keyframes ks-tunc { 0% { transform: scale(1); } 35% { transform: scale(.985); } 100% { transform: scale(1); } }
+.ks-pisador[aria-pressed="true"] .ks-led { animation: ks-destello 300ms var(--mv-rebote); }
+.ks-pedal:has(> .ks-pisador[aria-pressed="true"]) { animation: ks-tunc 220ms var(--mv-rebote); }
+.ks-led--encendido, .ks-led--ahora { animation: ks-destello 260ms var(--mv-rebote); }
+.ks-pisador:active:not(:disabled) { transition: transform var(--mv-pulsar) ease-out, box-shadow var(--mv-pulsar) ease-out; }
+
+/* --- 5 · Abrir la pedalera: entra pedal a pedal ---------------------------------------- */
+@keyframes ks-entra { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.ks-pedalera > .ks-pedal, .ks-pedalera > .ks-pedalera__fila { animation: ks-entra 420ms var(--mv-rebote) both; }
+.ks-pedalera > :nth-child(2) { animation-delay: calc(var(--mv-paso) * 0); }
+.ks-pedalera > :nth-child(3) { animation-delay: calc(var(--mv-paso) * 1); }
+.ks-pedalera > :nth-child(4) { animation-delay: calc(var(--mv-paso) * 2); }
+.ks-pedalera > :nth-child(5) { animation-delay: calc(var(--mv-paso) * 3); }
+.ks-pedalera > :nth-child(6) { animation-delay: calc(var(--mv-paso) * 4); }
+.ks-pedalera > :nth-child(n+7) { animation-delay: calc(var(--mv-paso) * 5); }
+
+/* --- 6 · Cambiar de sección: el título sube por su máscara; el raíl se llena ----------- */
+@keyframes ks-sube { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes ks-funde { from { opacity: 0; } to { opacity: 1; } }
+.ks-mascara { display: inline-block; overflow: hidden; vertical-align: bottom; padding-top: .08em; }
+.ks-mascara > * { display: inline-block; animation: ks-sube var(--mv-medio) var(--mv-panel) both; }
+.ks-mascara > :nth-child(2) { animation-delay: 150ms; }
+.ks-mascara > :nth-child(3) { animation-delay: 300ms; }
+.ks-funde { animation: ks-funde 200ms ease-out both; }
+@keyframes ks-llena-arriba {
+    from { box-shadow: inset 0 0 0 0 var(--sec); background-color: transparent; }
+    to   { box-shadow: inset 0 -60px 0 0 var(--sec); background-color: transparent; }
+}
+.ks-rail-boton[aria-current="page"] { animation: ks-llena-arriba 260ms var(--mv-panel); }
+
+/* --- 7 · Lo que aparece encaja con rebote, escalonado (fichas, notas, tríadas) ---------- */
+@keyframes ks-encaja { from { opacity: 0; transform: scale(.4); } 70% { opacity: 1; } to { opacity: 1; transform: none; } }
+.ks-encaja { animation: ks-encaja 380ms var(--mv-rebote) both; animation-delay: calc(var(--i, 0) * var(--mv-paso)); }
+/* En SVG (notas del diagrama): el origen de la escala es el centro de la nota. */
+svg .ks-encaja { transform-box: fill-box; transform-origin: center; }
+
+/* --- 8 · Cifras que ruedan (kharo-movimiento.js arma las columnas) ---------------------- */
+.ks-cifra-rueda { display: inline-flex; overflow: hidden; height: 1em; line-height: 1; vertical-align: baseline; }
+.ks-cifra-rueda > span { display: flex; flex-direction: column; transition: transform 420ms var(--mv-rebote); }
+.ks-cifra-rueda > span > i { font-style: normal; height: 1em; }
+
+/* --- 9 · Rodillo: gira con rebote al final --------------------------------------------- */
+.ks-rodillo__tira { transition: transform 300ms var(--mv-rebote); }
+
+/* --- 10 · AL TEMPO: lo que suena late con el pulso real -------------------------------- */
+@keyframes ks-late-a { from { transform: scale(var(--mv-latido)); } to { transform: scale(1); } }
+@keyframes ks-late-b { from { transform: scale(var(--mv-latido)); } to { transform: scale(1); } }
+@keyframes ks-late-uno-a { from { transform: scale(calc(var(--mv-latido) * 1.04)); } to { transform: scale(1); } }
+@keyframes ks-late-uno-b { from { transform: scale(calc(var(--mv-latido) * 1.04)); } to { transform: scale(1); } }
+:root[data-late="a"] [data-pulso="todo"],
+:root[data-late-metronomo="a"] [data-pulso~="metronomo"], :root[data-late-banda="a"] [data-pulso~="banda"],
+:root[data-late-ejercicio="a"] [data-pulso~="ejercicio"], :root[data-late-prueba="a"] [data-pulso~="prueba"] {
+    animation: ks-late-a calc(var(--pulso-dur) * .6) var(--mv-suave);
+}
+:root[data-late="b"] [data-pulso="todo"],
+:root[data-late-metronomo="b"] [data-pulso~="metronomo"], :root[data-late-banda="b"] [data-pulso~="banda"],
+:root[data-late-ejercicio="b"] [data-pulso~="ejercicio"], :root[data-late-prueba="b"] [data-pulso~="prueba"] {
+    animation: ks-late-b calc(var(--pulso-dur) * .6) var(--mv-suave);
+}
+:root[data-uno-metronomo][data-late-metronomo="a"] [data-pulso~="metronomo"], :root[data-uno-banda][data-late-banda="a"] [data-pulso~="banda"],
+:root[data-uno-ejercicio][data-late-ejercicio="a"] [data-pulso~="ejercicio"], :root[data-uno-prueba][data-late-prueba="a"] [data-pulso~="prueba"] {
+    animation-name: ks-late-uno-a;
+}
+:root[data-uno-metronomo][data-late-metronomo="b"] [data-pulso~="metronomo"], :root[data-uno-banda][data-late-banda="b"] [data-pulso~="banda"],
+:root[data-uno-ejercicio][data-late-ejercicio="b"] [data-pulso~="ejercicio"], :root[data-uno-prueba][data-late-prueba="b"] [data-pulso~="prueba"] {
+    animation-name: ks-late-uno-b;
+}
+/* Lo que marca el golpe cambia de color EN el golpe: sin transición de color. */
+.ks-tiempo, .ks-golpe, .ks-compas, .ks-tecla, .ks-respuesta--suena, .atril > div { transition-property: transform; }
+/* El LED que suena, además, destella en cada tiempo. */
+[data-pulso].ks-led { transform-origin: center; }
+
+/* --- 11 · «Lo tengo»: un compás de celebración (kharo-movimiento.js lanza las fichas) ---- */
+@keyframes ks-sube-ficha {
+    0% { opacity: 0; transform: translate(0, 0) scale(.3); }
+    20% { opacity: 1; transform: translate(calc(var(--dx) * .3), -30px) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.8) rotate(var(--giro)); }
+}
+.ks-celebra { position: absolute; z-index: 30; pointer-events: none; animation: ks-sube-ficha calc(var(--pulso-dur) * 4) var(--mv-suave) both; animation-delay: calc(var(--i) * var(--mv-paso) * .5); }
+@keyframes ks-escalon { from { transform: scaleY(.2); } to { transform: none; } }
+.ks-escalera__paso--recien { animation: ks-escalon 260ms var(--mv-rebote) both; animation-delay: calc(var(--i, 0) * var(--pulso-dur) * .5); transform-origin: bottom; }
+
+/* --- 12 · Oído: bien salta, mal se tambalea y entra la pegatina ------------------------- */
+@keyframes ks-salta { 0% { transform: none; } 35% { transform: translateY(-10px); } 100% { transform: none; } }
+@keyframes ks-vaiven { 0%, 100% { transform: none; } 20% { transform: translateX(-6px) rotate(-2deg); } 45% { transform: translateX(5px) rotate(1.5deg); } 70% { transform: translateX(-3px); } }
+.ks-respuesta--bien { animation: ks-salta 360ms var(--mv-rebote); }
+.ks-respuesta--mal { animation: ks-vaiven 380ms ease-out; }
+.ks-respuesta__era { animation: ks-encaja 380ms var(--mv-rebote) 200ms both; }
+
+/* --- 13 · Lo que flota aparece desde su ancla ------------------------------------------- */
+@keyframes ks-aparece { from { opacity: 0; transform: scale(.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+.ks-globo, .ks-menu, .ks-popover, .ks-aviso, .ks-dialogo { animation: ks-aparece var(--mv-elegir) var(--mv-panel) both; transform-origin: var(--origen, top left); }
+.ks-hoja { animation: ks-entra 300ms var(--mv-panel) both; }
+
+/* --- Sin movimiento: solo color -------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-property: background-color, color, opacity !important; transition-duration: 120ms !important; }
+    :is(.ks-boton, .ks-icono-boton, .ks-opcion, .ks-chip):active { transform: none !important; }
+}
