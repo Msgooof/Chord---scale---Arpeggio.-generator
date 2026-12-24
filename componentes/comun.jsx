@@ -937,13 +937,13 @@
         /* --- EL SITIO Y LA APP (sólo en la prueba) ----------------------------
          *
          * Dos momentos distintos. El SITIO presenta Kharo: la portada, Sobre
-         * el proyecto, el Foro y la Tienda. La APP es el Taller, donde se
+         * el proyecto, Cómo se hizo y la Tienda. La APP es el Taller, donde se
          * trabaja: Diagramas y Documentos. Cada momento tiene su propia
          * navegación, y las pestañas de la app no se asoman al sitio.
          *
          * Sus páginas están en pantallas/portada.jsx y pantallas/sitio.jsx.
          * ------------------------------------------------------------------ */
-        const VISTAS_SITIO = ["welcome", "about", "como", "foro", "tienda"];
+        const VISTAS_SITIO = ["welcome", "about", "como", "tienda"];
 
         /* El interruptor claro / oscuro. Se guarda en este navegador: es una
          * preferencia de quien mira, no algo que viaje con sus diagramas. */

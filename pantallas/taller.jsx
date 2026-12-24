@@ -4978,7 +4978,7 @@
             const esSitio = VISTAS_SITIO.includes(appView);
             const irA = (id) => {
                 if (!VISTAS_SITIO.includes(id)) {
-                    const destino = id === "taller" ? TELON_TALLER : id === "oido" ? entrarDesdeSitio("exercise", "Oído") : entrarDesdeSitio("scale");
+                    const destino = id === "taller" ? TELON_TALLER : entrarDesdeSitio("scale");
                     conTelon(destino, () => abrirDesdeSitio(id));
                     return;
                 }
@@ -4996,8 +4996,6 @@
                     setInstrument(id.slice(5));
                     return;
                 }
-                // 0.24: Oído es una sección de Ejercicios.
-                if (id === "oido") { setEjPestana("biblioteca"); setEjDestino("oido"); selectMode("exercise"); }
             };
 
             return (
@@ -5106,7 +5104,7 @@
                     {/* --- EL RESTO DEL SITIO (prueba) --- */}
                     {appView === "about" && <SobreElProyecto onIr={irA} />}
                     {appView === "como" && <ComoSeHizo onIr={irA} />}
-                    {(appView === "foro" || appView === "tienda") && <PaginaEnObra key={appView} id={appView} onIr={irA} />}
+                    {appView === "tienda" && <PaginaEnObra id={appView} onIr={irA} />}
 
                     {/* --- APARTADO CANCIÓN ---
                         Ocupa el sitio del lienzo: es otra tarea, no otra vista

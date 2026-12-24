@@ -1,6 +1,6 @@
         /* --- LAS PÁGINAS DEL SITIO (0.24) -----------------------------------------
          *
-         * Sobre el proyecto, Cómo se hizo, Foro y Tienda, con las piezas de la
+         * Sobre el proyecto, Cómo se hizo y Tienda, con las piezas de la
          * portada (`.ini-*`): la misma trama, el mismo círculo cortado —aquí a la
          * derecha— y los mismos botones. Cada página tiene su color y lo conserva.
          * El lima no aparece: aquí no suena nada.
@@ -15,8 +15,8 @@
                 tono: "celeste",
                 parrafos: [
                     "Kharo es un portal gratuito para ver la música antes de tocarla. Empieza por la guitarra: pones un acorde en el mástil y ves dónde vive cada nota, sin descifrar tablaturas a ciegas. Sin anuncios y sin pagos dentro.",
-                    "Tiene tres secciones. El Taller es la app, con diez herramientas: Acordes, Escalas, Arpegios, Drops, Libre, Ejercicios, Banda, Drone, Metrónomo y Afinador. Se descarga y funciona sin conexión: se va el internet, pero el Taller se queda. El Foro reúne artículos que escribe la comunidad con esos mismos diagramas.",
-                    "La Tienda hace muebles para músicos. Por ahora, un mueble para amplificadores y una mesa para piano de 88 teclas. Lo que se vende en la Tienda paga lo que es gratis en el Taller y el Foro.",
+                    "Tiene dos partes. El Taller es la app, con diez herramientas: Acordes, Escalas, Arpegios, Drops, Libre, Ejercicios, Banda, Drone, Metrónomo y Afinador. Se descarga y funciona sin conexión: se va el internet, pero el Taller se queda.",
+                    "La Tienda hace muebles para músicos. Por ahora, un mueble para amplificadores y una mesa para piano de 88 teclas. Lo que se vende en la Tienda paga lo que es gratis en el Taller.",
                     "El mástil lo ponemos nosotros. Los callos son tuyos."
                 ]
             },
@@ -39,8 +39,8 @@
                     "Queremos que Kharo te acompañe desde la canción que no te sale hasta el día en que se la enseñas a alguien.",
                     "Empieza un martes cualquiera, con una canción que se te resiste. Abres el Taller, armas los acordes y la guardas a medio aprender. Al lado quedan las que ya tocas de memoria, esas que salen solas cuando alguien pasa la guitarra en una reunión.",
                     "Unas semanas después vuelves a esa misma canción con otra pregunta: ¿por qué ese acorde suena triste? Lo abres y ves las notas que lo forman. Resulta que lo triste estaba a un traste de distancia: la 3.ª menor, la nota que le cambia el ánimo al acorde.",
-                    "Después aprendes cosas afuera. Un rasgueo que te enseñó un amigo, un truco de un video, una digitación que apareció en un ensayo. Y vuelves a Kharo, pero esta vez al Foro, a explicarlo con diagrama incluido para quien viene detrás.",
-                    "Alguien lee lo que escribiste un martes cualquiera, con una canción que no le sale. Y la historia vuelve a empezar."
+                    "Después aprendes cosas afuera. Un rasgueo que te enseñó un amigo, un truco de un video, una digitación que apareció en un ensayo. Y vuelves al Taller, pero esta vez a dibujarlo tú: descargas el diagrama y se lo pasas a quien viene detrás.",
+                    "Alguien abre ese diagrama un martes cualquiera, con una canción que no le sale. Y la historia vuelve a empezar."
                 ]
             }
         ];
@@ -63,26 +63,16 @@
             correo: "carlosmorenocaro17@gmail.com"
         };
 
-        /* Foro y Tienda todavía no existen: la página cuenta qué serán y el
-         * letrero lo dice. */
+        /* La Tienda todavía no existe: la página cuenta qué será y el letrero
+         * lo dice. */
         const PAGINAS_EN_OBRA = {
-            foro: {
-                titulo: "Foro",
-                color: "rosa-palido",
-                letrero: "Lo estamos afinando",
-                parrafos: [
-                    "El Foro será una wiki libre de guitarra. Cualquiera podrá abrir una sección, escribir un artículo y explicarlo con los diagramas del Taller: el rasgueo que te enseñó un amigo, la digitación que apareció en un ensayo, el porqué de un acorde que suena triste.",
-                    "Lo que se escriba aquí se queda a la vista y gratis, para quien viene detrás."
-                ],
-                remate: "Por ahora el Foro está en silencio. Y el silencio es la mitad del patrón."
-            },
             tienda: {
                 titulo: "Tienda",
                 color: "hierba",
                 letrero: "Lo estamos lijando",
                 parrafos: [
                     "La Tienda hará muebles para músicos. Por ahora, dos: un mueble para amplificadores y una mesa para piano de 88 teclas. Si tu espacio pide otra medida, podrás cotizar a medida por WhatsApp.",
-                    "Lo que se vende aquí paga lo que es gratis allá: el Taller y el Foro.",
+                    "Lo que se vende aquí paga lo que es gratis allá: el Taller.",
                     "Todavía no se puede comprar nada. Cuando abra, cada mueble dirá qué cuesta, cuánto tarda y cómo se fabrica antes de pedirte un solo dato."
                 ],
                 remate: "Mientras tanto, la mesa del comedor sigue aguantando."
@@ -182,22 +172,6 @@
             );
         }
 
-        /* Un artículo con su diagrama, que es lo que tendrá el Foro. */
-        function DibujoForo() {
-            const x = (c) => 62 + c * 17, y = (t) => 92 + t * 24;
-            return (
-                <svg class="sit-dibujo" viewBox="0 0 400 400">
-                    <rect x="150" y="62" width="196" height="262" fill="var(--tinta)" transform="rotate(8 248 193)" />
-                    <g transform="rotate(-4 150 200)">
-                        <rect x="38" y="52" width="232" height="300" fill="var(--blanco)" />
-                        {veces(5, t => <path key={"t" + t} d={`M62 ${y(t)}h85`} stroke="var(--tinta)" strokeWidth={t ? 1.5 : 5} />)}
-                        {veces(6, c => <path key={"c" + c} d={`M${x(c)} 92v96`} stroke="var(--tinta)" strokeWidth="2" />)}
-                        {[[1, 3, 1], [2, 2, 3], [4, 1, 1]].map(([c, t, g]) => <circle key={c} cx={x(c)} cy={y(t) - 12} r="8" fill={`var(--grado-${g})`} />)}
-                        <path d="M172 96h72M172 118h72M172 140h50M62 222h182M62 246h182M62 270h182M62 294h120" stroke="var(--tinta)" strokeWidth="7" />
-                    </g>
-                </svg>
-            );
-        }
         /* Los dos muebles: la mesa para piano y el mueble para amplificadores. */
         function DibujoTienda() {
             return (
@@ -223,7 +197,7 @@
             const p = PAGINAS_EN_OBRA[id];
             return (
                 <div class="ini flex-1 min-h-0 overflow-y-auto">
-                    <CabezaSitio titulo={p.titulo} color={p.color} dibujo={id === "foro" ? <DibujoForo /> : <DibujoTienda />}>
+                    <CabezaSitio titulo={p.titulo} color={p.color} dibujo={<DibujoTienda />}>
                         <p class="sit-letrero">{p.letrero}</p>
                         <p>{p.parrafos[0]}</p>
                     </CabezaSitio>

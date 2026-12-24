@@ -42,8 +42,6 @@
          * pantallas más estrechas. */
         const PARTES_SITIO = [
             { id: "taller", label: "Taller" },
-            { id: "oido", label: "Oído" },
-            { id: "foro", label: "Foro" },
             { id: "tienda", label: "Tienda" },
             { id: "about", label: "Sobre el proyecto" },
             { id: "como", label: "Cómo se hizo" }
