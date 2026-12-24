@@ -1,6 +1,6 @@
         /* --- LAS PÁGINAS DEL SITIO (0.24) -----------------------------------------
          *
-         * Sobre el proyecto, Cómo se hizo y Tienda, con las piezas de la
+         * Sobre el proyecto y Cómo se hizo (la Tienda está en tienda.jsx), con las piezas de la
          * portada (`.ini-*`): la misma trama, el mismo círculo cortado —aquí a la
          * derecha— y los mismos botones. Cada página tiene su color y lo conserva.
          * El lima no aparece: aquí no suena nada.
@@ -16,7 +16,7 @@
                 parrafos: [
                     "Kharo es un portal gratuito para ver la música antes de tocarla. Empieza por la guitarra: pones un acorde en el mástil y ves dónde vive cada nota, sin descifrar tablaturas a ciegas. Sin anuncios y sin pagos dentro.",
                     "Tiene dos partes. El Taller es la app, con diez herramientas: Acordes, Escalas, Arpegios, Drops, Libre, Ejercicios, Banda, Drone, Metrónomo y Afinador. Se descarga y funciona sin conexión: se va el internet, pero el Taller se queda.",
-                    "La Tienda hace muebles para músicos. Por ahora, un mueble para amplificadores y una mesa para piano de 88 teclas. Lo que se vende en la Tienda paga lo que es gratis en el Taller.",
+                    "La Tienda tendrá muebles para músicos, hechos a tu medida, y la cartilla de armonía en papel. Lo que se vende en la Tienda paga lo que es gratis en el Taller.",
                     "El mástil lo ponemos nosotros. Los callos son tuyos."
                 ]
             },
@@ -63,28 +63,12 @@
             correo: "carlosmorenocaro17@gmail.com"
         };
 
-        /* La Tienda todavía no existe: la página cuenta qué será y el letrero
-         * lo dice. */
-        const PAGINAS_EN_OBRA = {
-            tienda: {
-                titulo: "Tienda",
-                color: "hierba",
-                letrero: "Lo estamos lijando",
-                parrafos: [
-                    "La Tienda hará muebles para músicos. Por ahora, dos: un mueble para amplificadores y una mesa para piano de 88 teclas. Si tu espacio pide otra medida, podrás cotizar a medida por WhatsApp.",
-                    "Lo que se vende aquí paga lo que es gratis allá: el Taller.",
-                    "Todavía no se puede comprar nada. Cuando abra, cada mueble dirá qué cuesta, cuánto tarda y cómo se fabrica antes de pedirte un solo dato."
-                ],
-                remate: "Mientras tanto, la mesa del comedor sigue aguantando."
-            }
-        };
-
         /* --- El pie, el mismo en todo el sitio --- */
         function PieSitio() {
             const fuera = { target: "_blank", rel: "noopener noreferrer" };
             return (
                 <footer class="ini-pie">
-                    <p>© 2026 Kharo Studio</p>
+                    <div class="ini-pie__marca"><LogoKharo version="completo" /><p>© 2026 Kharo Studio</p></div>
                     <div>
                         <p>
                             Fotos, sin fondo y retocadas: ukelele de <a href="https://commons.wikimedia.org/wiki/File:Kala_Makala_Soprano_Ukulele_MK-SD.jpg" {...fuera}>John Clift</a>,
@@ -167,48 +151,6 @@
                             </div>
                         </div>
                     </section>
-                    <PieSitio />
-                </div>
-            );
-        }
-
-        /* Los dos muebles: la mesa para piano y el mueble para amplificadores. */
-        function DibujoTienda() {
-            return (
-                <svg class="sit-dibujo" viewBox="0 0 400 400">
-                    <g fill="var(--tinta)">
-                        <rect x="24" y="196" width="232" height="14" /><rect x="36" y="210" width="12" height="118" /><rect x="232" y="210" width="12" height="118" /><rect x="36" y="286" width="208" height="8" />
-                    </g>
-                    <rect x="38" y="166" width="204" height="30" fill="var(--blanco)" />
-                    {veces(21, k => <path key={k} d={`M${47.7 + k * 9.7} 176v20`} stroke="var(--tinta)" strokeWidth={[2, 6].includes(k % 7) ? 1 : 5} />)}
-                    <path d="M38 171h204" stroke="var(--tinta)" strokeWidth="10" />
-                    <g fill="var(--tinta)">
-                        <rect x="280" y="184" width="100" height="12" /><rect x="280" y="196" width="10" height="132" /><rect x="370" y="196" width="10" height="132" /><rect x="280" y="292" width="100" height="10" />
-                    </g>
-                    <rect x="288" y="106" width="84" height="78" fill="var(--blanco)" />
-                    <circle cx="330" cy="152" r="23" fill="var(--tinta)" /><circle cx="330" cy="152" r="8" fill="var(--c)" />
-                    {veces(4, k => <circle key={k} cx={303 + k * 18} cy="118" r="4" fill="var(--tinta)" />)}
-                    <rect x="298" y="226" width="64" height="66" fill="var(--blanco)" /><circle cx="330" cy="259" r="20" fill="var(--tinta)" />
-                </svg>
-            );
-        }
-
-        function PaginaEnObra({ id, onIr }) {
-            const p = PAGINAS_EN_OBRA[id];
-            return (
-                <div class="ini flex-1 min-h-0 overflow-y-auto">
-                    <CabezaSitio titulo={p.titulo} color={p.color} dibujo={<DibujoTienda />}>
-                        <p class="sit-letrero">{p.letrero}</p>
-                        <p>{p.parrafos[0]}</p>
-                    </CabezaSitio>
-                    <section class="ini-tramo sit-nota" style={{ "--tono": `var(--plano-${p.color})` }}>
-                        <h2>Todavía no abre</h2>
-                        <div class="sit-prosa">
-                            {p.parrafos.slice(1).map((t, i) => <p key={i}>{t}</p>)}
-                            <p class="sit-remate">{p.remate}</p>
-                        </div>
-                    </section>
-                    <SalidasSitio onIr={onIr} otra={{ id: "welcome", label: "Volver al inicio" }} />
                     <PieSitio />
                 </div>
             );

@@ -10,7 +10,9 @@
 .sitio-cab { position: relative; --sitio-alto: 64px; }
 .sitio-cab .k12-cabecera { display: flex; justify-content: flex-start; gap: 0; height: var(--sitio-alto); padding: 0 clamp(16px, 5vw, 84px) 0 0; }
 .sitio-cab .k12-cabecera > button:first-child { border-radius: 0; }
-.sitio-cab .k12-cabecera img { height: var(--sitio-alto); width: auto; max-width: none; border-radius: 0; }
+.logo-placa { display: grid; place-items: center; height: 56px; padding: 0 15px; background: var(--azul-kharo); color: var(--papel); }
+.logo-placa svg { display: block; height: 62%; width: auto; }
+.sitio-cab .k12-cabecera .logo-placa { height: var(--sitio-alto); }
 .sitio-cab .k12-cabecera > div:last-child { order: 2; margin-left: clamp(10px, 2vw, 28px); }
 .sitio-nav { display: flex; gap: clamp(14px, 2.2vw, 34px); margin-left: auto; }
 .sitio-nav button, .sitio-menu { min-height: 44px; padding: 4px 0 0; border: 0; border-radius: 0; background: none; color: var(--k-text); font: 400 16px/1 var(--texto); white-space: nowrap; cursor: pointer; }
@@ -188,3 +190,8 @@
 @media (prefers-reduced-motion: reduce) {
     .ini * { transition-property: background-color, color !important; }
 }
+
+/* --- El logo completo, en el pie --- */
+.ini-pie__marca { display: grid; gap: 12px; align-content: start; }
+.ini-pie__marca svg { height: 92px; width: auto; color: var(--azul-kharo); }
+:root[data-theme="oscuro"] .ini-pie__marca svg { color: var(--papel); }

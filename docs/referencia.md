@@ -223,6 +223,10 @@ header es el botón de inicio— y una portada que aparece unas veces sí y otra
 que una que aparece siempre. En la portada el header pinta el logo y `NavSitio`, las partes de Kharo,
 sin las pestañas del Taller.
 
+La Tienda es `pantallas/tienda.jsx`. Las piezas, sus precios y su dibujo están en `nucleo/muebles.js`.
+Todavía no vende: `TIENDA_CERRADA` pone los avisos. El logo es `LogoKharo` (`componentes/logo.jsx`,
+generado): `compacto` por debajo de 90 px de alto y `completo`, con el lema, por encima.
+
 ### Las pestañas, en dos grupos
 
 `MODE_TABS` lleva un campo `grupo` y `ModeTabs` pinta un `<nav class="k-tabs">` por grupo. Dos

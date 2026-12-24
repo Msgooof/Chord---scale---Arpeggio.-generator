@@ -14,43 +14,34 @@ Illustrator. Instrumentos de cuerda: guitarra de 6/7/8, bajo de 4/5, ukelele.
   necesites, en el orden que quieras, y traza las flechas del recorrido a mano. Con una escala de
   fondo opcional como guía.
 
-**Documentos** — se montan con lo que ya has dibujado y salen en una hoja A4.
+- **Drops** — el mismo acorde en otras cuerdas y posiciones, y en progresión.
 
-- **Canción** — encadena tus acordes en una progresión con duración y ritmo —incluido un **rasgueo
-  escrito por ti**, que al escribirlo suena a percusión para poder contarlo—, coloca los acordes
-  sobre la letra **arrastrándolos**, escúchalo todo seguido y saca una **hoja A4 en PNG, SVG o
-  PDF**, con una página opcional que explica la tonalidad y sus grados.
-- **Ejercicios** — fichas de técnica: digitaciones con su recorrido, a la velocidad que elijas. Se
-  crean con un atajo desde Escalas, Arpegios y Libre.
-
-Guarda **varias canciones y varios ejercicios**, con su gestor para abrirlos, duplicarlos y
-borrarlos. Casi todo tiene **clic derecho**.
+**Para practicar** — Ejercicios con partitura y de oído, Banda, Drone, Metrónomo y Afinador.
 
 **En vivo:** https://kharomusicchordsgenerator.vercel.app
 
 ## Cómo se ejecuta
 
-Abre `index.html` en el navegador. No hay build, ni `npm install`, ni servidor: React, Tailwind,
-Babel, jsPDF y la tipografía van en `vendor/`, así que funciona sin internet. `vendor/` tiene que
-acompañar siempre a `index.html`.
+Abre `index.html` en el navegador: funciona sin internet, con todo en `vendor/`. El código se escribe en
+`componentes/` y `pantallas/` y se compila con `node herramientas/construir.mjs`, que genera `app.js`.
 
 ## Qué hay en cada archivo
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | La aplicación: interfaz, dibujo del mástil, audio, canción y ejercicios |
-| `theme.css` | Los tokens de diseño: colores y medidas. Es el archivo que se reemplaza para cambiar el aspecto |
-| `ui.css` | La capa de componentes `.k-*`, construida con esos tokens |
-| `theory-core.js` | Teoría musical: instrumentos, afinaciones, escalas, acordes, recorridos, tríadas y grados diatónicos |
-| `render-core.js` | Geometría del diagrama |
-| `song-core.js` | Modelo de canción y de ejercicio, letra por columnas, tiempos, ritmos y paginación |
+| `index.html` | Carga las hojas y los scripts |
+| `pantallas/` | Una por sección; `taller.jsx` las monta |
+| `componentes/` | Las piezas del sistema de diseño y lo común |
+| `nucleo/` | Teoría musical, dibujo del diagrama, ejercicios, banda y muebles, sin interfaz |
+| `estilos/` | Los tokens y una hoja por pantalla |
+| `app.js`, `componentes.js` | Generados: no se editan |
+| `herramientas/` | Compilar, hacer capturas y podar CSS |
 | `trabajo/` | Versiones antiguas, wireframes y pruebas. Temporal: no se sube a GitHub (ver `trabajo/LEEME.md`) |
 | `docs/` | Documentación técnica: `referencia.md` (cómo arranca, mapa del código, decisiones y deuda) y `bitacora/` (historial por versión) |
 
 Antes de tocar nada, lee **[docs/referencia.md](docs/referencia.md)** — sobre todo:
 
-- **§3**, porque el JSX se compila a mano con Babel desde tres bloques de texto plano. Si la app
-  sale en blanco, el motivo está ahí.
+- **§3**, que cuenta cómo arranca la app.
 - **§12**, porque el sistema de diseño manda en la interfaz pero **no** en el diagrama ni en las
   hojas que se exportan. Lo que ves tiene que ser lo que te descargas, y eso no puede depender
   del tema.

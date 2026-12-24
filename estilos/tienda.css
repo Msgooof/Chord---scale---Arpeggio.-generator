@@ -1,0 +1,140 @@
+/* ==========================================================================
+   0.24 · La Tienda (pantallas/tienda.jsx): catálogo, ficha y carrito.
+   Se apoya en inicio.css. Solo tokens; los tonos de madera los pone muebles.js.
+   ========================================================================== */
+.tie { padding: clamp(28px, 4vw, 60px) var(--lado) 80px; }
+.tie > header { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: end; }
+.tie h1 { font-size: clamp(46px, 6.4vw, 100px); line-height: 1.12; }
+.tie > header p { max-width: 27em; padding-bottom: 8px; }
+.tie > header b { font-weight: 600; }
+.ini select { font: 600 16px/1 var(--texto); color: inherit; background: var(--fondo); border: 2px solid var(--tx); border-radius: 0; height: 44px; padding: 3px 34px 0 10px; }
+.tie-barra { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: clamp(24px, 3vw, 44px) 0 18px; }
+.tie-barra > div { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -16px; }
+.tie-barra label { white-space: nowrap; font-size: 16px; }
+.ini .tie-barra button { min-height: 44px; padding: 4px 16px 0; font-weight: 600; font-size: 16px; }
+.ini .tie-barra [aria-pressed="true"] { background: var(--tx); color: var(--fondo); }
+
+/* --- Las tarjetas --- */
+.tie-rejilla { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(28px, 3vw, 44px) clamp(14px, 1.6vw, 24px); }
+.tie-tarjeta { display: flex; flex-direction: column; min-width: 0; }
+.tie-dibujo, .tie-dibujo svg { display: block; width: 100%; height: 100%; }
+.ini .tie-tarjeta__foto { display: block; position: relative; width: 100%; aspect-ratio: 1; background: var(--c); }
+.tie-tarjeta .tie-dibujo { position: absolute; inset: 7% 7% 5%; width: auto; height: auto; }
+.tie-tarjeta__datos { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding-top: 14px; }
+.tie-tarjeta h2 { font-size: 24px; }
+.tie-tarjeta__datos > b { font: 400 24px/1.04 var(--display); }
+.tie-tarjeta__datos > :is(p, span) { font-size: 16px; line-height: 1.3; color: var(--suave); }
+.tie-tarjeta__datos > p { grid-column: 1 / 3; margin-bottom: 8px; }
+.ini .tie-agrega { min-height: 44px; padding: 4px 14px 0; background: var(--azul-kharo); color: var(--papel); font-weight: 600; font-size: 16px; justify-self: end; }
+.tie-tarjeta--grande { grid-column: span 2; grid-row: span 2; }
+.tie-tarjeta--grande .tie-tarjeta__foto { flex: 1; aspect-ratio: auto; min-height: 0; }
+.tie-tarjeta--grande .tie-dibujo { position: absolute; inset: 5%; }
+.tie-tarjeta:is(.tie-tarjeta--ancha, .tie-tarjeta--ancha4) { grid-column: span 2; }
+.tie-tarjeta:is(.tie-tarjeta--ancha, .tie-tarjeta--ancha4) .tie-tarjeta__foto { flex: 1; aspect-ratio: auto; min-height: 0; }
+.tie-tarjeta:is(.tie-tarjeta--ancha, .tie-tarjeta--ancha4) .tie-dibujo { position: absolute; inset: 7% 5% 5%; }
+
+.tie-maderas { display: flex; gap: 6px; }
+.ini .tie-maderas button { width: 26px; height: 26px; background: var(--m); border: 1px solid color-mix(in srgb, currentColor 35%, transparent); outline: 2px solid transparent; outline-offset: 2px; }
+.ini .tie-maderas [aria-pressed="true"] { outline-color: currentColor; }
+.ini .tie-maderas button:focus-visible { outline: 3px solid var(--azul-kharo); }
+
+/* --- El botón del carrito, en la cabecera del sitio --- */
+.tie-carrito { order: 1; min-height: 44px; margin-left: clamp(14px, 2.2vw, 34px); padding: 4px 0 0; border: 0; background: none; color: var(--k-text); font: 600 16px/1 var(--texto); white-space: nowrap; cursor: pointer; }
+.tie-carrito b { display: inline-block; min-width: 26px; margin-left: 4px; padding: 6px 6px 2px; background: var(--azul-kharo); color: var(--papel); text-align: center; }
+.tie-carrito:focus-visible { outline: 3px solid var(--azul-kharo); outline-offset: 3px; }
+
+/* --- La ficha y el carrito --- */
+dialog.ini { border: 0; padding: 0; max-width: none; max-height: none; }
+dialog.ini::backdrop { background: color-mix(in srgb, var(--tinta) 60%, transparent); }
+.ini .tie-enlace { min-height: 44px; font-weight: 600; font-size: 16px; text-decoration: underline; text-underline-offset: 6px; }
+.tie-ficha { width: min(1240px, 94vw); height: min(780px, 94dvh); margin: auto; overflow: hidden; }
+.tie-ficha[open] { display: grid; grid-template-columns: 1.15fr 1fr; }
+.tie-ficha__foto { position: relative; background: var(--c); color: var(--tinta); }
+.tie-ficha__foto .tie-dibujo { position: absolute; inset: 36px 36px 60px; width: auto; height: auto; }
+.tie-ficha__foto p { position: absolute; inset: auto 0 16px; text-align: center; font-size: 16px; pointer-events: none; }
+.tie-dibujo--gira { cursor: grab; touch-action: pan-y; user-select: none; }
+.tie-dibujo--gira:active { cursor: grabbing; }
+.tie-ficha__datos { position: relative; overflow-y: auto; padding: 26px 32px 32px; display: grid; gap: 16px; align-content: start; }
+.tie-ficha__cierra { position: absolute; right: 32px; top: 22px; z-index: 1; }
+.tie-ficha h2 { padding-right: 84px; font-size: 44px; }
+.tie-ficha h3 { margin-top: 10px; font-size: 22px; }
+.tie-ficha dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tie-ficha dt { font-size: 15px; color: var(--suave); }
+.tie-ficha dd { font-weight: 600; }
+.tie-ficha .tie-maderas { gap: 8px; }
+.tie-ficha .tie-maderas button { width: 34px; height: 34px; }
+.tie-ficha__compra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.tie-ficha__compra > b { font: 400 44px/1 var(--display); }
+.tie-otros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ini .tie-otros button { text-align: left; font-size: 15px; line-height: 1.15; }
+.tie-otros .tie-dibujo { aspect-ratio: 1.2; height: auto; padding: 8%; margin-bottom: 6px; background: var(--c); }
+.tie-regla { display: grid; gap: 8px; }
+.tie-regla > span { display: flex; justify-content: space-between; font-size: 17px; }
+.tie-regla b { font-weight: 600; }
+.tie-regla input { --k: .5; appearance: none; width: 100%; height: 32px; margin: 0; cursor: ew-resize; background: linear-gradient(currentColor 0 0) 0 50% / calc(var(--k) * 100%) 6px no-repeat, linear-gradient(var(--via) 0 0) 0 50% / 100% 6px no-repeat; }
+.tie-regla input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border: 0; border-radius: 0; background: currentColor; }
+.tie-regla input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 0; background: currentColor; }
+.tie-extra { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.tie-extra input { appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border: 2px solid currentColor; display: grid; place-items: center; }
+.tie-extra input:checked::before { content: ""; width: 16px; height: 16px; background: currentColor; }
+.tie-extra :is(span, b) { padding-top: 4px; }
+.tie-extra b { margin-left: auto; font-weight: 600; white-space: nowrap; }
+
+.tie-cajon { width: min(460px, 100vw); height: 100dvh; margin: 0 0 0 auto; }
+.tie-cajon[open] { display: flex; flex-direction: column; }
+.tie-cajon > header { display: flex; justify-content: space-between; align-items: center; padding: 22px 26px 12px; }
+.tie-cajon h2 { font-size: 40px; }
+.tie-cajon ul { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 26px; list-style: none; }
+.tie-cajon li { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, var(--tx) 22%, var(--fondo)); }
+.tie-cajon li .tie-dibujo { height: 112px; padding: 9px; background: var(--c); }
+.tie-cajon h3 { font-size: 22px; }
+.tie-cajon li p { margin-top: 4px; font-size: 15px; line-height: 1.3; color: var(--suave); }
+.tie-linea { display: flex; align-items: center; margin-left: -14px; }
+.ini .tie-linea button { width: 44px; height: 44px; font-size: 22px; }
+.tie-linea span { min-width: 18px; padding-top: 3px; text-align: center; font-weight: 600; }
+.tie-linea b { margin-left: auto; font-weight: 600; }
+.tie-cuentas { display: grid; gap: 12px; padding: 16px 26px 26px; }
+.tie-cuentas label { display: flex; align-items: center; gap: 10px; }
+.tie-cuentas label b { margin-left: auto; }
+.tie-cuentas b { font-weight: 600; }
+.tie-total { display: flex; justify-content: space-between; align-items: baseline; }
+.tie-cuentas .tie-total b { font: 400 40px/1 var(--display); }
+.ini .tie-cuentas .ini-boton { justify-content: center; }
+.tie-vacio { display: grid; gap: 22px; justify-items: start; padding: 20px 26px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .tie-cajon[open] { animation: tie-entra .28s var(--motion-curva-panel); }
+    .tie-ficha[open] { animation: tie-sube .28s var(--motion-curva-panel); }
+    .tie-carrito b { animation: tie-late .32s var(--motion-curva-rebote); }
+}
+@keyframes tie-entra { from { translate: 100% 0; } }
+@keyframes tie-sube { from { translate: 0 40px; opacity: 0; } }
+@keyframes tie-late { 50% { scale: 1.4; } }
+
+@media (max-width: 1100px) {
+    .tie-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tie-tarjeta.tie-tarjeta--ancha4 { grid-column: auto; }
+    .tie-tarjeta.tie-tarjeta--ancha4 .tie-tarjeta__foto { flex: none; aspect-ratio: 1; }
+    .tie-tarjeta__datos :is(.tie-maderas, .tie-agrega) { grid-column: 1 / -1; justify-self: start; }
+    .tie-agrega { margin-top: 8px; }
+}
+@media (max-width: 760px) {
+    .tie > header { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .tie-barra { flex-direction: column; align-items: start; }
+    .tie-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tie-tarjeta--grande { grid-row: auto; }
+    .tie-tarjeta--grande .tie-tarjeta__foto { flex: none; aspect-ratio: 1; }
+    .tie-tarjeta.tie-tarjeta--ancha4 { grid-column: span 2; }
+    .tie-tarjeta:is(.tie-tarjeta--ancha, .tie-tarjeta--ancha4) .tie-tarjeta__foto { flex: none; aspect-ratio: 1.5; }
+    .tie-tarjeta__datos { grid-template-columns: minmax(0, 1fr); }
+    .tie-tarjeta__datos > p { grid-column: auto; }
+    .tie-tarjeta h2, .tie-tarjeta__datos > b { font-size: 21px; }
+    .tie-tarjeta .tie-maderas { gap: 3px; }
+    .ini .tie-tarjeta .tie-maderas button { width: 23px; height: 23px; }
+    .tie-ficha { width: 100vw; height: 100dvh; overflow-y: auto; }
+    .tie-ficha[open] { display: block; }
+    .tie-ficha__foto { height: 46dvh; }
+    .tie-ficha__datos { overflow: visible; padding: 20px; }
+    .ini .tie-ficha__cierra { position: fixed; right: 12px; top: 10px; padding: 4px 14px 0; background: var(--tinta); color: var(--papel); text-decoration: none; }
+    .tie-ficha h2 { padding: 0; font-size: 36px; }
+}

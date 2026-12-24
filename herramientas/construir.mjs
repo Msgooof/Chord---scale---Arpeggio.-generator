@@ -23,10 +23,11 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PIEZAS = ["componentes/boton.jsx", "componentes/perilla.jsx", "componentes/segmentado.jsx", "componentes/campos.jsx", "componentes/pedal.jsx"];
 const ORDEN = [
     ...PIEZAS,
+    "componentes/logo.jsx",   // generado por marca/logos/vector/hacer.py
     "componentes/comun.jsx",
     "pantallas/cancion.jsx", "pantallas/biblioteca.jsx", "pantallas/metronomo.jsx",
     "pantallas/escucha.jsx", "pantallas/afinador.jsx", "pantallas/drone.jsx", "pantallas/banda.jsx",
-    "pantallas/drops.jsx", "pantallas/ejercicios.jsx", "pantallas/estudio.jsx", "pantallas/portada.jsx", "pantallas/sitio.jsx",
+    "pantallas/drops.jsx", "pantallas/ejercicios.jsx", "pantallas/estudio.jsx", "pantallas/portada.jsx", "pantallas/sitio.jsx", "pantallas/tienda.jsx",
     "pantallas/taller.jsx",
 ];
 
