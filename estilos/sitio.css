@@ -62,15 +62,42 @@
     .sit-contacto .ini-boton { padding-inline: 18px; font-size: 16px; }
 }
 
-/* --- El paso al Taller: crece el color y se abre por el centro --- */
+/* --- El paso al Taller: crece el color, el círculo carga y se abre por el centro --- */
 @property --hueco { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .telon { position: fixed; inset: 0; z-index: 90; overflow: hidden; color: var(--tinta); }
-.telon__aro { position: absolute; left: var(--x); top: var(--y); width: 290vmax; height: 290vmax; margin: -145vmax 0 0 -145vmax; border-radius: 50%; background: var(--c); animation: telon-crece .26s .05s var(--motion-curva-suave) both; }
-.telon__aro--azul { background: var(--azul-kharo); animation-delay: 0s; }
-.telon__centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; animation: telon-asoma .24s .16s var(--motion-curva-rebote) both; }
-.telon__centro svg { width: clamp(96px, 13vw, 168px); }
-.telon__centro span { font: 400 clamp(44px, 6vw, 84px)/1 var(--display); text-transform: uppercase; }
+.telon__aro { position: absolute; left: var(--x); top: var(--y); width: 290vmax; height: 290vmax; margin: -145vmax 0 0 -145vmax; border-radius: 50%; background: var(--c); animation: telon-crece .26s var(--motion-curva-suave) both; }
+.telon__centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
+.telon__disco { position: relative; width: min(380px, 66vw, 52vh); animation: telon-asoma .3s .13s var(--motion-curva-rebote) both; }
+.telon__disco > svg:first-child { display: block; width: 100%; overflow: visible; }
+.telon__via { fill: none; stroke: currentColor; stroke-width: 4; opacity: .25; }
+/* El arco avanza a tirones, como lo que llega por partes, y se cierra al estar lista. */
+.telon__arco { fill: none; stroke: currentColor; stroke-width: 12; stroke-dasharray: 100 100; stroke-dashoffset: 100; animation: telon-arco .8s .24s linear(0, .3 16%, .36 30%, .64 50%, .7 66%, 1) forwards; }
+.telon__giro { transform-origin: 300px 300px; animation: telon-giro .8s .24s linear(0, .3 16%, .36 30%, .64 50%, .7 66%, 1) forwards; }
+.telon--lista .telon__arco, .telon--abre .telon__arco { animation: telon-arco-cierra .15s ease-out both; }
+.telon--lista .telon__giro, .telon--abre .telon__giro { animation: telon-giro-cierra .15s ease-out both; }
+.telon--lista .telon__disco, .telon--abre .telon__disco { animation: telon-late .19s ease-out; }
+.telon__dibujo { position: absolute; left: 20%; top: 29%; width: 60%; color: var(--tinta); }
+.telon__dibujo :is(.l, .f, .k) { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; animation: telon-traza .24s var(--d) ease-out backwards; }
+.telon__dibujo .f { stroke-width: 3.5; }
+.telon__dibujo .k { stroke: var(--c); stroke-width: 6; }
+.telon__dibujo .p { fill: var(--c); stroke: var(--tinta); stroke-width: 1.5; animation: telon-nota .24s var(--d) var(--motion-curva-rebote) backwards, ini-salto-corto 1s calc(var(--d) + 520ms) ease-in-out infinite; }
+.telon__dibujo :is(.p, .b) { transform-box: fill-box; transform-origin: center; }
+.telon__dibujo text { font: 400 34px var(--display); fill: currentColor; }
+.telon__dibujo :is(.aguja, .afina) { transform-box: view-box; }
+.telon__dibujo .aguja { transform-origin: 100px 108px; animation: ini-mece .4s .2s ease-in-out infinite alternate backwards; }
+.telon__dibujo .afina { transform-origin: 100px 116px; animation: ini-afina .7s .35s var(--motion-curva-rebote) backwards; }
+.telon__dibujo .onda { animation: ini-corre 1.1s linear infinite; }
+.telon__nombre { display: flex; margin-top: 26px; overflow: hidden; font: 400 clamp(52px, 7vw, 96px)/1.16 var(--display); text-transform: uppercase; }
+.telon__nombre span { animation: telon-letra .28s var(--motion-curva-panel) backwards; }
 .telon--abre { -webkit-mask: radial-gradient(circle at 50% 50%, transparent calc(var(--hueco) - 1px), black var(--hueco)); mask: radial-gradient(circle at 50% 50%, transparent calc(var(--hueco) - 1px), black var(--hueco)); animation: telon-abre .32s cubic-bezier(.5, 0, .8, .6) forwards; }
 @keyframes telon-crece { from { scale: 0; } to { scale: 1; } }
-@keyframes telon-asoma { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes telon-asoma { from { opacity: 0; scale: .5; } to { opacity: 1; scale: 1; } }
+@keyframes telon-arco { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 14; } }
+@keyframes telon-giro { from { rotate: 0deg; } to { rotate: 309.6deg; } }
+@keyframes telon-arco-cierra { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+@keyframes telon-giro-cierra { from { rotate: 309.6deg; } to { rotate: 360deg; } }
+@keyframes telon-late { 50% { scale: 1.05; } }
+@keyframes telon-traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes telon-nota { from { scale: 0; } to { scale: 1; } }
+@keyframes telon-letra { from { translate: 0 110%; } to { translate: 0 0; } }
 @keyframes telon-abre { from { --hueco: 0px; } to { --hueco: 75vmax; } }

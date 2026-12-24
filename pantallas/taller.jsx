@@ -4378,7 +4378,9 @@
 
             /* El paso entre el sitio y el Taller (`Telon`, en sitio.jsx). La sección
              * se monta mientras el color tapa la pantalla, y no se abre hasta
-             * que está puesta. `que`: { nombre, icono, color }. */
+             * que está puesta y han llegado los sonidos de la guitarra (o pasan
+             * 2,5 s: sin ellos la app también funciona).
+             * `que`: { nombre, dibujo, color, tinta, aros }; sin nombre, solo aros. */
             const [telon, setTelon] = useState(null);
             const telonRef = useRef(false), dondeTocoRef = useRef(null);
             useEffect(() => {
@@ -4394,17 +4396,31 @@
                 telonRef.current = true;
                 const desde = dondeTocoRef.current || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
                 setTelon({ ...que, ...desde, fase: "entra" });
-                setTimeout(() => {
+                const fase = (f) => setTelon(p => p && ({ ...p, fase: f }));
+                let sonidos = null;
+                if (que.nombre) { synthInstance.init(); sonidos = synthInstance.esperarMuestras(synthInstance.juegoActivo()); }
+                (async () => {
+                    await esperaInicio(320);
                     hacer();
-                    setTimeout(() => {
-                        setTelon(p => ({ ...p, fase: "abre" }));
-                        setTimeout(() => { setTelon(null); telonRef.current = false; }, 330);
-                    }, 220);
-                }, 320);
+                    if (que.nombre) {
+                        await Promise.all([esperaInicio(720), Promise.race([sonidos, esperaInicio(2500)])]);
+                        fase("lista");
+                    }
+                    await esperaInicio(que.nombre ? 190 : 120);
+                    fase("abre");
+                    await esperaInicio(330);
+                    setTelon(null);
+                    telonRef.current = false;
+                })();
             };
             const entrarDesdeSitio = (id, nombre) => {
                 const h = HERRAMIENTAS_INICIO.find(x => x.id === id);
-                return { nombre: nombre || h.nombre, icono: h.icono, color: COLOR_SECCION(id) };
+                return { nombre: nombre || h.nombre, dibujo: DIBUJOS_TALLER[h.icono], color: COLOR_SECCION(id), aros: ["var(--azul-kharo)", "var(--papel)"] };
+            };
+            // El Taller entero: los colores de sus secciones, y al final el azul de Kharo.
+            const TELON_TALLER = {
+                nombre: "Taller", dibujo: DIBUJO_TELON_TALLER, color: "var(--azul-kharo)", tinta: "var(--papel)",
+                aros: ["scale", "exercise", "metronomo", "arpeggio"].map(COLOR_SECCION)
             };
 
             // Desde el estudio, modo Acordes: guardar la digitación de ahora.
@@ -4961,7 +4977,7 @@
             const esSitio = VISTAS_SITIO.includes(appView);
             const irA = (id) => {
                 if (!VISTAS_SITIO.includes(id)) {
-                    const destino = id === "taller" ? entrarDesdeSitio("chord") : id === "oido" ? entrarDesdeSitio("exercise", "Oído") : entrarDesdeSitio("scale");
+                    const destino = id === "taller" ? TELON_TALLER : id === "oido" ? entrarDesdeSitio("exercise", "Oído") : entrarDesdeSitio("scale");
                     conTelon(destino, () => abrirDesdeSitio(id));
                     return;
                 }

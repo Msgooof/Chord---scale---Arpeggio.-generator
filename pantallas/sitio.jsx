@@ -241,18 +241,46 @@
         }
 
         /* --- EL PASO ENTRE EL SITIO Y EL TALLER --------------------------------------
-         * El color de la sección crece desde donde tocaste, asoma su icono y se
-         * abre por el centro con la sección ya puesta. Sustituye a la pantalla de
-         * «Afinando el Taller…», que era una espera fingida. Los tiempos los lleva
-         * `conTelon`, en taller.jsx; con movimiento reducido no sale. */
+         * El color crece desde donde tocaste. En el centro, el círculo de la
+         * portada: el diagrama de la sección se dibuja, las notas entran una a una
+         * y el arco avanza mientras se monta la sección y llegan los sonidos de la
+         * guitarra. Cuando está lista, el arco se cierra y todo se abre por el
+         * centro. Los tiempos los lleva `conTelon`, en taller.jsx; al volver a la
+         * portada van solo los aros, y con movimiento reducido no sale. */
+        const DIBUJO_TELON_TALLER = (() => {
+            // Un mástil con una nota por herramienta, cada una con su color.
+            const sitios = [[0, 5], [1, 3], [2, 4], [2, 1], [3, 2], [1, 0], [4, 5], [3, 0], [4, 3], [0, 2]];
+            const trazo = (clase, d) => `<path pathLength="1" class="${clase}" d="${d}"/>`;
+            return veces(6, i => trazo("l", `M22 ${32 + i * 15}H178`)).join("") + veces(6, t => trazo(t ? "l" : "f", `M${22 + t * 31.2} 32v75`)).join("")
+                + HERRAMIENTAS_INICIO.map((h, k) => `<circle class="p" cx="${37.6 + sitios[k][0] * 31.2}" cy="${32 + sitios[k][1] * 15}" r="7" style="fill:${COLOR_SECCION(h.id)}"/>`).join("");
+        })();
+
         function Telon({ paso }) {
+            const ref = React.useRef(null);
+            // Primero la rejilla; después las notas, en el orden en que se tocan.
+            React.useLayoutEffect(() => {
+                if (!ref.current) return;
+                const trazos = [...ref.current.querySelectorAll(".l, .f, .k")], notas = [...ref.current.querySelectorAll(".p")];
+                trazos.forEach((e, k) => e.style.setProperty("--d", Math.round(200 + 260 * k / trazos.length) + "ms"));
+                notas.forEach((e, k) => e.style.setProperty("--d", Math.round(400 + 480 * k / notas.length) + "ms"));
+            }, []);
             return (
-                <div class={`telon telon--${paso.fase}`} role="status" style={{ "--x": paso.x + "px", "--y": paso.y + "px", "--c": paso.color }}>
-                    <i class="telon__aro telon__aro--azul" /><i class="telon__aro" />
+                <div class={`telon telon--${paso.fase}`} role="status" aria-label={paso.nombre ? `Abriendo ${paso.nombre}` : "Volviendo al inicio"}
+                    style={{ "--x": paso.x + "px", "--y": paso.y + "px", "--c": paso.color, color: paso.tinta }}>
+                    {(paso.aros || ["var(--azul-kharo)"]).map((a, k) => <i key={k} class="telon__aro" style={{ background: a, animationDelay: k * 45 + "ms" }} />)}
+                    <i class="telon__aro" style={{ animationDelay: (paso.aros || [1]).length * 45 + "ms" }} />
                     {paso.nombre && (
-                        <div class="telon__centro">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONOS_RAIL[paso.icono]}</svg>
-                            <span>{paso.nombre}</span>
+                        <div class="telon__centro" aria-hidden="true">
+                            <div class="telon__disco">
+                                <svg viewBox="0 0 600 600">
+                                    <circle cx="300" cy="300" r="262" fill="var(--tinta)" /><circle cx="300" cy="300" r="206" fill="var(--blanco)" />
+                                    <circle cx="300" cy="300" r="284" class="telon__via" />
+                                    <circle cx="300" cy="300" r="284" class="telon__arco" pathLength="100" transform="rotate(-90 300 300)" />
+                                    <g class="telon__giro"><circle cx="300" cy="16" r="15" fill="currentColor" /></g>
+                                </svg>
+                                <svg ref={ref} class="telon__dibujo" viewBox="0 0 200 140" dangerouslySetInnerHTML={{ __html: paso.dibujo }} />
+                            </div>
+                            <p class="telon__nombre">{[...paso.nombre].map((l, k) => <span key={k} style={{ animationDelay: 170 + k * 28 + "ms" }}>{l}</span>)}</p>
                         </div>
                     )}
                 </div>
